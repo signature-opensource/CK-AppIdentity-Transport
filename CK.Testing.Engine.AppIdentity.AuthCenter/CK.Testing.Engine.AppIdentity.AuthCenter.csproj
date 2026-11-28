@@ -5,11 +5,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="CK.Cris.AspNet.Authentication" Version="3.0.0-0.uc.4.ci.225" />
-        <PackageReference Include="CK.Cris.AspNet.Engine" Version="3.0.0-0.uc.4.ci.225" />
-        <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.0-0.uc.4.ci.95" />
-        <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc.4.ci.82" />
-        <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.0-0.uc.4.ci.222" />
+        <PackageReference Include="CK.Cris.AspNet.Authentication" Version="3.0.0-0.uc.4.ci.226" />
+        <PackageReference Include="CK.Cris.AspNet.Engine" Version="3.0.0-0.uc.4.ci.226" />
+        <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.0-0.uc.4.ci.96" />
+        <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc.4.ci.85" />
+        <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.0-0.uc.4.ci.223" />
     </ItemGroup>
 
     <ItemGroup>
