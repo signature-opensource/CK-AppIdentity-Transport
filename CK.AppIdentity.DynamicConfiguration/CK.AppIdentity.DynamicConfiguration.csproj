@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CK.AppIdentity" Version="3.0.0-0.uc.4.ci.225" />
-    <PackageReference Include="CK.Cris.DynamicConfiguration" Version="3.0.0-0.uc.4.ci.232" />
+    <PackageReference Include="CK.AppIdentity" Version="3.0.0-0.uc.4.ci.226" />
+    <PackageReference Include="CK.Cris.DynamicConfiguration" Version="3.0.0-0.uc.4.ci.233" />
   </ItemGroup>
 </Project>
