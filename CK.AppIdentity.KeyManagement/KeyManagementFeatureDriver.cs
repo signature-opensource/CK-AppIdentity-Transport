@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 
 namespace CK.AppIdentity.KeyManagement;
 [PartyFeature( "KeyManagement", TypeActivation.ByDefault )]
-[Configuration<KeyManagementConfiguration>]
 // The dynamic instances of an Opened template are trusted by an approval only: anyone could otherwise take a free index
 // first. Checked at build time (and refused at run time: fail-closed).
 [ConfigurationLock( "OpenedRemoteTemplate:AutoTrustKey", ConfigurationLevel.Compile, Value = nameof( AutoTrustKey.Never ) )]
@@ -18,7 +17,7 @@ namespace CK.AppIdentity.KeyManagement;
 // The secret keys that protect the DataProtection key ring (see KeyRingStore) are secrets.
 [ConfigurationSecret( "Local:KeyRingKey" )]
 [ConfigurationSecret( "Local:KeyRingPreviousKey" )]
-public partial class KeyManagementFeatureDriver : ApplicationIdentityFeatureDriver
+public partial class KeyManagementFeatureDriver : ApplicationIdentityFeatureDriver<KeyManagementConfiguration>
 {
     readonly IDataProtectionProvider _protectorProvider;
     readonly ICoreKeyStore _keyStore;
@@ -173,7 +172,7 @@ public partial class KeyManagementFeatureDriver : ApplicationIdentityFeatureDriv
     static readonly KeyManagementConfiguration _defaultModel = new();
 
     // The model of a party: the defaults when the feature is not allowed on it.
-    KeyManagementConfiguration Model( IParty party ) => IsAllowedFeature( party ) ? GetModel<KeyManagementConfiguration>( party ) : _defaultModel;
+    KeyManagementConfiguration Model( IParty party ) => IsAllowedFeature( party ) ? GetModel( party ) : _defaultModel;
 
     bool PlugLocalAndRemotes( FeatureLifetimeContext context, ILocalParty local )
     {

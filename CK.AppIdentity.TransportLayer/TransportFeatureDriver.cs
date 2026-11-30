@@ -14,10 +14,9 @@ namespace CK.AppIdentity.TransportLayer;
 /// The <see cref="TransportManagerFeature"/> is added to the <see cref="ApplicationIdentityService"/>'s features.
 /// </summary>
 [PartyFeature( "Transport", TypeActivation.ByDefault )]
-[Configuration<TransportConfiguration>]
 // A listening address is the one of a deployment: each one writes its own.
 [ConfigurationPerDeployment( "Party:ListeningAddress" )]
-public partial class TransportFeatureDriver : ApplicationIdentityFeatureDriver
+public partial class TransportFeatureDriver : ApplicationIdentityFeatureDriver<TransportConfiguration>
 {
     readonly TransportTypeService[] _transportTypes;
     readonly TcpSocketTransportTypeService _tcp;

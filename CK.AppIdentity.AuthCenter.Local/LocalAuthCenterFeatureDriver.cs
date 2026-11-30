@@ -20,9 +20,8 @@ namespace CK.AppIdentity.AuthCenter;
 /// </para>
 /// </summary>
 [PartyFeature( AuthCenterFeature.Name, TypeActivation.Optional, Side = FeatureSide.Local )]
-[Configuration<AuthCenterConfiguration>]
 [Requires<RemoteAuthCenterFeatureDriver>]
-public sealed class LocalAuthCenterFeatureDriver : ApplicationIdentityFeatureDriver
+public sealed class LocalAuthCenterFeatureDriver : ApplicationIdentityFeatureDriver<AuthCenterConfiguration>
 {
     /// <summary>
     /// Initializes a new <see cref="LocalAuthCenterFeatureDriver"/>.
@@ -104,7 +103,7 @@ public sealed class LocalAuthCenterFeatureDriver : ApplicationIdentityFeatureDri
         if( !success ) return false;
         // The settings: the model of the "AuthCenter" section (checked before the setup: the options of the AuthCenter, the
         // scheme families and the "PasswordLost" of CK.UserProfile.UserPassword.Lost, are its other keys).
-        var options = AuthCenterOptions.Create( GetModel<AuthCenterConfiguration>( local ) );
+        var options = AuthCenterOptions.Create( GetModel( local ) );
         var center = CrisAuthCenter.TryCreate( monitor, local, local );
         if( center == null ) return false;
         foreach( var r in local.Remotes )

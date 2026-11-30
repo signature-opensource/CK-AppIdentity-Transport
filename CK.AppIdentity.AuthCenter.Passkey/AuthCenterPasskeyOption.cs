@@ -11,7 +11,6 @@ namespace CK.AppIdentity.AuthCenter.Passkey;
 /// The passkeys are available only with an <see cref="IPasskeyStore"/>.
 /// </summary>
 [PartyFeatureOption( "Passkey", TypeActivation.ByDefault )]
-[Configuration<AuthCenterPasskeyOptionConfiguration>]
 public sealed class AuthCenterPasskeyOption : IPartyComponentOption<LocalAuthCenterFeatureDriver>, IAuthCenterSchemeFamilyOption
 {
     readonly bool _hasStore;

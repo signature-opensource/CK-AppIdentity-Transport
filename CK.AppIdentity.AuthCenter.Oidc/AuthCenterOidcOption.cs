@@ -20,7 +20,6 @@ namespace CK.AppIdentity.AuthCenter.Oidc;
 /// </code>
 /// </summary>
 [PartyFeatureOption( "Oidc", TypeActivation.ByDefault )]
-[Configuration<AuthCenterOidcOptionConfiguration>]
 [ConfigurationSecret( "Party:Schemes:*:ClientSecret" )]
 public sealed class AuthCenterOidcOption : IPartyComponentOption<LocalAuthCenterFeatureDriver>, IAuthCenterSchemeFamilyOption
 {

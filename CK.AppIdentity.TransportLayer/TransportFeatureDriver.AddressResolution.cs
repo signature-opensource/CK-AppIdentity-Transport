@@ -15,7 +15,7 @@ public partial class TransportFeatureDriver
     static readonly TransportConfiguration _defaultModel = new();
 
     // The model of a party (read along its levels): the defaults when the feature is not allowed on it.
-    TransportConfiguration Model( IParty party ) => IsAllowedFeature( party ) ? GetModel<TransportConfiguration>( party ) : _defaultModel;
+    TransportConfiguration Model( IParty party ) => IsAllowedFeature( party ) ? GetModel( party ) : _defaultModel;
 
     // The configuration path of the "Transport" section of a party (for the errors).
     static string TransportPath( IParty party ) => $"{PartyConfiguration( party ).Path}:Transport";
