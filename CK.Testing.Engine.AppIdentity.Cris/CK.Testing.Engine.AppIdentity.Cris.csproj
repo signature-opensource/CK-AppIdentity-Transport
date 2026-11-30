@@ -5,11 +5,11 @@
     </PropertyGroup>
     
     <ItemGroup>
-        <PackageReference Include="CK.AppIdentity.Engine" Version="3.0.0-0.uc.4.ci.217" />
-        <PackageReference Include="CK.AuthenticationInfo" Version="15.0.0-0.uc.4.ci.50" />
-        <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.0-0.uc.4.ci.226" />
-        <PackageReference Include="CK.Poco.Exc.Json.Engine" Version="37.0.0-0.uc.4.ci.92" />
-        <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc.4.ci.92" />
+        <PackageReference Include="CK.AppIdentity.Engine" Version="3.0.0-0.uc.4.ci.222" />
+        <PackageReference Include="CK.AuthenticationInfo" Version="15.0.0-0.uc.4.ci.51" />
+        <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.0-0.uc.4.ci.228" />
+        <PackageReference Include="CK.Poco.Exc.Json.Engine" Version="37.0.0-0.uc.4.ci.95" />
+        <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc.4.ci.95" />
     </ItemGroup>
 
     <ItemGroup>
