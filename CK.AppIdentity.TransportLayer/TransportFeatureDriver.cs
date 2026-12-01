@@ -13,7 +13,7 @@ namespace CK.AppIdentity.TransportLayer;
 /// Drives the <see cref="TransportFeature"/> remote's and <see cref="TransportManagerFeature"/> lifetime.
 /// The <see cref="TransportManagerFeature"/> is added to the <see cref="ApplicationIdentityService"/>'s features.
 /// </summary>
-[PartyFeature( "Transport", TypeActivation.ByDefault )]
+[PartyFeature( "Transport", OptOut = true )]
 // A listening address is the one of a deployment: each one writes its own.
 [ConfigurationPerDeployment( "Party:ListeningAddress" )]
 public partial class TransportFeatureDriver : ApplicationIdentityFeatureDriver<TransportConfiguration>

@@ -19,7 +19,7 @@ namespace CK.AppIdentity.KeyManagement;
 /// </code>
 /// An invalid configuration throws.
 /// </summary>
-[PartyFeatureOption( "CngKeyStore", TypeActivation.ByDefault )]
+[PartyFeatureOption( "CngKeyStore", OptOut = true )]
 public sealed class CngKeyStoreOption : IPartyComponentOption<KeyManagementFeatureDriver>
 {
     static readonly string[] _keys = ["Provider", "AllowFallback", "MachineWide"];

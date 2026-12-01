@@ -135,7 +135,7 @@ handle their own commands, and so is `AuthCenterResults`, from the core
 - **A family is an option of the AuthCenter:** an [`IAuthCenterSchemeFamilyOption`](IAuthCenterSchemeFamilyOption.cs),
   that is an `IPartyComponentOption<LocalAuthCenterFeatureDriver>` declared by a `[PartyFeatureOption( "Oidc", ... )]`.
   Its section is the sub-section of its name (`"AuthCenter:Oidc"`), read by its constructor (an invalid one fails the
-  setup of the party); `"Oidc": false` disables a family enabled by default. **A key that is not an option of an
+  setup of the party); a family is opt-in: its section or `"Oidc": true` enables it. **A key that is not an option of an
   installed package is an unknown key of the AuthCenter's model: an error** (a configured family that silently does
   nothing is a misconfiguration).
 - **A family is a feature of the local party** of its Authentication Center (`LocalAuthCenter.SchemeFamilies`,
@@ -145,7 +145,7 @@ handle their own commands, and so is `AuthCenterResults`, from the core
   provider name.
 - **A scheme is available only through an enabled family** and its registered provider: the listing shows the schemes of
   the enabled families whose provider is registered, the login of any other scheme is refused
-  (`"Authentication.UnknownScheme"`). So `"Password": false` turns the password login off for a party, and an
+  (`"Authentication.UnknownScheme"`). So a party without `"Password"` (or with `"Password": false`) has no password login, and an
   application that references a provider without its family has no such login. The family doesn't bring its provider:
   the provider is the backend's (a database package, or any other).
 - **The account creation is the family's decision** (`AllowsAccountCreation`): the opener calls the optional

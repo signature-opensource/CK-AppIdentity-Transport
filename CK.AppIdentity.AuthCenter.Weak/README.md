@@ -1,7 +1,7 @@
 # CK.AppIdentity.AuthCenter.Weak
 
 The weak logins of the CK Authentication Center ([CK.AppIdentity.AuthCenter.Local](../CK.AppIdentity.AuthCenter.Local/README.md): only an AuthCenter
-application references it): the "Weak" option of the AuthCenter (`AuthCenterWeakOption`, `TypeActivation.ByDefault`), whose
+application references it): the "Weak" option of the AuthCenter (`AuthCenterWeakOption`, opt-in: `"AuthCenter": { "Weak": true }`), whose
 scheme family (`AuthCenterWeak`) makes the "Weak" (a weak actor, at most at the Unsafe level) scheme available.
 
 - **The family only.** The scheme is available when the option is enabled for the party **and** its login provider is

@@ -8,9 +8,10 @@ namespace CK.AppIdentity.AuthCenter.Passkey;
 /// The "Passkey" option of the Authentication Center: the passkey scheme family (<see cref="AuthCenterPasskey"/>) of every
 /// local Authentication Center, the dynamic tenants included, with the settings of its "AuthCenter:Passkey" section
 /// (its configuration model is <see cref="AuthCenterPasskeyOptionConfiguration"/>; without a RpId the family has no scheme).
-/// The passkeys are available only with an <see cref="IPasskeyStore"/>.
+/// The passkeys are available only with an <see cref="IPasskeyStore"/>. Opt-in: the configuration of the AuthCenter declares
+/// it (its section, or <c>"Passkey": true</c>).
 /// </summary>
-[PartyFeatureOption( "Passkey", TypeActivation.ByDefault )]
+[PartyFeatureOption( "Passkey" )]
 public sealed class AuthCenterPasskeyOption : IPartyComponentOption<LocalAuthCenterFeatureDriver>, IAuthCenterSchemeFamilyOption
 {
     readonly bool _hasStore;

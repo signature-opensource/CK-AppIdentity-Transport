@@ -8,7 +8,7 @@ namespace CK.AppIdentity.TransportLayer.Tests;
 /// first connection, when no feature exists yet.
 /// </para>
 /// </summary>
-[PartyFeature( "CountingChannel", TypeActivation.Optional )]
+[PartyFeature( "CountingChannel" )]
 public sealed class CountingChannelFeatureDriver : ChannelFeatureDriver<CountingChannelFeature>
 {
     public CountingChannelFeatureDriver( TransportFeatureDriver transport )

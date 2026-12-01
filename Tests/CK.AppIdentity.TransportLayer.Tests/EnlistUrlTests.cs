@@ -34,7 +34,7 @@ public class EnlistUrlTests
     /// Gives every local party an approval page: a client application "Admin" with the "Enlistment" fact. A local party
     /// has the page when it also has a public URL.
     /// </summary>
-    [PartyFeature( "ApprovalPage", TypeActivation.ByDefault )]
+    [PartyFeature( "ApprovalPage", OptOut = true )]
     public sealed class ApprovalPageFeatureDriver : ApplicationIdentityFeatureDriver
     {
         public ApprovalPageFeatureDriver( ApplicationIdentityService s ) : base( s ) { }

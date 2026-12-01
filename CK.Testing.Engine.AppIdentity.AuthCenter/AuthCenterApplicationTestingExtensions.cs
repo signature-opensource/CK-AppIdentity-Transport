@@ -50,14 +50,16 @@ public static class AuthCenterApplicationTestingExtensions
     }
 
     /// <summary>
-    /// The default identity of the application: "Test/$AuthCenter" that declares the "AuthCenter" feature in its "Local":
-    /// it is its own Authentication Center (with the default settings).
+    /// The default identity of the application: "Test/$AuthCenter" that declares the "AuthCenter" feature in its "Local"
+    /// with its "Password" and "Weak" options (opt-in, both in <see cref="AuthCenterApplicationAssemblies"/>): it is its
+    /// own Authentication Center (with the default settings).
     /// </summary>
     /// <param name="c">The CK-AppIdentity configuration section.</param>
     public static void DefaultIdentity( MutableConfigurationSection c )
     {
         c["FullName"] = "Test/$AuthCenter";
-        c["Local:AuthCenter"] = "true";
+        c["Local:AuthCenter:Password"] = "true";
+        c["Local:AuthCenter:Weak"] = "true";
     }
 
     /// <summary>

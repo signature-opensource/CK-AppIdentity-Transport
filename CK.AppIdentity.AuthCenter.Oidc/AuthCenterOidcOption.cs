@@ -8,7 +8,7 @@ namespace CK.AppIdentity.AuthCenter.Oidc;
 /// The "Oidc" option of the Authentication Center: the OpenID Connect scheme family (<see cref="AuthCenterOidc"/>) of every
 /// local Authentication Center, the dynamic tenants included, with the schemes of its configuration
 /// (<see cref="AuthCenterOidcOptionConfiguration"/>: possibly none, the family then hides the "Oidc" provider name in the
-/// scheme listing). The client secrets are secrets: their configuration should be a handle (<c>{ "$SECRET": "&lt;Name&gt;" }</c>).
+/// scheme listing). Opt-in: the configuration of the AuthCenter declares it (its section, or <c>"Oidc": true</c>). The client secrets are secrets: their configuration should be a handle (<c>{ "$SECRET": "&lt;Name&gt;" }</c>).
 /// <code>
 /// "AuthCenter": {
 ///   "Oidc": {
@@ -19,7 +19,7 @@ namespace CK.AppIdentity.AuthCenter.Oidc;
 /// }
 /// </code>
 /// </summary>
-[PartyFeatureOption( "Oidc", TypeActivation.ByDefault )]
+[PartyFeatureOption( "Oidc" )]
 [ConfigurationSecret( "Party:Schemes:*:ClientSecret" )]
 public sealed class AuthCenterOidcOption : IPartyComponentOption<LocalAuthCenterFeatureDriver>, IAuthCenterSchemeFamilyOption
 {

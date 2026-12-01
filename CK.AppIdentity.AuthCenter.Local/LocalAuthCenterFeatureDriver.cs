@@ -19,7 +19,7 @@ namespace CK.AppIdentity.AuthCenter;
 /// it adds the family of each one to every local Authentication Center.
 /// </para>
 /// </summary>
-[PartyFeature( AuthCenterFeature.Name, TypeActivation.Optional, Side = FeatureSide.Local )]
+[PartyFeature( AuthCenterFeature.Name, Side = FeatureSide.Local )]
 [Requires<RemoteAuthCenterFeatureDriver>]
 public sealed class LocalAuthCenterFeatureDriver : ApplicationIdentityFeatureDriver<AuthCenterConfiguration>
 {

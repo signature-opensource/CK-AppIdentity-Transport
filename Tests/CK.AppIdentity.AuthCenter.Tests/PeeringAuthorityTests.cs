@@ -34,7 +34,7 @@ public class PeeringAuthorityTests
     const int WCenterPort = 37173;
 
     // The approval page: a client application with the "Enlistment" fact.
-    [PartyFeature( "ApprovalPage", TypeActivation.ByDefault )]
+    [PartyFeature( "ApprovalPage", OptOut = true )]
     public sealed class ApprovalPageFeatureDriver : ApplicationIdentityFeatureDriver
     {
         public ApprovalPageFeatureDriver( ApplicationIdentityService s ) : base( s ) { }

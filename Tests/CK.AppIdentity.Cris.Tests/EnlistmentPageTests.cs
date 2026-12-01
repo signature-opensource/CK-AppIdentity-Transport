@@ -19,7 +19,7 @@ public class EnlistmentPageTests
     /// <summary>
     /// A client application that is an approval page.
     /// </summary>
-    [PartyFeature( "ApprovalPage", TypeActivation.ByDefault )]
+    [PartyFeature( "ApprovalPage", OptOut = true )]
     public sealed class ApprovalPageFeatureDriver : ApplicationIdentityFeatureDriver
     {
         public ApprovalPageFeatureDriver( ApplicationIdentityService s ) : base( s ) { }

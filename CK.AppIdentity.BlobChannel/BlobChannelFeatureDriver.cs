@@ -11,7 +11,7 @@ namespace CK.AppIdentity.BlobChannel;
 /// is by design "BlobChannel".
 /// </para>
 /// </summary>
-[PartyFeature( "BlobChannel", TypeActivation.Optional )]
+[PartyFeature( "BlobChannel" )]
 public sealed class BlobChannelFeatureDriver : ChannelFeatureDriver<BlobChannelFeature>
 {
 /// <summary>

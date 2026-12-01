@@ -31,8 +31,8 @@ An application that doesn't use OpenID Connect doesn't reference this package (n
 }
 ```
 
-[`AuthCenterOidcOption`](AuthCenterOidcOption.cs) is the "Oidc" option of the Authentication Center (enabled by default,
-`"Oidc": false` disables it). Its configuration model is `AuthCenterOidcOptionConfiguration`: its `Schemes` by suffix,
+[`AuthCenterOidcOption`](AuthCenterOidcOption.cs) is the "Oidc" option of the Authentication Center (opt-in:
+its section, or `"Oidc": true`, enables it). Its configuration model is `AuthCenterOidcOptionConfiguration`: its `Schemes` by suffix,
 each one an `OidcSchemeConfiguration` (checked: the authority, the client identifier and secret, the authentication
 method, the suffix). Without this package the section is an unknown key of the Authentication Center. The client
 secrets are declared secrets (`[ConfigurationSecret( "Party:Schemes:*:ClientSecret" )]`): the

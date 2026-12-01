@@ -1,7 +1,7 @@
 # CK.AppIdentity.AuthCenter.Password
 
 The password login of the CK Authentication Center ([CK.AppIdentity.AuthCenter.Local](../CK.AppIdentity.AuthCenter.Local/README.md): only an AuthCenter
-application references it): the "Password" option of the AuthCenter (`AuthCenterPasswordOption`, `TypeActivation.ByDefault`), whose
+application references it): the "Password" option of the AuthCenter (`AuthCenterPasswordOption`, opt-in: `"AuthCenter": { "Password": true }`), whose
 scheme family (`AuthCenterPassword`) makes the "Basic" (a user name and a password) scheme available.
 
 - **The family only.** The scheme is available when the option is enabled for the party **and** its login provider is
