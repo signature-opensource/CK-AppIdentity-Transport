@@ -13,7 +13,6 @@ namespace CK.AppIdentity.KeyManagement;
 ///   remote, then the "Defaults" above it.</item>
 /// </list>
 /// </summary>
-[ConfigurationModel]
 public sealed class KeyManagementConfiguration : IConfigurationModel
 {
     /// <summary>

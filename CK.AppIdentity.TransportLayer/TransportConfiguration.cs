@@ -16,7 +16,6 @@ namespace CK.AppIdentity.TransportLayer;
 /// }
 /// </code>
 /// </summary>
-[ConfigurationModel]
 public sealed class TransportConfiguration : IConfigurationModel
 {
     /// <summary>
