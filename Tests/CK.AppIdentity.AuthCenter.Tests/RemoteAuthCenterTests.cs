@@ -250,7 +250,9 @@ public class RemoteAuthCenterTests
             c["Parties:0:Address"] = $"tcp:127.0.0.1:{Port}";
         }, remoteTypes, c =>
         {
-            c["Defaults:AuthCenter"] = "true";
+            // The options of the AuthCenter are opt-in: its "Password" and "Weak" families.
+            c["Defaults:AuthCenter:Password"] = "true";
+            c["Defaults:AuthCenter:Weak"] = "true";
             c["Defaults:AuthCenterRemote"] = "true";
             c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{Port}";
             if( !remoteIsAllowed )

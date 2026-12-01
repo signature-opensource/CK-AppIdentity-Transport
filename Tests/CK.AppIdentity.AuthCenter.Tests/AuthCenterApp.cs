@@ -177,7 +177,9 @@ public sealed class AuthCenterApp : IAsyncDisposable
     public static void LocalAuthCenter( MutableConfigurationSection c )
     {
         c["FullName"] = "D/$App";
-        c["Defaults:AuthCenter"] = "true";
+        // The options of the AuthCenter are opt-in: its "Password" and "Weak" families (always in the type set).
+        c["Defaults:AuthCenter:Password"] = "true";
+        c["Defaults:AuthCenter:Weak"] = "true";
         c["Local:AuthCenter:TokenLifetime"] = "00:02:00";
         // The tenant is its own AuthCenter: the root's "Defaults" allow the feature.
         c["Parties:0:FullName"] = "Acme/$Acme";

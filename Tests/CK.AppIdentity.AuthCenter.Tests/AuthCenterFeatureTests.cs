@@ -424,12 +424,24 @@ public class AuthCenterFeatureTests
     }
 
     [Test]
-    public async Task an_installed_family_without_configuration_has_no_scheme_Async()
+    public async Task an_installed_family_is_opt_in_Async()
     {
+        // The package is in the App: its family is off until the configuration of the AuthCenter declares it.
         await using var s = await StartAsync( c =>
         {
             c["FullName"] = "D/$App";
             c["Defaults:AuthCenter"] = "true";
+        }, withOidc: true );
+        s.GetRequiredFeature<LocalAuthCenter>().SchemeFamilies.ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task a_family_declared_without_configuration_has_no_scheme_Async()
+    {
+        await using var s = await StartAsync( c =>
+        {
+            c["FullName"] = "D/$App";
+            c["Defaults:AuthCenter:Oidc"] = "true";
         }, withOidc: true );
         var family = s.GetRequiredFeature<LocalAuthCenter>().SchemeFamilies.ShouldHaveSingleItem();
         family.ProviderName.ShouldBe( "Oidc" );

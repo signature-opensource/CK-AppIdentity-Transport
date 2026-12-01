@@ -85,7 +85,9 @@ public class AnchoredAuthCenterTests
             c["Parties:0:PartyName"] = "$Hop";
             c["Parties:1:PartyName"] = "$A";
             c["Parties:1:KeyManagement:AutoTrustKey"] = "Once";
-            c["Defaults:AuthCenter"] = "true";
+            // The options of the AuthCenter are opt-in: its "Password" and "Weak" families.
+            c["Defaults:AuthCenter:Password"] = "true";
+            c["Defaults:AuthCenter:Weak"] = "true";
             c["Defaults:AuthCenterRemote"] = "true";
             c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{CenterPort}";
         }, null, [.. RemoteAuthCenterTests._common, .. RemoteAuthCenterTests._centerTypes, .. _routing, typeof( VerifyRoutedProofHandler ), typeof( IRevokePartyCommand ), typeof( IReadmitPartyNameCommand ), typeof( RevokePartyHandler )] );
