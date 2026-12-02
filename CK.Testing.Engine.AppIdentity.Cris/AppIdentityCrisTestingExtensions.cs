@@ -14,7 +14,7 @@ public static class AppIdentityCrisTestingExtensions
     /// </summary>
     /// <param name="configuration">
     /// Optional configurator for the <see cref="MutableConfigurationSection"/>.
-    /// Used by <see cref="ApplicationIdentityServiceConfiguration.Create(IActivityMonitor, Action{MutableConfigurationSection})"/>.
+    /// Used by <see cref="AppIdentityConfiguration.Create(IActivityMonitor, Action{MutableConfigurationSection})"/>.
     /// This is called after the $Sender configuration: anything can be changed.
     /// </param>
     /// <param name="configureServices">
@@ -37,7 +37,7 @@ public static class AppIdentityCrisTestingExtensions
     /// </summary>
     /// <param name="configuration">
     /// Optional configurator for the <see cref="MutableConfigurationSection"/>.
-    /// Used by <see cref="ApplicationIdentityServiceConfiguration.Create(IActivityMonitor, Action{MutableConfigurationSection})"/>.
+    /// Used by <see cref="AppIdentityConfiguration.Create(IActivityMonitor, Action{MutableConfigurationSection})"/>.
     /// This is called after the $Listener configuration: anything can be changed.
     /// </param>
     /// <param name="configureServices">

@@ -158,7 +158,7 @@ public sealed class PartyInstanceHandlers : ISingletonAutoService
     static async Task<bool> RemoveHeldAsync( IActivityMonitor monitor, ILocalParty holder, IRemoveHeldPartyInstanceCommand command )
     {
         var remote = holder.Remotes.FirstOrDefault( r => r.FullName.Path == command.PartyFullName );
-        if( remote == null || !remote.Configuration.IsDynamicInstance )
+        if( remote == null || !remote.IsDynamicInstance )
         {
             monitor.Warn( $"'{holder.FullName}' has no dynamic instance '{command.PartyFullName}'." );
             return false;

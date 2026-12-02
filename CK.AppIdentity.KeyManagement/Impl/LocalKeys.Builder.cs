@@ -33,7 +33,8 @@ sealed partial class LocalKeys
         {
             _local = local;
             _configuration = configuration;
-            _path = $"{local.LocalConfiguration.ConfigurationPath}:KeyManagement";
+            // The path of the messages: the "Local" section of the party (its "Defaults" complete it).
+            _path = $"{local.LocalConfiguration.Features.Owner?.Path ?? "Local"}:KeyManagement";
             _protectionProvider = protectionProvider;
             _keyStore = keyStore;
             _driverAlertRaised = driverAlertRaised;
@@ -407,7 +408,7 @@ sealed partial class LocalKeys
                 }
                 if( a.Value == LocalKeys.DevAnchor )
                 {
-                    if( !_local.ApplicationIdentityService.Configuration.IsDevStore )
+                    if( !_local.ApplicationIdentityService.IsDevStore )
                     {
                         Throw.CKException( $"Invalid '{a.Path}': \"{LocalKeys.DevAnchor}\" is allowed only in the dev store of a development solution." );
                     }

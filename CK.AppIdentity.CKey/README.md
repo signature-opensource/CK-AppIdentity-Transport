@@ -14,7 +14,7 @@ an approval page, the checkpoint of a party to write in the `TrustAnchors` of an
 [`CKeyFeatureDriver`](CKeyFeatureDriver.cs) is an opt-in feature of the application:
 
 ```json
-"CK-AppIdentity": {
+"AppIdentity": {
   "Local": { "CKey": true }
 }
 ```

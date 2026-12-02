@@ -49,28 +49,28 @@ Center only when the feature is allowed for it, in its `"Local"` or in a `"Defau
 A remote of an Authentication Center (it references CK.AppIdentity.AuthCenter.Remote):
 
 ```jsonc
-"CK-AppIdentity": {
+"AppIdentity": {
   "FullName": "Acme/$Front",
-  "Parties": [
-    { "PartyName": "Center", "AuthCenterRemote": true }, // The Authentication Center.
-    { "PartyName": "Box" }
-  ]
+  "Remotes": {
+    "Center": { "AuthCenterRemote": true }, // The Authentication Center.
+    "Box": {}
+  }
 }
 ```
 
 An Authentication Center (it references CK.AppIdentity.AuthCenter.Local) whose remotes all use it:
 
 ```jsonc
-"CK-AppIdentity": {
+"AppIdentity": {
   "FullName": "Acme/$Center",
-  "Defaults": { "AuthCenterRemote": true },      // All its remotes use...
   "Local": {
-    // ...this local party: it is the Authentication Center (its section declares the feature).
+    // This local party is the Authentication Center (its section declares the feature)...
     "AuthCenter": { "TokenLifetime": "00:05:00" }
   },
-  "Parties": [
-    { "PartyName": "Front" }
-  ]
+  "Remotes": {
+    "Defaults": { "AuthCenterRemote": true },    // ...that all its remotes use.
+    "Front": {}
+  }
 }
 ```
 

@@ -37,7 +37,7 @@ public static class TestHelperExtensions
                                                                                   Action<ServiceCollection>? configureServices = null,
                                                                                   CancellationToken token = default )
     {
-        var c = ApplicationIdentityServiceConfiguration.Create( helper.Monitor, configuration );
+        var c = AppIdentityConfiguration.Create( helper.Monitor, configuration );
         Throw.DebugAssert( c != null );
         return CreateApplicationServiceAsync( helper, c, configureServices, token );
     }
@@ -58,7 +58,7 @@ public static class TestHelperExtensions
     /// </para>
     /// </summary>
     public static async Task<ApplicationIdentityService> CreateApplicationServiceAsync( this IMonitorTestHelper helper,
-                                                                                        ApplicationIdentityServiceConfiguration c,
+                                                                                        AppIdentityConfiguration c,
                                                                                         Action<ServiceCollection>? configureServices = null,
                                                                                         CancellationToken token = default )
     {

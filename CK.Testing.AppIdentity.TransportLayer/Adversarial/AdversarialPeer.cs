@@ -56,7 +56,7 @@ public sealed class AdversarialPeer : IAsyncDisposable
     public int Port { get; }
 
     /// <summary>
-    /// The address in the form expected by the <c>Parties:N:Address</c> configuration entry, with the
+    /// The address in the form expected by the <c>Remotes:{Name}:Address</c> configuration entry, with the
     /// prefix matching what this peer actually speaks.
     /// </summary>
     public string Address => _certificate == null ? $"tcp:127.0.0.1:{Port}" : $"mtls:127.0.0.1:{Port}";

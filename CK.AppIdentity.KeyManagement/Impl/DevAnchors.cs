@@ -20,7 +20,7 @@ static class DevAnchors
         var n = new NormalizedPath( fullName );
         var env = n.LastPart;
         var p = n.Path;
-        return local.ApplicationIdentityService.Configuration.StoreRootPath.Combine( $"{env}/{p.AsSpan( 0, p.Length - env.Length - 1 )}" );
+        return local.ApplicationIdentityService.StoreRootPath.Combine( $"{env}/{p.AsSpan( 0, p.Length - env.Length - 1 )}" );
     }
 
     /// <summary>

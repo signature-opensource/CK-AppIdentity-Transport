@@ -8,9 +8,11 @@ namespace CK.AppIdentity.TransportLayer;
 public partial class TransportFeatureDriver
 {
     // The path of the configuration of a party, for the messages: the "Local" section of a local party (the root or a
-    // tenant domain), the configuration of a remote.
+    // tenant domain), the section of a remote. A party without its own section (configured by the "Defaults" only) is
+    // named by its full name.
     static string PartyConfigurationPath( IParty party )
-        => (party is ILocalParty local ? local.LocalConfiguration : (ApplicationIdentityConfiguration)party.Configuration).ConfigurationPath;
+        => (party is ILocalParty local ? local.LocalConfiguration.Features : ((IRemoteParty)party).Configuration.Features).Owner?.Path
+           ?? party.FullName.Path;
 
     static readonly TransportConfiguration _defaultModel = new();
 
@@ -30,7 +32,7 @@ public partial class TransportFeatureDriver
         if( a != null )
         {
             listen = null;
-            target = ParseTypedAddress( monitor, a, $"{r.Configuration.ConfigurationPath}:Address" );
+            target = ParseTypedAddress( monitor, a, $"{PartyConfigurationPath( r )}:Address" );
             return target != null;
         }
         // No Address: lookup for the ListeningAddress.
@@ -55,7 +57,7 @@ public partial class TransportFeatureDriver
         }
         // If there is no "ListeningAddress" at all, consider the default tcp listening address
         // bound to the root ApplicationIdentityService configuration.
-        var rootConfiguration = party.ApplicationIdentityService.Configuration.ConfigurationPath;
+        const string rootConfiguration = "AppIdentity";
         if( available == null )
         {
             var tcpDef = _tcp.DefaultListeningAddress;

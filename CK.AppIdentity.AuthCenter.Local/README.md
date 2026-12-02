@@ -8,14 +8,16 @@ Authentication Center, and its remotes that declare `"AuthCenterRemote"` use it.
 ignored: CK.AppIdentity.AuthCenter.Remote handles it, and the two packages can be referenced by the same application.
 
 ```jsonc
-"CK-AppIdentity": {
+"AppIdentity": {
   "FullName": "Acme/$Center",
-  "Defaults": { "AuthCenterRemote": true },      // All its remotes.
   "Local": {
     // The application is the Authentication Center: its settings (below) declare the feature.
     "AuthCenter": { "TokenLifetime": "00:05:00" }
   },
-  "Parties": [ { "PartyName": "Front" } ]
+  "Remotes": {
+    "Defaults": { "AuthCenterRemote": true },    // All its remotes.
+    "Front": {}
+  }
 }
 ```
 

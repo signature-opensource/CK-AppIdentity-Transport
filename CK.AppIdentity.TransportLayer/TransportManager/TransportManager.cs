@@ -132,7 +132,7 @@ sealed partial class TransportManager : MicroAgent
         var limit = SystemClock.UtcNow - ApprovalSession.PendingLifetime;
         foreach( var r in _agent.ApplicationIdentityService.AllRemotes )
         {
-            if( r.IsDestroyed || !r.Configuration.IsDynamicInstance ) continue;
+            if( r.IsDestroyed || !r.IsDynamicInstance ) continue;
             if( r.GetFeature<TransportFeature>() is not { } t || t.RemoteKeys.TrustedEvent != null || t.LastIncomingAttempt > limit ) continue;
             monitor.Info( $"The candidate '{r.FullName}' didn't call for {ApprovalSession.PendingLifetime}: it is destroyed." );
             r.SetDestroyed();

@@ -54,7 +54,7 @@ public static class AuthCenterApplicationTestingExtensions
     /// with its "Password" and "Weak" options (opt-in, both in <see cref="AuthCenterApplicationAssemblies"/>): it is its
     /// own Authentication Center (with the default settings).
     /// </summary>
-    /// <param name="c">The CK-AppIdentity configuration section.</param>
+    /// <param name="c">The "AppIdentity" configuration section.</param>
     public static void DefaultIdentity( MutableConfigurationSection c )
     {
         c["FullName"] = "Test/$AuthCenter";

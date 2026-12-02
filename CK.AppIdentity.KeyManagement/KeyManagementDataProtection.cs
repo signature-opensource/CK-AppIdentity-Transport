@@ -36,10 +36,12 @@ public sealed class KeyManagementDataProtection : IRealObject
 
     sealed class IdentityDiscriminator : IApplicationDiscriminator
     {
-        readonly ApplicationIdentityServiceConfiguration _configuration;
+        // The full name is resolved by the service (with the defaults of the host): the service only depends on the
+        // configuration, the DataProtection is built after it (by the KeyManagement driver).
+        readonly ApplicationIdentityService _identity;
 
-        public IdentityDiscriminator( ApplicationIdentityServiceConfiguration configuration ) => _configuration = configuration;
+        public IdentityDiscriminator( ApplicationIdentityService identity ) => _identity = identity;
 
-        public string? Discriminator => _configuration.FullName.Path;
+        public string? Discriminator => _identity.FullName.Path;
     }
 }

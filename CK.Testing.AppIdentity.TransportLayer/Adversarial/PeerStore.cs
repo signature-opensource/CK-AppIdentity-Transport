@@ -74,7 +74,7 @@ public static class PeerStore
     }
 
     static NormalizedPath GetRemoteFolder( string fullNameWithoutDomain )
-        => ApplicationIdentityServiceConfiguration.DefaultStoreRootPath
+        => AppIdentityConfiguration.DefaultStoreRootPath
                 .Combine( "#Dev" )
                 .Combine( fullNameWithoutDomain );
 }

@@ -8,12 +8,12 @@ a configuration error, a remote added later can be it). A local party that decla
 CK.AppIdentity.AuthCenter.Local handles it, and the two packages can be referenced by the same application.
 
 ```jsonc
-"CK-AppIdentity": {
+"AppIdentity": {
   "FullName": "Acme/$Front",
-  "Parties": [
-    { "PartyName": "Center", "AuthCenterRemote": true }, // The Authentication Center.
-    { "PartyName": "Box" }
-  ]
+  "Remotes": {
+    "Center": { "AuthCenterRemote": true }, // The Authentication Center.
+    "Box": {}
+  }
 }
 ```
 
@@ -32,12 +32,12 @@ alone never selects this mode: an anchor is the strongest way to pin any remote,
 Authentication Center keeps asking it about the sessions.
 
 ```jsonc
-"CK-AppIdentity": {
+"AppIdentity": {
   "FullName": "Acme/$Worker",
   "Local": {
     "KeyManagement": { "TrustAnchors": { "Acme/$Center/#Prod": "12:8e2a980dea..." } }
   },
-  "Parties": [ { "PartyName": "$Center", "AuthCenterRemote": { "Anchored": true } } ] // A star: a link to the Center.
+  "Remotes": { "Center": { "AuthCenterRemote": { "Anchored": true } } } // A star: a link to the Center.
 }
 ```
 

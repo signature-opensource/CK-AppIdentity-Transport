@@ -13,10 +13,10 @@ services.AddSingleton<ITransportTypeService>( sp => sp.GetRequiredService<Mutual
 ```
 
 ```json
-{
+"AppIdentity": {
   "FullName": "Acme/$Gateway",
-  "Defaults": { "Transport": { "ListeningAddress": { "mtls": "0.0.0.0:37121" } } },
-  "Parties": [ { "PartyName": "$Device", "Address": "mtls:10.0.0.4:37121" } ]
+  "Local": { "Transport": { "ListeningAddress": { "mtls": "0.0.0.0:37121" } } },
+  "Remotes": { "Device": { "Address": "mtls:10.0.0.4:37121" } }
 }
 ```
 

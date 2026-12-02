@@ -35,7 +35,7 @@ public partial class TransportFeatureDriver
                                                   fingerprint,
                                                   issue.Kind == PeeringIssueKind.RequiresBothApproval ? "Both" : "Local",
                                                   since.Value.ToUniversalTime(),
-                                                  issue.Remote?.Party.Configuration is { IsDynamicInstance: true } c ? c.Template!.PartyNamePattern : null,
+                                                  issue.Remote?.Party is { IsDynamicInstance: true } p ? p.Template!.PartyNamePattern : null,
                                                   issue.Remote?.Approval.CompetingKeyCount is int competing && competing > 1 ? competing : 1 ) );
         }
         return result;
@@ -51,10 +51,10 @@ public partial class TransportFeatureDriver
     {
         Throw.CheckNotNullArgument( party );
         return party.Remotes.Where( r => !r.IsDestroyed
-                                         && r.Configuration.IsDynamicInstance
+                                         && r.IsDynamicInstance
                                          && r.GetFeature<TransportFeature>() is { } t
                                          && t.RemoteKeys.TrustedEvent != null )
-                            .Select( r => new PartyInstanceValue( r.FullName.Path, party.FullName, r.Configuration.Template!.PartyNamePattern ) )
+                            .Select( r => new PartyInstanceValue( r.FullName.Path, party.FullName, r.Template!.PartyNamePattern ) )
                             .ToList();
     }
 }

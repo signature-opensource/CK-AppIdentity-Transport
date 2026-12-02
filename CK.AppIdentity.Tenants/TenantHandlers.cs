@@ -120,15 +120,15 @@ public sealed class TenantHandlers : ISingletonAutoService
                 i.ConfiguredCount = t.Instances.Count;
                 i.MaxInstanceCount = t.Instances.MaxInstanceCount ?? t.Instances.Count;
             } );
-            foreach( var d in root.TenantDomains.Where( d => d.Configuration.Template == t && !d.IsDestroyed )
-                                                .OrderBy( d => d.Configuration.Instance!.Index ) )
+            foreach( var d in root.TenantDomains.Where( d => d.Template == t && !d.IsDestroyed )
+                                                .OrderBy( d => d.Instance!.Index ) )
             {
                 info.Instances.Add( pocos.Create<ITenantInstanceInfo>( i =>
                 {
-                    i.Name = d.Configuration.Instance!.Name;
+                    i.Name = d.Instance!.Name;
                     i.FullName = d.FullName;
-                    i.Index = d.Configuration.Instance.Index;
-                    i.IsConfigured = !d.Configuration.IsDynamicInstance;
+                    i.Index = d.Instance.Index;
+                    i.IsConfigured = !d.IsDynamicInstance;
                 } ) );
             }
             foreach( var u in root.UnloadedTenants.Where( u => u.Template == t ).OrderBy( u => u.Name, StringComparer.OrdinalIgnoreCase ) )

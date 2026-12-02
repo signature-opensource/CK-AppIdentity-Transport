@@ -110,7 +110,7 @@ public sealed class RunningApplication : IAsyncDisposable
     /// </param>
     /// <param name="configuration">
     /// Optional configurator for the <see cref="MutableConfigurationSection"/>.
-    /// Used by <see cref="ApplicationIdentityServiceConfiguration.Create(IActivityMonitor, Action{MutableConfigurationSection})"/>.
+    /// Used by <see cref="AppIdentityConfiguration.Create(IActivityMonitor, Action{MutableConfigurationSection})"/>.
     /// This is called after the $Sender/$Listener configuration: anything can be changed.
     /// </param>
     /// <param name="configureServices">
@@ -156,18 +156,19 @@ public sealed class RunningApplication : IAsyncDisposable
         EngineResult r = await engineConfiguration.RunSuccessfullyAsync();
         AutomaticServices services = r.CreateAutomaticServices( configureServices: services =>
         {
-            var appIdentityConfiguration = ApplicationIdentityServiceConfiguration.Create( monitor, c =>
+            var appIdentityConfiguration = AppIdentityConfiguration.Create( monitor, c =>
             {
                 c["StoreRootPath"] = outputPath.AppendPart( "AppStore" );
                 c["FullName"] = (isSender ? "Test/$Sender" : "Test/$Listener");
-                c["Parties:0:PartyName"] = isSender ? "$Listener" : "$Sender";
+                // The remote, in the "Test" domain.
+                var remote = isSender ? "Remotes:Listener" : "Remotes:Sender";
                 // Both applications have a fresh key store: they trust each other on first contact.
-                c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+                c[$"{remote}:KeyManagement:AutoTrustKey"] = "Once";
                 // A dedicated port: the default 37120 one is used by other test assemblies that
                 // can run concurrently.
                 if( isSender )
                 {
-                    c["Parties:0:Address"] = $"tcp:127.0.0.1:{Port}";
+                    c[$"{remote}:Address"] = $"tcp:127.0.0.1:{Port}";
                 }
                 else
                 {
