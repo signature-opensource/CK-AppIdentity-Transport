@@ -55,7 +55,7 @@ public class ReverseLookupTests
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:Transport:ListeningAddress:mtls"] = $"127.0.0.1:{Port}";
-            c["Parties:0:PartyName"] = "$LookupSender";
+            c["Remotes:LookupSender:PartyName"] = "$LookupSender";
         }, token );
 
     Task<ApplicationIdentityService> CreateSenderAsync( CancellationToken token )
@@ -63,8 +63,7 @@ public class ReverseLookupTests
         {
             c["FullName"] = "Test/$LookupSender";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
-            c["Parties:0:PartyName"] = "$LookupListener";
-            c["Parties:0:Address"] = $"mtls:127.0.0.1:{Port}";
+            c["Remotes:LookupListener:Address"] = $"mtls:127.0.0.1:{Port}";
         }, token );
 
     static async Task ConnectAndWaitAsync( ApplicationIdentityService listener, ApplicationIdentityService sender, CancellationToken token )
@@ -139,9 +138,8 @@ public class ReverseLookupTests
         await using var sender = await CreateAsync( c =>
         {
             c["FullName"] = "Test/$LookupStrangerInit";
-            c["Parties:0:PartyName"] = remote;
-            c["Parties:0:Address"] = peer.Address;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{remote[1..]}:Address"] = peer.Address;
+            c[$"Remotes:{remote[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, token );
         var feature = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();
 

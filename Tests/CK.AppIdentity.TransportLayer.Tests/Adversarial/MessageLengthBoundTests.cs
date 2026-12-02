@@ -126,7 +126,7 @@ public class MessageLengthBoundTests
         {
             c["FullName"] = "Test/$LenListen";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = remote;
+            c[$"Remotes:{remote[1..]}:PartyName"] = remote;
         }, ConfigureFastClock, token: token );
 
         using var key = PeerIdentity.Create( $"Test/{remote}/#Dev" );

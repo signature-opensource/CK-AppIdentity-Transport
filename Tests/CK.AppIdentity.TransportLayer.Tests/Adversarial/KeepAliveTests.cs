@@ -48,9 +48,8 @@ public class KeepAliveTests
         => TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/${name}";
-            c["Parties:0:PartyName"] = remoteName;
-            c["Parties:0:Address"] = address;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{remoteName[1..]}:Address"] = address;
+            c[$"Remotes:{remoteName[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, ConfigureFastClock, token: token );
 
     static async Task WaitForAsync( Func<bool> condition, string what, CancellationToken token, int seconds = 30 )
@@ -112,14 +111,13 @@ public class KeepAliveTests
             c["FullName"] = "Test/$M13Listen";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = "$M13Send";
+            c["Remotes:M13Send:PartyName"] = "$M13Send";
         }, ConfigureFastClock, token: token );
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$M13Send";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
-            c["Parties:0:PartyName"] = "$M13Listen";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c["Remotes:M13Listen:Address"] = "tcp:127.0.0.1:37120";
         }, ConfigureFastClock, token: token );
 
         SetFastKeepAlive( listener, idleMs: 150, intervalMs: 100, count: 2 );

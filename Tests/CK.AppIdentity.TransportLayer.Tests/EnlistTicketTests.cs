@@ -70,7 +70,7 @@ public class EnlistTicketTests
             c["FullName"] = $"Test/${name}Center";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Never";
-            c["Parties:0:PartyName"] = $"${name}Party";
+            c[$"Remotes:{name}Party:PartyName"] = $"${name}Party";
         }, s => Configure( s, authority ), token: token );
         authority.HolderFullName = center.FullName.Path;
         return center;
@@ -91,8 +91,7 @@ public class EnlistTicketTests
             c["FullName"] = $"Test/${name}Party";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Never";
             if( ticket != null ) c["Local:KeyManagement:EnlistTicket"] = ticket;
-            c["Parties:0:PartyName"] = $"${name}Center";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c[$"Remotes:{name}Center:Address"] = "tcp:127.0.0.1:37120";
         }, s => Configure( s, null ), token: token );
 
     static async Task<bool> WaitForAsync( Func<bool> condition, int seconds, CancellationToken token )
@@ -168,8 +167,7 @@ public class EnlistTicketTests
         {
             c["FullName"] = "Test/$Tk2Party";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
-            c["Parties:0:PartyName"] = "$Tk2Center";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c["Remotes:Tk2Center:Address"] = "tcp:127.0.0.1:37120";
         }, s => Configure( s, null ), token: token );
 
         // Its attempts are refused: no pending approval on the center, the ticket stays open.

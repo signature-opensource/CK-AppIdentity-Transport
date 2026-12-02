@@ -28,17 +28,15 @@ public class RotationWireTests
         {
             c["FullName"] = $"Test/{Listener}";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = Sender;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{Sender[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, s => s.AddSingleton<ApplicationIdentityService.ISystemClock>( _systemClock ), token: token );
 
     Task<ApplicationIdentityService> CreateSenderAsync( CancellationToken token )
         => TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/{Sender}";
-            c["Parties:0:PartyName"] = Listener;
-            c["Parties:0:Address"] = $"tcp:127.0.0.1:{AdversarialPeer.DefaultListenerPort}";
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{Listener[1..]}:Address"] = $"tcp:127.0.0.1:{AdversarialPeer.DefaultListenerPort}";
+            c[$"Remotes:{Listener[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, s => s.AddSingleton<ApplicationIdentityService.ISystemClock>( _systemClock ), token: token );
 
     static Task ReadyAsync( ApplicationIdentityService s, CancellationToken token )

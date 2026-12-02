@@ -11,7 +11,7 @@ public class TestHelperSetupDefaultStorePath
     public void RunBeforeAnyTests()
     {
         var testDefault = TestHelper.TestProjectFolder.AppendPart( "TestStore" );
-        ApplicationIdentityServiceConfiguration.DefaultStoreRootPath = testDefault;
-        Throw.CheckState( ApplicationIdentityServiceConfiguration.DefaultStoreRootPath == testDefault );
+        AppIdentityConfiguration.DefaultStoreRootPath = testDefault;
+        Throw.CheckState( AppIdentityConfiguration.DefaultStoreRootPath == testDefault );
     }
 }

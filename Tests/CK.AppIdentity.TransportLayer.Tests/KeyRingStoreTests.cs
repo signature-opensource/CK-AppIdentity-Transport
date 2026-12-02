@@ -140,7 +140,7 @@ public class KeyRingStoreTests
         }
 
         // Without the key that encrypted the ring, nothing can be read.
-        var decryptor = new KeyRingStore.SecretKeyXmlDecryptor( new ServiceCollection().AddSingleton( ApplicationIdentityServiceConfiguration.Create( TestHelper.Monitor, c =>
+        var decryptor = new KeyRingStore.SecretKeyXmlDecryptor( new ServiceCollection().AddSingleton( AppIdentityConfiguration.Create( TestHelper.Monitor, c =>
         {
             c["FullName"] = $"Test/${partyName}";
             c["Local:KeyManagement:KeyRingKey"] = second;
@@ -151,7 +151,7 @@ public class KeyRingStoreTests
     [Test]
     public void An_invalid_secret_key_is_an_error()
     {
-        var config = ApplicationIdentityServiceConfiguration.Create( TestHelper.Monitor, c =>
+        var config = AppIdentityConfiguration.Create( TestHelper.Monitor, c =>
         {
             c["FullName"] = "Test/$KeyRingInvalid";
             c["Local:KeyManagement:KeyRingKey"] = "too short";

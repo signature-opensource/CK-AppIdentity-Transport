@@ -52,9 +52,8 @@ public class SessionLifecycleTests
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$Lifecycle";
-            c["Parties:0:PartyName"] = remote;
-            c["Parties:0:Address"] = peer.Address;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{remote[1..]}:Address"] = peer.Address;
+            c[$"Remotes:{remote[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, ConfigureFastClock, token: token );
 
         var feature = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();
@@ -115,15 +114,14 @@ public class SessionLifecycleTests
             c["FullName"] = "Test/$RelListen";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = "$RelSend";
+            c["Remotes:RelSend:PartyName"] = "$RelSend";
         }, ConfigureFastClock, token: token );
 
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$RelSend";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
-            c["Parties:0:PartyName"] = "$RelListen";
-            c["Parties:0:Address"] = $"tcp:127.0.0.1:{AdversarialPeer.DefaultListenerPort}";
+            c["Remotes:RelListen:Address"] = $"tcp:127.0.0.1:{AdversarialPeer.DefaultListenerPort}";
         }, ConfigureFastClock, token: token );
 
         var senderTransport = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();

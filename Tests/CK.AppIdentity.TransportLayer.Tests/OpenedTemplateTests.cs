@@ -31,10 +31,9 @@ public class OpenedTemplateTests
         return TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$OpenHolder";
-            c["Parties:0:PartyName"] = "$OpenWorker-{Name}";
-            c["Parties:0:InstanceCount"] = "0";
-            c["Parties:0:MaxInstanceCount"] = "2";
-            c["Parties:0:KeyManagement:AutoTrustKey"] = autoTrustKey;
+            c["Remotes:OpenWorker-{Name}:InstanceCount"] = "0";
+            c["Remotes:OpenWorker-{Name}:MaxInstanceCount"] = "2";
+            c["Remotes:OpenWorker-{Name}:KeyManagement:AutoTrustKey"] = autoTrustKey;
         }, ConfigureFastClock, token: token );
     }
 
@@ -44,8 +43,7 @@ public class OpenedTemplateTests
         {
             c["FullName"] = $"Test/{name}";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Never";
-            c["Parties:0:PartyName"] = "$OpenHolder";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c["Remotes:OpenHolder:Address"] = "tcp:127.0.0.1:37120";
         }, ConfigureFastClock, token: token );
     }
 
@@ -86,7 +84,7 @@ public class OpenedTemplateTests
             holderIssue.ShouldNotBeNull( "The candidate has a pending approval." );
             var candidate = holder.Remotes.Single();
             candidate.IsDynamic.ShouldBeTrue();
-            candidate.Configuration.IsDynamicInstance.ShouldBeTrue();
+            candidate.IsDynamicInstance.ShouldBeTrue();
             var pending = TransportFeatureDriver.GetHeldPendingApprovals( holder ).ShouldHaveSingleItem();
             pending.PartyFullName.ShouldBe( worker1 );
             pending.HolderFullName.ShouldBe( holder.FullName.Path );

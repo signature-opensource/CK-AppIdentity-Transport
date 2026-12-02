@@ -242,7 +242,7 @@ public class DispatchTests
     public async Task a_party_command_executes_where_its_target_is_Async()
     {
         // The sender has a tenant domain (its party name is its domain name).
-        await using var pair = await StartPairAsync( c => c["Parties:1:FullName"] = "Tenant/$Tenant" );
+        await using var pair = await StartPairAsync( c => c["Tenants:Tenant:FullName"] = "Tenant/$Tenant" );
         var (sender, listener) = pair;
         var senderName = sender.ApplicationIdentityService.FullName.Path;
         var listenerName = listener.ApplicationIdentityService.FullName.Path;
@@ -269,12 +269,11 @@ public class DispatchTests
         await using var pair = await StartPairAsync( c =>
         {
             c["FullName"] = "Other/$Sender";
-            c["Parties:0:PartyName"] = null;
-            c["Parties:0:FullName"] = "Test/$Listener";
+            // Its remote "$Listener" stays in the "Test" domain.
+            c["Remotes:Listener:FullName"] = "Test/$Listener";
         }, c =>
         {
-            c["Parties:0:PartyName"] = null;
-            c["Parties:0:FullName"] = "Other/$Sender";
+            c["Remotes:Sender:FullName"] = "Other/$Sender";
         } );
         var (sender, listener) = pair;
 
@@ -316,8 +315,7 @@ public class DispatchTests
         // receive the login commands): the listener handles none of them.
         await using var listener = await RunningApplication.CreateAsync( TestHelper.Monitor, false, c =>
         {
-            c["Parties:1:PartyName"] = "$Sender2";
-            c["Parties:1:KeyManagement:AutoTrustKey"] = "Once";
+            c["Remotes:Sender2:KeyManagement:AutoTrustKey"] = "Once";
         }, null, _common );
         await using var sender = await RunningApplication.CreateAsync( TestHelper.Monitor, true, null, null, [.. _common, typeof( SendersSide )] );
         await using var sender2 = await RunningApplication.CreateAsync( TestHelper.Monitor, true, c => c["FullName"] = "Test/$Sender2", null, [.. _common, typeof( SendersSide )] );

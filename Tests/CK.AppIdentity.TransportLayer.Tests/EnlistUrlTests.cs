@@ -76,8 +76,8 @@ public class EnlistUrlTests
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Never";
             c["Local:PublicUrl"] = "https://root.example.test";
-            c["Parties:0:FullName"] = "Ghost/$Ghost";
-            c["Parties:0:Local:PublicUrl"] = "https://ghost.example.test";
+            c["Tenants:Ghost:FullName"] = "Ghost/$Ghost";
+            c["Tenants:Ghost:Local:PublicUrl"] = "https://ghost.example.test";
         }, ConfigureServices, token: token );
 
     /// <summary>A party in a domain that the listener has never heard of.</summary>
@@ -86,8 +86,8 @@ public class EnlistUrlTests
         {
             c["FullName"] = $"{domain}/${name}";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Never";
-            c["Parties:0:FullName"] = $"Test/${listenerName}";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c[$"Remotes:{listenerName}:FullName"] = $"Test/${listenerName}";
+            c[$"Remotes:{listenerName}:Address"] = "tcp:127.0.0.1:37120";
         }, services => services.AddSingleton<ApplicationIdentityService.ISystemClock>( _systemClock ), token: token );
 
     // The enlistment URL selects the pending approval of the party that receives it.
@@ -150,15 +150,14 @@ public class EnlistUrlTests
             c["FullName"] = "Test/$M8BothListen";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Never";
-            c["Parties:0:PartyName"] = "$M8BothInit";
+            c["Remotes:M8BothInit:PartyName"] = "$M8BothInit";
         }, services => services.AddSingleton<ApplicationIdentityService.ISystemClock>( _systemClock ), token: token );
         await using var initiator = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$M8BothInit";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Never";
             c["Local:PublicUrl"] = "https://init.example.test";
-            c["Parties:0:PartyName"] = "$M8BothListen";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c["Remotes:M8BothListen:Address"] = "tcp:127.0.0.1:37120";
         }, ConfigureServices, token: token );
 
         var issue = await WaitForIssueAsync( listener.GetRequiredFeature<TransportManagerFeature>(), 40, token );
@@ -178,16 +177,14 @@ public class EnlistUrlTests
             c["FullName"] = "Test/$M8LocalListen";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Local:PublicUrl"] = "https://listen.example.test";
-            c["Parties:0:PartyName"] = "$M8LocalInit";
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Never";
+            c["Remotes:M8LocalInit:KeyManagement:AutoTrustKey"] = "Never";
         }, ConfigureServices, token: token );
         await using var initiator = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$M8LocalInit";
             c["Local:PublicUrl"] = "https://init.example.test";
-            c["Parties:0:PartyName"] = "$M8LocalListen";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c["Remotes:M8LocalListen:Address"] = "tcp:127.0.0.1:37120";
+            c["Remotes:M8LocalListen:KeyManagement:AutoTrustKey"] = "Once";
         }, ConfigureServices, token: token );
 
         var issue = await WaitForIssueAsync( initiator.GetRequiredFeature<TransportManagerFeature>(), 40, token );
@@ -211,16 +208,14 @@ public class EnlistUrlTests
             c["FullName"] = "Test/$M8RemoteListen";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Local:PublicUrl"] = "https://listen.example.test";
-            c["Parties:0:PartyName"] = "$M8RemoteInit";
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c["Remotes:M8RemoteInit:KeyManagement:AutoTrustKey"] = "Once";
         }, ConfigureServices, token: token );
         await using var initiator = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$M8RemoteInit";
             c["Local:PublicUrl"] = "https://init.example.test";
-            c["Parties:0:PartyName"] = "$M8RemoteListen";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Never";
+            c["Remotes:M8RemoteListen:Address"] = "tcp:127.0.0.1:37120";
+            c["Remotes:M8RemoteListen:KeyManagement:AutoTrustKey"] = "Never";
         }, ConfigureServices, token: token );
 
         var issue = await WaitForIssueAsync( listener.GetRequiredFeature<TransportManagerFeature>(), 40, token );

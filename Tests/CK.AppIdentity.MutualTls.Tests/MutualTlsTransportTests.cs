@@ -54,14 +54,13 @@ public class MutualTlsTransportTests
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:Transport:ListeningAddress:mtls"] = $"127.0.0.1:{Port}";
-            c["Parties:0:PartyName"] = $"$Sender{suffix}";
+            c[$"Remotes:Sender{suffix}:PartyName"] = $"$Sender{suffix}";
         }, token );
         var sender = await CreateAsync( c =>
         {
             c["FullName"] = $"Test/$Sender{suffix}";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
-            c["Parties:0:PartyName"] = $"$Listener{suffix}";
-            c["Parties:0:Address"] = $"mtls:127.0.0.1:{Port}";
+            c[$"Remotes:Listener{suffix}:Address"] = $"mtls:127.0.0.1:{Port}";
         }, token );
 
         var senderSide = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();
@@ -160,7 +159,7 @@ public class MutualTlsTransportTests
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:Transport:ListeningAddress:mtls"] = $"127.0.0.1:{Port}";
-            c["Parties:0:PartyName"] = "$SenderStall";
+            c["Remotes:SenderStall:PartyName"] = "$SenderStall";
         }, token );
         await using( listener )
         {
@@ -178,8 +177,7 @@ public class MutualTlsTransportTests
                 {
                     c["FullName"] = "Test/$SenderStall";
                     c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
-                    c["Parties:0:PartyName"] = "$ListenerStall";
-                    c["Parties:0:Address"] = $"mtls:127.0.0.1:{Port}";
+                    c["Remotes:ListenerStall:Address"] = $"mtls:127.0.0.1:{Port}";
                 }, token );
                 var senderSide = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();
                 await senderSide.ReadyTask.WaitAsync( token );
@@ -208,7 +206,7 @@ public class MutualTlsTransportTests
             c["FullName"] = "Test/$ListenerWrongPort";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:Transport:ListeningAddress:mtls"] = $"127.0.0.1:{Port}";
-            c["Parties:0:PartyName"] = "$SomeoneWrongPort";
+            c["Remotes:SomeoneWrongPort:PartyName"] = "$SomeoneWrongPort";
         }, token );
 
         using var client = new TcpClient();

@@ -59,7 +59,7 @@ public class ListenerReuseTests
                 c["Defaults:Transport:ListeningAddress:mtls"] = $"127.0.0.1:{port}";
                 c["Defaults:Transport:ListeningTypes:0"] = "tcp";
                 c["Defaults:Transport:ListeningTypes:1"] = "mtls";
-                c["Parties:0:PartyName"] = "$M0aBothPeer";
+                c["Remotes:M0aBothPeer:PartyName"] = "$M0aBothPeer";
             }, ConfigureServices, token );
         } );
         ex.ShouldNotBeNull();
@@ -91,7 +91,7 @@ public class ListenerReuseTests
             c["Defaults:Transport:ListeningAddress:mtls"] = $"127.0.0.1:{mtlsPort}";
             c["Defaults:Transport:ListeningTypes:0"] = "tcp";
             c["Defaults:Transport:ListeningTypes:1"] = "mtls";
-            c["Parties:0:PartyName"] = "$M0aTwoPeer";
+            c["Remotes:M0aTwoPeer:PartyName"] = "$M0aTwoPeer";
         }, ConfigureServices, token );
 
         var feature = s.AllRemotes.Single().GetRequiredFeature<TransportFeature>();

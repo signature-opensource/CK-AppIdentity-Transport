@@ -117,8 +117,7 @@ public class EnlistmentTests
                                                                          [.. _common, typeof( EnlistmentPageTests.ApprovalPageFeatureDriver )],
                                                                          listenerConfiguration: c =>
                                                                          {
-                                                                             c["Parties:1:PartyName"] = "$D";
-                                                                             c["Parties:1:KeyManagement:AutoTrustKey"] = "Never";
+                                                                             c["Remotes:D:KeyManagement:AutoTrustKey"] = "Never";
                                                                          },
                                                                          listenerTypes: _common );
         var (a, b) = pair;

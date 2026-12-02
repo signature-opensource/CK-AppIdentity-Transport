@@ -38,7 +38,7 @@ public class NegotiationCapTests
         {
             c["FullName"] = $"Test/${name}";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = $"${name}Peer";
+            c[$"Remotes:{name}Peer:PartyName"] = $"${name}Peer";
         }, ConfigureFastClock, token: token );
 
     static async Task WaitForAsync( Func<bool> condition, string what, CancellationToken token, int seconds = 20 )

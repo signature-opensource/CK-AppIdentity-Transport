@@ -314,7 +314,7 @@ public class ApplicationSignatureTests
         var s = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/${name}";
-            c["Parties:0:PartyName"] = $"${name}Peer";
+            c[$"Remotes:{name}Peer:PartyName"] = $"${name}Peer";
         }, services => services.AddSingleton<ApplicationIdentityService.ISystemClock>( clock ), token: token );
         var keys = s.AllRemotes.Single().GetRequiredFeature<IRemoteKeys>();
         return (s, keys, null!);
@@ -323,7 +323,7 @@ public class ApplicationSignatureTests
     static string PeerName( string name ) => $"Test/${name}Peer/#Dev";
 
     static NormalizedPath HistoryFolder( string name )
-        => ApplicationIdentityServiceConfiguration.DefaultStoreRootPath.Combine( $"#Dev/Test/${name}Peer/KeyHistory" );
+        => AppIdentityConfiguration.DefaultStoreRootPath.Combine( $"#Dev/Test/${name}Peer/KeyHistory" );
 
     /// <summary>
     /// Signs as a peer would, with a credential shaped by the test: how forgeries are made.

@@ -66,7 +66,7 @@ public class UnauthenticatedCallerTests
         {
             c["FullName"] = "Test/$TM2Listen";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = remote;
+            c[$"Remotes:{remote[1..]}:PartyName"] = remote;
         }, ConfigureFastClock, token: token );
         var fullName = $"Test/{remote}/#Dev";
         var keys = listener.Remotes.Single().GetRequiredFeature<IRemoteKeys>();
@@ -100,10 +100,9 @@ public class UnauthenticatedCallerTests
         {
             c["FullName"] = "Test/$TM4Listen";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = listened;
+            c[$"Remotes:{listened[1..]}:PartyName"] = listened;
             // A remote this party initiates to: it doesn't listen for it.
-            c["Parties:1:PartyName"] = initiated;
-            c["Parties:1:Address"] = "tcp:127.0.0.1:1";
+            c[$"Remotes:{initiated[1..]}:Address"] = "tcp:127.0.0.1:1";
         }, ConfigureFastClock, token: token );
         var feature = listener.GetRequiredFeature<TransportManagerFeature>();
         var fullName = $"Test/{initiated}/#Dev";
@@ -131,7 +130,7 @@ public class UnauthenticatedCallerTests
             c["FullName"] = "Test/$TM7Listen";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Never";
-            c["Parties:0:PartyName"] = remote;
+            c[$"Remotes:{remote[1..]}:PartyName"] = remote;
         }, ConfigureFastClock, token: token );
         var fullName = $"Test/{remote}/#Dev";
         var transport = listener.Remotes.Single().GetRequiredFeature<TransportFeature>();
@@ -182,7 +181,7 @@ public class UnauthenticatedCallerTests
             c["FullName"] = "Test/$TM7RevealedListen";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Never";
-            c["Parties:0:PartyName"] = remote;
+            c[$"Remotes:{remote[1..]}:PartyName"] = remote;
         }, ConfigureFastClock, token: token );
         var fullName = $"Test/{remote}/#Dev";
         var transport = listener.Remotes.Single().GetRequiredFeature<TransportFeature>();
@@ -264,7 +263,7 @@ public class UnauthenticatedCallerTests
         {
             c["FullName"] = "Test/$TM3Listen";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = remote;
+            c[$"Remotes:{remote[1..]}:PartyName"] = remote;
         }, ConfigureFastClock, token: token );
         var fullName = $"Test/{remote}/#Dev";
         var transport = listener.Remotes.Single().GetRequiredFeature<TransportFeature>();

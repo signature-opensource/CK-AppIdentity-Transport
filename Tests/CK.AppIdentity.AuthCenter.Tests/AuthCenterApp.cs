@@ -8,6 +8,7 @@ using CK.IO.Authentication.Weak;
 using CK.Testing;
 using CK.Testing.AppIdentity.TransportLayer;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Shouldly;
@@ -182,7 +183,7 @@ public sealed class AuthCenterApp : IAsyncDisposable
         c["Defaults:AuthCenter:Weak"] = "true";
         c["Local:AuthCenter:TokenLifetime"] = "00:02:00";
         // The tenant is its own AuthCenter: the root's "Defaults" allow the feature.
-        c["Parties:0:FullName"] = "Acme/$Acme";
+        c["Tenants:Acme:FullName"] = "Acme/$Acme";
     }
 
     public static async Task<AuthCenterApp> StartAsync( Action<MutableConfigurationSection>? configuration = null,
@@ -194,6 +195,7 @@ public sealed class AuthCenterApp : IAsyncDisposable
     {
         var engine = TestHelper.CreateDefaultEngineConfiguration();
         engine.FirstBinPath.Types.Add( typeof( ApplicationIdentityService ),
+                                       typeof( AppIdentityConfiguration ),
                                        typeof( PartyComponentDirectory ),
                                        typeof( PartyComponentOptionDirectory ),
                                        typeof( CurrentLocalParty ),
@@ -275,10 +277,13 @@ public sealed class AuthCenterApp : IAsyncDisposable
         // The OpenID Connect scheme family (its package): without it, the AuthCenter core has no remote scheme.
         if( withOidc ) engine.FirstBinPath.Types.Add( typeof( Oidc.AuthCenterOidcOption ), typeof( Oidc.AuthCenterOidcHttpClient ) );
         var r = await engine.RunSuccessfullyAsync();
-        var c = ApplicationIdentityServiceConfiguration.Create( TestHelper.Monitor, configuration ?? LocalAuthCenter ).ShouldNotBeNull();
-        var services = r.CreateAutomaticServices( configureServices: services =>
+        // The generated code reads the "AppIdentity" configurable singleton from the configuration of the startup services.
+        var c = new MutableConfigurationSection( "AppIdentity" );
+        (configuration ?? LocalAuthCenter)( c );
+        var startup = new SimpleServiceContainer();
+        startup.Add( typeof( IConfiguration ), new ConfigurationBuilder().AddInMemoryCollection( c.AsEnumerable() ).Build() );
+        var services = r.LoadMap().CreateAutomaticServices( startupServices: startup, configureServices: services =>
         {
-            services.AddSingleton( c );
             services.AddSingleton<IDataProtectionProvider>( FakeProtector.Fake );
             services.AddSingleton<Browser>();
             services.AddScoped<IAuthenticationSessionEndpoint, FakeEndpoint>();

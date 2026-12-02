@@ -185,8 +185,7 @@ public class RoutedCommandTests
                                                                          senderTypes: [.. _common, typeof( WhereRoutedHandler ), typeof( RoutedEnvelopeContributor ), typeof( TenantCommandTests.SingleRemoteHub )],
                                                                          listenerConfiguration: c =>
                                                                          {
-                                                                             c["Parties:1:PartyName"] = "$C";
-                                                                             c["Parties:1:KeyManagement:AutoTrustKey"] = "Once";
+                                                                             c["Remotes:C:KeyManagement:AutoTrustKey"] = "Once";
                                                                          },
                                                                          listenerTypes: _common );
         var (a, b) = pair;
@@ -256,8 +255,7 @@ public class RoutedCommandTests
                                                                          senderTypes: _common,
                                                                          listenerConfiguration: c =>
                                                                          {
-                                                                             c["Parties:1:PartyName"] = "$C";
-                                                                             c["Parties:1:KeyManagement:AutoTrustKey"] = "Once";
+                                                                             c["Remotes:C:KeyManagement:AutoTrustKey"] = "Once";
                                                                          },
                                                                          listenerTypes: _common );
         var (a, b) = pair;
@@ -292,8 +290,7 @@ public class RoutedCommandTests
                                                                          senderTypes: [.. _common, typeof( WhereRoutedHandler ), typeof( TestSeal ), typeof( TenantCommandTests.SingleRemoteHub )],
                                                                          listenerConfiguration: c =>
                                                                          {
-                                                                             c["Parties:1:PartyName"] = "$C";
-                                                                             c["Parties:1:KeyManagement:AutoTrustKey"] = "Once";
+                                                                             c["Remotes:C:KeyManagement:AutoTrustKey"] = "Once";
                                                                          },
                                                                          listenerTypes: _common );
         var (a, b) = pair;
@@ -332,8 +329,7 @@ public class RoutedCommandTests
                                                                          senderTypes: [.. _common, typeof( WhereRoutedHandler ), typeof( RoutedEnvelopeContributor ), typeof( TenantCommandTests.SingleRemoteHub )],
                                                                          listenerConfiguration: c =>
                                                                          {
-                                                                             c["Parties:1:PartyName"] = "$C";
-                                                                             c["Parties:1:KeyManagement:AutoTrustKey"] = "Once";
+                                                                             c["Remotes:C:KeyManagement:AutoTrustKey"] = "Once";
                                                                          },
                                                                          listenerTypes: [.. _common, typeof( ForwardFilter )] );
         var (a, b) = pair;

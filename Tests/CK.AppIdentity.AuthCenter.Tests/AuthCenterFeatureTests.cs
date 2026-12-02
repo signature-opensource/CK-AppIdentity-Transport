@@ -26,7 +26,7 @@ public class AuthCenterFeatureTests
                                                               bool remote = false,
                                                               ILoginProvider? loginProvider = null )
     {
-        var c = ApplicationIdentityServiceConfiguration.Create( TestHelper.Monitor, configuration ).ShouldNotBeNull();
+        var c = AppIdentityConfiguration.Create( TestHelper.Monitor, configuration ).ShouldNotBeNull();
         var services = new ServiceCollection();
         services.AddSingleton( c );
         services.AddSingleton<ApplicationIdentityService>();
@@ -107,10 +107,9 @@ public class AuthCenterFeatureTests
             c["FullName"] = "D/$App";
             c["Local:AuthCenter"] = "true";
             c["Defaults:AuthCenterRemote"] = "true";
-            c["Parties:0:PartyName"] = "Front1";
-            c["Parties:1:PartyName"] = "Front2";
-            c["Parties:2:PartyName"] = "NoAuth";
-            c["Parties:2:AuthCenterRemote"] = "false";
+            c["Remotes:Front1:PartyName"] = "Front1";
+            c["Remotes:Front2:PartyName"] = "Front2";
+            c["Remotes:NoAuth:AuthCenterRemote"] = "false";
         }, local: true );
         var f = s.GetFeature<CrisAuthCenter>().ShouldNotBeNull();
         f.IsAvailable.ShouldBeTrue();
@@ -129,8 +128,7 @@ public class AuthCenterFeatureTests
         {
             c["FullName"] = "D/$App";
             c["Local:AuthCenter"] = "true";
-            c["Parties:0:PartyName"] = "Front";
-            c["Parties:0:AuthCenterRemote"] = "true";
+            c["Remotes:Front:AuthCenterRemote"] = "true";
         }, local: true );
         var keys = s.GetRequiredFeature<ILocalKeys>();
         var f = s.GetRequiredFeature<ICrisAuthCenter>();
@@ -153,9 +151,8 @@ public class AuthCenterFeatureTests
         await using var s = await StartAsync( c =>
         {
             c["FullName"] = "D/$Front";
-            c["Parties:0:PartyName"] = "Center";
-            c["Parties:0:AuthCenterRemote"] = "true";
-            c["Parties:1:PartyName"] = "Other";
+            c["Remotes:Center:AuthCenterRemote"] = "true";
+            c["Remotes:Other:PartyName"] = "Other";
         }, remote: true );
         var center = s.Remotes.Single( r => r.PartyName == "$Center" );
         var f = s.GetFeature<CrisAuthCenter>().ShouldNotBeNull();
@@ -173,12 +170,12 @@ public class AuthCenterFeatureTests
             c["FullName"] = "D/$SaaS";
             c["Defaults:AuthCenter"] = "true";
             c["Defaults:AuthCenterRemote"] = "true";
-            c["Parties:0:FullName"] = "Acme/$Acme";
-            c["Parties:0:Parties:0:PartyName"] = "AcmeBox";
-            c["Parties:1:FullName"] = "Opal/$Opal";
-            c["Parties:1:Defaults:AuthCenter"] = "false";
-            c["Parties:1:Defaults:AuthCenterRemote"] = "false";
-            c["Parties:1:Parties:0:PartyName"] = "OpalBox";
+            c["Tenants:Acme:FullName"] = "Acme/$Acme";
+            c["Tenants:Acme:Remotes:AcmeBox:PartyName"] = "AcmeBox";
+            c["Tenants:Opal:FullName"] = "Opal/$Opal";
+            c["Tenants:Opal:Defaults:AuthCenter"] = "false";
+            c["Tenants:Opal:Defaults:AuthCenterRemote"] = "false";
+            c["Tenants:Opal:Remotes:OpalBox:PartyName"] = "OpalBox";
         }, local: true );
         s.GetFeature<CrisAuthCenter>().ShouldNotBeNull().AuthCenter.ShouldBeSameAs( s );
 
@@ -199,7 +196,7 @@ public class AuthCenterFeatureTests
         await using var s = await StartAsync( c =>
         {
             c["FullName"] = "D/$Front";
-            c["Parties:0:PartyName"] = "Remote";
+            c["Remotes:Remote:PartyName"] = "Remote";
         }, local: true, remote: true );
         s.GetFeature<CrisAuthCenter>().ShouldBeNull();
         s.Remotes.Single().GetFeature<CrisAuthCenter>().ShouldBeNull();
@@ -213,8 +210,7 @@ public class AuthCenterFeatureTests
         {
             c["FullName"] = "D/$App";
             c["Local:AuthCenter"] = "true";
-            c["Parties:0:PartyName"] = "Front";
-            c["Parties:0:AuthCenterRemote"] = "true";
+            c["Remotes:Front:AuthCenterRemote"] = "true";
         }, remote: true ) )
         {
             s.GetFeature<CrisAuthCenter>().ShouldBeNull();
@@ -229,10 +225,8 @@ public class AuthCenterFeatureTests
         await StartMustFailAsync( "it can use only one remote that is the 'AuthCenter'", c =>
         {
             c["FullName"] = "D/$Front";
-            c["Parties:0:PartyName"] = "Remote1";
-            c["Parties:0:AuthCenterRemote"] = "true";
-            c["Parties:1:PartyName"] = "Remote2";
-            c["Parties:1:AuthCenterRemote"] = "true";
+            c["Remotes:Remote1:AuthCenterRemote"] = "true";
+            c["Remotes:Remote2:AuthCenterRemote"] = "true";
         }, remote: true );
         await StartMustFailAsync( "= 'Center': a feature is declared by true, false or its section.", c =>
         {
@@ -242,51 +236,46 @@ public class AuthCenterFeatureTests
         await StartMustFailAsync( "\"AuthCenter\" is the key of the Local side of the feature 'AuthCenter', a remote declares \"AuthCenterRemote\"", c =>
         {
             c["FullName"] = "D/$Front";
-            c["Parties:0:PartyName"] = "Center";
-            c["Parties:0:AuthCenterRemote"] = "true";
-            c["Parties:0:AuthCenter:Session:ExpireTimeSpan"] = "01:00:00";
+            c["Remotes:Center:AuthCenterRemote"] = "true";
+            c["Remotes:Center:AuthCenter:Session:ExpireTimeSpan"] = "01:00:00";
         }, remote: true );
         await StartMustFailAsync( "it has no 'KeyManagement' feature", c =>
         {
             c["FullName"] = "D/$Front";
-            c["Parties:0:PartyName"] = "Center";
-            c["Parties:0:AuthCenterRemote"] = "true";
-            c["Parties:0:KeyManagement"] = "false";
+            c["Remotes:Center:AuthCenterRemote"] = "true";
+            c["Remotes:Center:KeyManagement"] = "false";
         }, remote: true );
         // The link says how the AuthCenter is used: its model (AuthCenterRemoteConfiguration) is read, "Anchored" selects
         // the anchored mode (here without the key directory of CK.AppIdentity.Cris), any other key is unknown.
         await StartMustFailAsync( "'D/$Center/#Dev' is the anchored AuthCenter of 'Application: D/$Front/#Dev' (\"AuthCenterRemote:Anchored\"): the AnchoredKeyDirectory and the PartyRoutedCommandSender of CK.AppIdentity.Cris are required.", c =>
         {
             c["FullName"] = "D/$Front";
-            c["Parties:0:PartyName"] = "$Center";
-            c["Parties:0:AuthCenterRemote:Anchored"] = "true";
+            c["Remotes:Center:AuthCenterRemote:Anchored"] = "true";
         }, remote: true );
-        await StartMustFailAsync( "Parties:0:AuthCenterRemote:Party", c =>
+        await StartMustFailAsync( "Remotes:Center:AuthCenterRemote:Party", c =>
         {
             c["FullName"] = "D/$Front";
-            c["Parties:0:PartyName"] = "$Center";
-            c["Parties:0:AuthCenterRemote:Party"] = "D/$Center";
+            c["Remotes:Center:AuthCenterRemote:Party"] = "D/$Center";
         }, remote: true );
         // The former designation of an anchored AuthCenter, in a "Local", is the key of the Remote side: an error.
         await StartMustFailAsync( "\"AuthCenterRemote\" is the key of the Remote side of the feature 'AuthCenter', a local party declares \"AuthCenter\"", c =>
         {
             c["FullName"] = "D/$Front";
-            c["Parties:0:PartyName"] = "$Center";
+            c["Remotes:Center:PartyName"] = "$Center";
             c["Local:AuthCenterRemote:Party"] = "D/$Center";
         }, remote: true );
         // A remote that declares "AuthCenter" (the key of a local party that is the feature) is an error.
         await StartMustFailAsync( "\"AuthCenter\" is the key of the Local side of the feature 'AuthCenter', a remote declares \"AuthCenterRemote\"", c =>
         {
             c["FullName"] = "D/$Front";
-            c["Parties:0:PartyName"] = "Center";
-            c["Parties:0:AuthCenter"] = "true";
+            c["Remotes:Center:AuthCenter"] = "true";
         }, local: true, remote: true );
         // A remote that inherits "AuthCenter" from a "Defaults" without declaring "AuthCenterRemote" is an error (its own
         // "AuthCenter": false switches it off, see RemoteAuthCenterTests).
         await StartMustFailAsync( "'D/$Center/#Dev' declares the 'AuthCenter' feature: 'AuthCenter' is declared in the \"Local\" of a local party that is the feature.", c =>
         {
             c["FullName"] = "D/$Front";
-            c["Parties:0:PartyName"] = "$Center";
+            c["Remotes:Center:PartyName"] = "$Center";
             c["Defaults:AuthCenter"] = "true";
         }, local: true, remote: true );
         await StartMustFailAsync( "0 when the scheme never elevates to the Critical level", c =>
@@ -312,19 +301,19 @@ public class AuthCenterFeatureTests
             c["FullName"] = "D/$App";
             c["Defaults:AuthCenter"] = "true";
             c["Defaults:AuthCenterRemote"] = "true";
-            c["Parties:0:FullName"] = "Acme/$Acme";
-            c["Parties:0:Parties:0:PartyName"] = "AcmeBox";
+            c["Tenants:Acme:FullName"] = "Acme/$Acme";
+            c["Tenants:Acme:Remotes:AcmeBox:PartyName"] = "AcmeBox";
         }, local: true );
         var f = s.GetFeature<CrisAuthCenter>().ShouldNotBeNull();
 
         // A remote added later receives the feature (the root's "Defaults" declare "AuthCenterRemote").
-        var r = await s.AddRemoteAsync( TestHelper.Monitor, c => c["PartyName"] = "Late" );
+        var r = await s.AddRemoteAsync( TestHelper.Monitor, c => c["Late:PartyName"] = "Late" );
         r.ShouldNotBeNull().GetFeature<CrisAuthCenter>().ShouldBeSameAs( f );
 
         // The key of the Local side on a remote is an error.
         using( var logs = GrandOutput.Default.ShouldNotBeNull().CreateMemoryCollector( 200 ) )
         {
-            (await s.AddRemoteAsync( TestHelper.Monitor, c => { c["PartyName"] = "Usurper"; c["AuthCenter"] = "true"; } )).ShouldBeNull();
+            (await s.AddRemoteAsync( TestHelper.Monitor, c => c["Usurper:AuthCenter"] = "true" )).ShouldBeNull();
             await ShouldLogAsync( logs, "\"AuthCenter\" is the key of the Local side of the feature 'AuthCenter', a remote declares \"AuthCenterRemote\"" );
         }
 
@@ -336,7 +325,7 @@ public class AuthCenterFeatureTests
         acme.Remotes.Single().GetFeature<CrisAuthCenter>().ShouldBeSameAs( acmeCenter );
 
         // A remote added later to the tenant domain receives its AuthCenter.
-        var late = await acme.AddRemoteAsync( TestHelper.Monitor, c => c["PartyName"] = "AcmeLate" );
+        var late = await acme.AddRemoteAsync( TestHelper.Monitor, c => c["AcmeLate:PartyName"] = "AcmeLate" );
         late.ShouldNotBeNull().GetFeature<CrisAuthCenter>().ShouldBeSameAs( acmeCenter );
     }
 
@@ -346,16 +335,15 @@ public class AuthCenterFeatureTests
         await using var s = await StartAsync( c =>
         {
             c["FullName"] = "D/$Front";
-            c["Parties:0:PartyName"] = "Center";
-            c["Parties:0:AuthCenterRemote"] = "true";
-            c["Parties:1:FullName"] = "Acme/$Acme";
+            c["Remotes:Center:AuthCenterRemote"] = "true";
+            c["Tenants:Acme:FullName"] = "Acme/$Acme";
         }, remote: true );
         var f = s.GetFeature<CrisAuthCenter>().ShouldNotBeNull();
 
         // A remote added later cannot be a second AuthCenter.
         using( var logs = GrandOutput.Default.ShouldNotBeNull().CreateMemoryCollector( 200 ) )
         {
-            (await s.AddRemoteAsync( TestHelper.Monitor, c => { c["PartyName"] = "Usurper"; c["AuthCenterRemote"] = "true"; } )).ShouldBeNull();
+            (await s.AddRemoteAsync( TestHelper.Monitor, c => c["Usurper:AuthCenterRemote"] = "true" )).ShouldBeNull();
             await ShouldLogAsync( logs, "already uses the AuthCenter 'D/$Center/#Dev': a local party can use only one remote AuthCenter." );
         }
 
@@ -364,8 +352,7 @@ public class AuthCenterFeatureTests
         acme.GetFeature<CrisAuthCenter>().ShouldBeNull();
         var center = await acme.AddRemoteAsync( TestHelper.Monitor, c =>
         {
-            c["PartyName"] = "AcmeCenter";
-            c["AuthCenterRemote"] = "true";
+            c["AcmeCenter:AuthCenterRemote"] = "true";
         } );
         center.ShouldNotBeNull();
         var acmeCenter = acme.GetFeature<CrisAuthCenter>().ShouldNotBeNull();
@@ -387,7 +374,7 @@ public class AuthCenterFeatureTests
     {
         await using var s = await StartAsync( c => c["FullName"] = "D/$Front", remote: true );
         s.GetFeature<CrisAuthCenter>().ShouldBeNull();
-        var r = await s.AddRemoteAsync( TestHelper.Monitor, c => { c["PartyName"] = "Late"; c["AuthCenterRemote"] = "true"; } );
+        var r = await s.AddRemoteAsync( TestHelper.Monitor, c => c["Late:AuthCenterRemote"] = "true" );
         var f = r.ShouldNotBeNull().GetFeature<CrisAuthCenter>().ShouldNotBeNull();
         f.AuthCenter.ShouldBeSameAs( r );
         s.GetFeature<CrisAuthCenter>().ShouldBeSameAs( f );
@@ -402,12 +389,10 @@ public class AuthCenterFeatureTests
             c["FullName"] = "D/$App";
             // The root is the AuthCenter: its Peer uses it.
             c["Local:AuthCenter"] = "true";
-            c["Parties:0:PartyName"] = "Peer";
-            c["Parties:0:AuthCenterRemote"] = "true";
+            c["Remotes:Peer:AuthCenterRemote"] = "true";
             // The Acme tenant uses a remote AuthCenter.
-            c["Parties:1:FullName"] = "Acme/$Acme";
-            c["Parties:1:Parties:0:PartyName"] = "AcmeCenter";
-            c["Parties:1:Parties:0:AuthCenterRemote"] = "true";
+            c["Tenants:Acme:FullName"] = "Acme/$Acme";
+            c["Tenants:Acme:Remotes:AcmeCenter:AuthCenterRemote"] = "true";
         }, local: true, remote: true );
         var f = s.GetRequiredFeature<CrisAuthCenter>();
         f.AuthCenter.ShouldBeSameAs( s );
@@ -433,7 +418,7 @@ public class AuthCenterFeatureTests
     {
         // Without the Oidc package, its section is an unknown key of the AuthCenter's model: a configured family must not
         // silently do nothing.
-        await StartMustFailAsync( "Unknown key 'CK-AppIdentity:Local:AuthCenter:Oidc'", c =>
+        await StartMustFailAsync( "Unknown key 'AppIdentity:Local:AuthCenter:Oidc'", c =>
         {
             c["FullName"] = "D/$App";
             c["Defaults:AuthCenter"] = "true";
@@ -523,12 +508,12 @@ public class AuthCenterFeatureTests
             c["FullName"] = "D/$App";
             c["Defaults:AuthCenter"] = "true";
             OidcScheme( c );
-            c["Parties:0:FullName"] = "Acme/$Acme";
-            OidcScheme( c, "Parties:0:Local:" );
-            c["Parties:0:Local:AuthCenter:Oidc:Schemes:Other:Authority"] = "https://other-idp.example.com";
-            c["Parties:0:Local:AuthCenter:Oidc:Schemes:Other:ClientId"] = "client";
-            c["Parties:0:Local:AuthCenter:Oidc:Schemes:Other:ClientSecret"] = "secret";
-            c["Parties:0:Local:AuthCenter:Oidc:Schemes:Other:Scopes"] = "openid";
+            c["Tenants:Acme:FullName"] = "Acme/$Acme";
+            OidcScheme( c, "Tenants:Acme:Local:" );
+            c["Tenants:Acme:Local:AuthCenter:Oidc:Schemes:Other:Authority"] = "https://other-idp.example.com";
+            c["Tenants:Acme:Local:AuthCenter:Oidc:Schemes:Other:ClientId"] = "client";
+            c["Tenants:Acme:Local:AuthCenter:Oidc:Schemes:Other:ClientSecret"] = "secret";
+            c["Tenants:Acme:Local:AuthCenter:Oidc:Schemes:Other:Scopes"] = "openid";
         }, withOidc: true );
         var rootFamily = s.GetRequiredFeature<LocalAuthCenter>().SchemeFamilies.ShouldHaveSingleItem();
 

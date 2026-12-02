@@ -14,7 +14,7 @@ namespace CK.AppIdentity.TransportLayer.Tests;
 [TestFixture]
 public class TcpHostNameTests
 {
-    static string Section() => "Parties:0:Address";
+    static string Section() => "AppIdentity:Remotes:Server:Address";
 
     [TestCase( "127.0.0.1:3712", "127.0.0.1:3712" )]
     [TestCase( "[::1]:3712", "[::1]:3712" )]
@@ -57,15 +57,14 @@ public class TcpHostNameTests
             c["Defaults:Transport:AlwaysListening"] = "True";
             // In the "Defaults": the local party and its remotes listen there.
             c["Defaults:Transport:ListeningAddress:tcp"] = "127.0.0.1:37130";
-            c["Parties:0:PartyName"] = "$NamedSender";
+            c["Remotes:NamedSender:PartyName"] = "$NamedSender";
         }, token: token );
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$NamedSender";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
-            c["Parties:0:PartyName"] = "$NamedListener";
             // Resolved when connecting: "localhost" may give ::1 first, every address is tried.
-            c["Parties:0:Address"] = "tcp:localhost:37130";
+            c["Remotes:NamedListener:Address"] = "tcp:localhost:37130";
         }, token: token );
 
         var senderTransport = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();

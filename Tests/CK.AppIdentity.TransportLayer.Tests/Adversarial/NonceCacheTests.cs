@@ -74,8 +74,8 @@ public class NonceCacheTests
         {
             c["FullName"] = $"Test/${local}";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = nameA;
-            c["Parties:1:PartyName"] = nameB;
+            c[$"Remotes:{nameA[1..]}:PartyName"] = nameA;
+            c[$"Remotes:{nameB[1..]}:PartyName"] = nameB;
         }, configureServices ?? ConfigureFastClock, token: token );
         var remotes = s.AllRemotes.ToArray();
         remotes.Length.ShouldBe( 2 );
@@ -178,8 +178,8 @@ public class NonceCacheTests
         {
             c["FullName"] = $"Test/${local}";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = $"${local}A";
-            c["Parties:1:PartyName"] = $"${local}B";
+            c[$"Remotes:{local}A:PartyName"] = $"${local}A";
+            c[$"Remotes:{local}B:PartyName"] = $"${local}B";
         }, ConfigureFastClock, token: token );
 
         var a2 = restarted.AllRemotes.Single( r => r.PartyName == $"${local}A" ).GetRequiredFeature<IRemoteKeys>();
@@ -196,7 +196,7 @@ public class NonceCacheTests
         // files as they were right after the nonce was accepted: the journal alone, no cache file.
         // A torn record (a crash during an append) is added at its end.
         const string local = "NonceCrash";
-        var folder = ApplicationIdentityServiceConfiguration.DefaultStoreRootPath.Combine( $"#Dev/Test/${local}A/-Nonces/Test/${local}/#Dev" );
+        var folder = AppIdentityConfiguration.DefaultStoreRootPath.Combine( $"#Dev/Test/${local}A/-Nonces/Test/${local}/#Dev" );
         var cachePath = folder.AppendPart( "Nonce.cache" );
         var journalPath = folder.AppendPart( "Nonce.journal" );
         var n = Nonce( _systemClock.UtcNow );
@@ -254,8 +254,8 @@ public class NonceCacheTests
             {
                 c["FullName"] = $"Test/${local}";
                 c["Defaults:Transport:AlwaysListening"] = "True";
-                c["Parties:0:PartyName"] = $"${local}A";
-                c["Parties:1:PartyName"] = $"${local}B";
+                c[$"Remotes:{local}A:PartyName"] = $"${local}A";
+                c[$"Remotes:{local}B:PartyName"] = $"${local}B";
             }, ConfigureNoHeartBeat, token: token );
             return live.AllRemotes.Single( r => r.PartyName == $"${local}A" ).GetRequiredFeature<IRemoteKeys>();
         }
@@ -270,7 +270,7 @@ public class NonceCacheTests
         var (service, a, _) = await TwoRemotesAsync( "NonceScope", token );
         await using var _svc = service;
 
-        var expected = ApplicationIdentityServiceConfiguration.DefaultStoreRootPath
+        var expected = AppIdentityConfiguration.DefaultStoreRootPath
                             .Combine( "#Dev/Test/$NonceScopeA/-Nonces/Test/$NonceScope/#Dev/Nonce.cache" );
         a.CheckAndAddNonceValue( TestHelper.Monitor, Nonce( _systemClock.UtcNow ) ).ShouldBeTrue();
         await service.DisposeAsync();
@@ -284,7 +284,7 @@ public class NonceCacheTests
     {
         // The folder was named "-Locals": a cache found there is moved, so that renaming the folder forgets no nonce.
         const string local = "NonceFormer";
-        var remoteFolder = ApplicationIdentityServiceConfiguration.DefaultStoreRootPath.Combine( $"#Dev/Test/${local}A" );
+        var remoteFolder = AppIdentityConfiguration.DefaultStoreRootPath.Combine( $"#Dev/Test/${local}A" );
         var current = remoteFolder.Combine( $"-Nonces/Test/${local}/#Dev/Nonce.cache" );
         var former = remoteFolder.Combine( $"-Locals/Test/${local}/#Dev/Nonce.cache" );
         var n = Nonce( _systemClock.UtcNow );
@@ -300,8 +300,8 @@ public class NonceCacheTests
         {
             c["FullName"] = $"Test/${local}";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = $"${local}A";
-            c["Parties:1:PartyName"] = $"${local}B";
+            c[$"Remotes:{local}A:PartyName"] = $"${local}A";
+            c[$"Remotes:{local}B:PartyName"] = $"${local}B";
         }, ConfigureFastClock, token: token );
         await using( restarted )
         {

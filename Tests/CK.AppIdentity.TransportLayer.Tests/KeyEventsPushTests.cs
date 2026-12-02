@@ -33,14 +33,13 @@ public class KeyEventsPushTests
             c["FullName"] = $"Test/${prefix}Listener";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = $"${prefix}Sender";
+            c[$"Remotes:{prefix}Sender:PartyName"] = $"${prefix}Sender";
         }, s => s.AddSingleton<ApplicationIdentityService.ISystemClock>( _systemClock ), token: token );
         var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/${prefix}Sender";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
-            c["Parties:0:PartyName"] = $"${prefix}Listener";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c[$"Remotes:{prefix}Listener:Address"] = "tcp:127.0.0.1:37120";
         }, s => s.AddSingleton<ApplicationIdentityService.ISystemClock>( _systemClock ), token: token );
         await sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>().ReadyTask.WaitAsync( token );
         await listener.AllRemotes.Single().GetRequiredFeature<TransportFeature>().ReadyTask.WaitAsync( token );

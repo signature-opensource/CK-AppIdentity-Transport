@@ -163,8 +163,7 @@ public sealed class BlobChannelTester : IAsyncDisposable
             if( !storeSubPath.IsEmptyPath ) c["StoreRootPath"] = TestHelper.TestProjectFolder.Combine( storeSubPath );
             c["Defaults:KeyManagement:AutoTrustKey"] = autoTrustKey;
             c["FullName"] = "Test/$Sender";
-            c["Parties:0:PartyName"] = "$Listener";
-            c["Parties:0:Address"] = Address;
+            c["Remotes:Listener:Address"] = Address;
             c["Defaults:BlobChannel"] = "true";
         }, Configure( configureServices ), token );
     }
@@ -190,7 +189,7 @@ public sealed class BlobChannelTester : IAsyncDisposable
             c["Defaults:KeyManagement:AutoTrustKey"] = autoTrustKey;
             c["FullName"] = "Test/$Listener";
             c["Defaults:Transport:ListeningAddress:tcp"] = ListeningAddress;
-            c["Parties:0:PartyName"] = "$Sender";
+            c["Remotes:Sender:PartyName"] = "$Sender";
             c["Defaults:BlobChannel"] = "true";
         }, Configure( configureServices ), token );
     }

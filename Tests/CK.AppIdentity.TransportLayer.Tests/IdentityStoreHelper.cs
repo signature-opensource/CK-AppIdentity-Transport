@@ -34,7 +34,7 @@ static class IdentityStoreHelper
     public static string FullName( string partyName ) => $"Test/${partyName}/#Dev";
 
     static NormalizedPath GetLocalFolder( string partyName )
-        => ApplicationIdentityServiceConfiguration.DefaultStoreRootPath.Combine( $"#Dev/Test/${partyName}/-Local" );
+        => AppIdentityConfiguration.DefaultStoreRootPath.Combine( $"#Dev/Test/${partyName}/-Local" );
 
     public static NormalizedPath GetKeysFolder( string partyName ) => GetLocalFolder( partyName ).AppendPart( "Keys" );
 

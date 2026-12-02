@@ -47,9 +47,8 @@ public class MutualTlsBindingTests
         => TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/{localName}";
-            c["Parties:0:PartyName"] = remote;
-            c["Parties:0:Address"] = address;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{remote[1..]}:Address"] = address;
+            c[$"Remotes:{remote[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, ConfigureServices, token );
 
     /// <summary>Reads a frame, or null when the peer closes on us instead of replying.</summary>

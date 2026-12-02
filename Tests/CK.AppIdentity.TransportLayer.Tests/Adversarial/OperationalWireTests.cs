@@ -26,9 +26,8 @@ public class OperationalWireTests
         => TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/{localName}";
-            c["Parties:0:PartyName"] = remote;
-            c["Parties:0:Address"] = address;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{remote[1..]}:Address"] = address;
+            c[$"Remotes:{remote[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, s => s.AddSingleton<ApplicationIdentityService.ISystemClock>( _systemClock ), token: token );
 
     void WriteAcceptedBody( ref FastByteWriter w, PeerInitialMessage initial )
@@ -127,15 +126,13 @@ public class OperationalWireTests
         {
             c["FullName"] = $"Test/{listenerName}";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = senderName;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{senderName[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, s => s.AddSingleton<ApplicationIdentityService.ISystemClock>( clock ), token: token );
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/{senderName}";
-            c["Parties:0:PartyName"] = listenerName;
-            c["Parties:0:Address"] = $"tcp:127.0.0.1:{AdversarialPeer.DefaultListenerPort}";
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{listenerName[1..]}:Address"] = $"tcp:127.0.0.1:{AdversarialPeer.DefaultListenerPort}";
+            c[$"Remotes:{listenerName[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, s => s.AddSingleton<ApplicationIdentityService.ISystemClock>( clock ), token: token );
 
         var senderSide = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();
@@ -173,8 +170,7 @@ public class OperationalWireTests
         {
             c["FullName"] = $"Test/{listenerName}";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = remote;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{remote[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, s => s.AddSingleton<ApplicationIdentityService.ISystemClock>( _systemClock ), token: token );
         var remoteKeys = listener.AllRemotes.Single().GetRequiredFeature<IRemoteKeys>();
         var issues = listener.GetRequiredFeature<TransportManagerFeature>();

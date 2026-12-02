@@ -37,7 +37,7 @@ public class ListenerPeeringIssuesTests
     [CancelAfter( 7000 )]
     public async Task UnknownIncoming_to_InitiatorConflict_to_None_to_UntrustedIncoming_to_Accepted_Async( CancellationToken token )
     {
-        TestHelper.CleanupFolder( ApplicationIdentityServiceConfiguration.DefaultStoreRootPath );
+        TestHelper.CleanupFolder( AppIdentityConfiguration.DefaultStoreRootPath );
 
         TestHelper.Monitor.Info( "Creating empty Listener service (AlwaysListening)." );
         await using var listener = await TestHelper.CreateApplicationServiceAsync( c =>
@@ -93,8 +93,7 @@ public class ListenerPeeringIssuesTests
                 TestHelper.Monitor.Info( "Tests: Declares the sender on the listener side but with a (bad) 'tcp:1.0.2.3' Address." );
                 declaredRemote = await listener.AddRemoteAsync( TestHelper.Monitor, c =>
                 {
-                    c["PartyName"] = "$Sender";
-                    c["Address"] = "1.0.2.3";
+                    c["Sender:Address"] = "1.0.2.3";
                 } );
                 Throw.DebugAssert( declaredRemote != null );
                 // When the remote appears, the existing issue kind transitions from IncomingUnknown to InitiatorConflict
@@ -121,7 +120,7 @@ public class ListenerPeeringIssuesTests
             TestHelper.Monitor.Info( "Tests: And recreates it as a listener." );
             declaredRemote = await listener.AddRemoteAsync( TestHelper.Monitor, c =>
             {
-                c["PartyName"] = "$Sender";
+                c["Sender:PartyName"] = "$Sender";
             } );
             Throw.DebugAssert( declaredRemote != null );
 

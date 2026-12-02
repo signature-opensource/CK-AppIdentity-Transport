@@ -51,7 +51,7 @@ public class TrustMutationTests
         var s = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/${name}";
-            c["Parties:0:PartyName"] = $"${name}Peer";
+            c[$"Remotes:{name}Peer:PartyName"] = $"${name}Peer";
         }, ConfigureFastClock, token: token );
         return (s, s.AllRemotes.Single().GetRequiredFeature<IRemoteKeys>(), $"Test/${name}Peer/#Dev");
     }
@@ -153,7 +153,7 @@ public class TrustMutationTests
             await using var restarted = await TestHelper.CreateApplicationServiceAsync( c =>
             {
                 c["FullName"] = $"Test/${name}";
-                c["Parties:0:PartyName"] = $"${name}Peer";
+                c[$"Remotes:{name}Peer:PartyName"] = $"${name}Peer";
             }, ConfigureFastClock, token: token );
             replaced.ShouldBe( 1, "The pin has been replaced while it was loaded." );
             var reloaded = restarted.AllRemotes.Single().GetRequiredFeature<IRemoteKeys>();

@@ -37,11 +37,10 @@ public class KeyTakeoverTests
         => TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/{localName}";
-            c["Parties:0:PartyName"] = remote;
-            c["Parties:0:Address"] = address;
+            c[$"Remotes:{remote[1..]}:Address"] = address;
             // AutoTrustKey only matters for connection 1, where it lets the legitimate identity be
             // adopted. What happens next goes through the pinned chain, never through AutoTrustKey.
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{remote[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, ConfigureFastClock, token: token );
 
     /// <summary>Connection 1: the legitimate party gets pinned.</summary>

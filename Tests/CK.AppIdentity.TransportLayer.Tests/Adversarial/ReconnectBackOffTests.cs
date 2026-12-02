@@ -41,9 +41,8 @@ public class ReconnectBackOffTests
         => TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/${name}";
-            c["Parties:0:PartyName"] = remoteName;
-            c["Parties:0:Address"] = address;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{remoteName[1..]}:Address"] = address;
+            c[$"Remotes:{remoteName[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, ConfigureFastClock, token: token );
 
     /// <summary>

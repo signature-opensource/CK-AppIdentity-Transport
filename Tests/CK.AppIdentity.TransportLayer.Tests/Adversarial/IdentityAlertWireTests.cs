@@ -40,17 +40,15 @@ public class IdentityAlertWireTests
         {
             c["FullName"] = $"Test/{Listener}";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = Victim;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{Victim[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, s => s.AddSingleton<ApplicationIdentityService.ISystemClock>( _systemClock ), token: token );
 
     Task<ApplicationIdentityService> CreateVictimAsync( IDataProtectionProvider protector, string address, string autoTrust, CancellationToken token )
         => TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/{Victim}";
-            c["Parties:0:PartyName"] = Listener;
-            c["Parties:0:Address"] = address;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = autoTrust;
+            c[$"Remotes:{Listener[1..]}:Address"] = address;
+            c[$"Remotes:{Listener[1..]}:KeyManagement:AutoTrustKey"] = autoTrust;
         }, s =>
         {
             s.AddSingleton<ApplicationIdentityService.ISystemClock>( _systemClock );
@@ -231,7 +229,7 @@ public class IdentityAlertWireTests
         var listenerAlert = listener.GetRequiredFeature<ILocalKeys>().Alerts.Single( a => a.Kind == IdentityAlertKind.RemoteDuplicity );
         listenerAlert.Subject.ShouldBe( VictimFullName );
         listenerAlert.Seq.ShouldBe( 1 );
-        var evidence = Path.Combine( ApplicationIdentityServiceConfiguration.DefaultStoreRootPath, "#Dev", "Test", Victim, "Duplicity" );
+        var evidence = Path.Combine( AppIdentityConfiguration.DefaultStoreRootPath, "#Dev", "Test", Victim, "Duplicity" );
         Directory.EnumerateFiles( evidence, "*.event" ).Count().ShouldBe( 2, "Both events are kept as evidence." );
     }
 
@@ -273,7 +271,7 @@ public class IdentityAlertWireTests
         await WaitForAsync( () => listenerKeys.Alerts.Any( a => a.Kind == IdentityAlertKind.RemoteDuplicity ), "the duplicity alert on the listener", token );
         var pinned = PeerStore.ReadTrustedIdentity( $"Test/{Victim}" ).ShouldNotBeNull();
         pinned.GetDigest( VictimFullName ).ToArray().ShouldBe( e1.GetDigest( VictimFullName ).ToArray(), "First seen, always seen: the legitimate event keeps its pin." );
-        var evidence = Path.Combine( ApplicationIdentityServiceConfiguration.DefaultStoreRootPath, "#Dev", "Test", Victim, "Duplicity" );
+        var evidence = Path.Combine( AppIdentityConfiguration.DefaultStoreRootPath, "#Dev", "Test", Victim, "Duplicity" );
         Directory.EnumerateFiles( evidence, "*.event" ).Count().ShouldBe( 2, "Both events are kept as evidence." );
 
         // 3. The victim comes back: it connects, nothing pins it differently, it has no alert.

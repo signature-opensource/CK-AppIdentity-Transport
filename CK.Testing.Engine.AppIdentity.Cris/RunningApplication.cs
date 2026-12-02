@@ -8,6 +8,7 @@ using CK.Setup;
 using CK.Testing;
 using CK.Testing.AppIdentity.TransportLayer;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Shouldly;
@@ -109,8 +110,8 @@ public sealed class RunningApplication : IAsyncDisposable
     /// False for the opposite.
     /// </param>
     /// <param name="configuration">
-    /// Optional configurator for the <see cref="MutableConfigurationSection"/>.
-    /// Used by <see cref="AppIdentityConfiguration.Create(IActivityMonitor, Action{MutableConfigurationSection})"/>.
+    /// Optional configurator of the "AppIdentity" section (<see cref="AppIdentityConfiguration"/>), given to the generated
+    /// code by the configuration of the startup services.
     /// This is called after the $Sender/$Listener configuration: anything can be changed.
     /// </param>
     /// <param name="configureServices">
@@ -141,6 +142,7 @@ public sealed class RunningApplication : IAsyncDisposable
                                                     typeof( IWhoAmICommand ),
                                                     typeof( CrisExecutionHost ),
                                                     typeof( ApplicationIdentityService ),
+                                                    typeof( AppIdentityConfiguration ),
                                                     typeof( PartyComponentDirectory ),
                                                     typeof( PartyComponentOptionDirectory ),
                                                     typeof( MessageProtocolDirectoryService ),
@@ -154,29 +156,29 @@ public sealed class RunningApplication : IAsyncDisposable
         engineConfiguration.FirstBinPath.Types.Add( types );
 
         EngineResult r = await engineConfiguration.RunSuccessfullyAsync();
-        AutomaticServices services = r.CreateAutomaticServices( configureServices: services =>
+        // The generated code reads the "AppIdentity" configurable singleton from the configuration of the startup services.
+        var c = new MutableConfigurationSection( "AppIdentity" );
+        c["StoreRootPath"] = outputPath.AppendPart( "AppStore" );
+        c["FullName"] = (isSender ? "Test/$Sender" : "Test/$Listener");
+        // The remote, in the "Test" domain.
+        var remote = isSender ? "Remotes:Listener" : "Remotes:Sender";
+        // Both applications have a fresh key store: they trust each other on first contact.
+        c[$"{remote}:KeyManagement:AutoTrustKey"] = "Once";
+        // A dedicated port: the default 37120 one is used by other test assemblies that
+        // can run concurrently.
+        if( isSender )
         {
-            var appIdentityConfiguration = AppIdentityConfiguration.Create( monitor, c =>
-            {
-                c["StoreRootPath"] = outputPath.AppendPart( "AppStore" );
-                c["FullName"] = (isSender ? "Test/$Sender" : "Test/$Listener");
-                // The remote, in the "Test" domain.
-                var remote = isSender ? "Remotes:Listener" : "Remotes:Sender";
-                // Both applications have a fresh key store: they trust each other on first contact.
-                c[$"{remote}:KeyManagement:AutoTrustKey"] = "Once";
-                // A dedicated port: the default 37120 one is used by other test assemblies that
-                // can run concurrently.
-                if( isSender )
-                {
-                    c[$"{remote}:Address"] = $"tcp:127.0.0.1:{Port}";
-                }
-                else
-                {
-                    c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{Port}";
-                }
-                configuration?.Invoke( c );
-            } );
-            services.AddSingleton( appIdentityConfiguration.ShouldNotBeNull() );
+            c[$"{remote}:Address"] = $"tcp:127.0.0.1:{Port}";
+        }
+        else
+        {
+            c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{Port}";
+        }
+        configuration?.Invoke( c );
+        var startup = new SimpleServiceContainer();
+        startup.Add( typeof( IConfiguration ), new ConfigurationBuilder().AddInMemoryCollection( c.AsEnumerable() ).Build() );
+        AutomaticServices services = r.LoadMap().CreateAutomaticServices( startupServices: startup, configureServices: services =>
+        {
             services.AddSingleton( SystemClockTester.NoHeartBeat );
             services.AddSingleton<IDataProtectionProvider>( FakeProtector.Fake );
             configureServices?.Invoke( services );

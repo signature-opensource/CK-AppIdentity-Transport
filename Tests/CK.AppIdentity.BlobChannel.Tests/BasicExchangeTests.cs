@@ -35,14 +35,13 @@ public class BasicExchangeTests
     [CancelAfter( 30000 )]
     public async Task empty_data_is_rejected_by_TrySend_and_TrySendAsync_Async( CancellationToken token )
     {
-        TestHelper.CleanupFolder( ApplicationIdentityServiceConfiguration.DefaultStoreRootPath );
+        TestHelper.CleanupFolder( AppIdentityConfiguration.DefaultStoreRootPath );
 
         // No listener: the channel exists but is not connected.
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$Sender";
-            c["Parties:0:PartyName"] = "Listener";
-            c["Parties:0:Address"] = BlobChannelTester.Address;
+            c["Remotes:Listener:Address"] = BlobChannelTester.Address;
             c["Defaults:BlobChannel"] = "true";
         }, AddFastClockAndBlobChannel, token );
         var channel = sender.Remotes.Single().GetRequiredFeature<BlobChannelFeature>();
@@ -58,21 +57,20 @@ public class BasicExchangeTests
     [CancelAfter( 30000 )]
     public async Task demo_BlobChannel_is_an_optin_Feature_Async( CancellationToken token )
     {
-        TestHelper.CleanupFolder( ApplicationIdentityServiceConfiguration.DefaultStoreRootPath );
+        TestHelper.CleanupFolder( AppIdentityConfiguration.DefaultStoreRootPath );
 
         // BlobChannel is an opt-in feature: it must be explicitly allowed.
         await using var listener = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$Listener";
             c["Defaults:Transport:ListeningAddress:tcp"] = BlobChannelTester.ListeningAddress;
-            c["Parties:0:PartyName"] = "Sender";
+            c["Remotes:Sender:PartyName"] = "Sender";
             c["Defaults:BlobChannel"] = "true";
         }, AddFastClockAndBlobChannel, token );
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$Sender";
-            c["Parties:0:PartyName"] = "Listener";
-            c["Parties:0:Address"] = BlobChannelTester.Address;
+            c["Remotes:Listener:Address"] = BlobChannelTester.Address;
             c["Defaults:BlobChannel"] = "true";
         }, AddFastClockAndBlobChannel, token );
         var listenerChannel = listener.Remotes.Single().GetRequiredFeature<BlobChannelFeature>();
@@ -125,7 +123,7 @@ public class BasicExchangeTests
     [CancelAfter( 30000 )]
     public async Task Listener_then_Sender_setup_using_AutoTrustKey_Once_Async( string mode, CancellationToken token )
     {
-        TestHelper.CleanupFolder( ApplicationIdentityServiceConfiguration.DefaultStoreRootPath );
+        TestHelper.CleanupFolder( AppIdentityConfiguration.DefaultStoreRootPath );
 
         bool regular = mode == "Regular";
         ApplicationIdentityService? listener = null;

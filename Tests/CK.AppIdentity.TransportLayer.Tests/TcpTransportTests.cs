@@ -46,14 +46,13 @@ public partial class TcpTransportTests
             c["FullName"] = "Test/$Listener";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = "$Sender";
+            c["Remotes:Sender:PartyName"] = "$Sender";
         }, ConfigureFastClock, token: token );
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$Sender";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
-            c["Parties:0:PartyName"] = "$Listener";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c["Remotes:Listener:Address"] = "tcp:127.0.0.1:37120";
         }, ConfigureFastClock, token: token );
 
         var senderTransport = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();

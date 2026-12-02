@@ -55,7 +55,7 @@ public class TransportRuntimeTests
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:CountingChannel"] = "true";
-            c["Parties:0:PartyName"] = senderName;
+            c[$"Remotes:{senderName[1..]}:PartyName"] = senderName;
         }, ConfigureServices, token: token );
 
         var sender = await TestHelper.CreateApplicationServiceAsync( c =>
@@ -63,8 +63,7 @@ public class TransportRuntimeTests
             c["FullName"] = $"Test/{senderName}";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:CountingChannel"] = "true";
-            c["Parties:0:PartyName"] = listenerName;
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c[$"Remotes:{listenerName[1..]}:Address"] = "tcp:127.0.0.1:37120";
         }, ConfigureServices, token: token );
 
         var senderTransport = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();
@@ -246,12 +245,12 @@ public class TransportRuntimeTests
             c["Defaults:Transport:AlwaysListening"] = "True";
             if( inTenant )
             {
-                c["Parties:0:FullName"] = $"{domain}/${domain}";
-                c["Parties:0:Parties:0:PartyName"] = $"${name}S";
+                c[$"Tenants:{domain}:FullName"] = $"{domain}/${domain}";
+                c[$"Tenants:{domain}:Remotes:{name}S:PartyName"] = $"${name}S";
             }
             else
             {
-                c["Parties:0:PartyName"] = $"${name}S";
+                c[$"Remotes:{name}S:PartyName"] = $"${name}S";
             }
         }, ConfigureServices, token: token );
         ILocalParty local = inTenant ? listener.TenantDomains.Single() : listener;
@@ -259,8 +258,7 @@ public class TransportRuntimeTests
         {
             c["FullName"] = $"{domain}/${name}S";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
-            c["Parties:0:PartyName"] = inTenant ? $"${domain}" : $"${name}L";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c[$"Remotes:{(inTenant ? domain : $"{name}L")}:Address"] = "tcp:127.0.0.1:37120";
         }, ConfigureServices, token: token );
 
         var remote = local.Remotes.Single();
@@ -294,7 +292,7 @@ public class TransportRuntimeTests
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:CountingChannel"] = "true";
             c["Defaults:AlphaChannel"] = "true";
-            c["Parties:0:PartyName"] = "$TR5S";
+            c["Remotes:TR5S:PartyName"] = "$TR5S";
         }, TwoChannels, token: token );
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
@@ -302,8 +300,7 @@ public class TransportRuntimeTests
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:CountingChannel"] = "true";
             c["Defaults:AlphaChannel"] = "true";
-            c["Parties:0:PartyName"] = "$TR5L";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c["Remotes:TR5L:Address"] = "tcp:127.0.0.1:37120";
         }, TwoChannels, token: token );
 
         var listenerRemote = listener.AllRemotes.Single();

@@ -43,8 +43,7 @@ public class NegotiationTimeoutTests
         => TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/${name}";
-            c["Parties:0:PartyName"] = $"${name}Peer";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37199";
+            c[$"Remotes:{name}Peer:Address"] = "tcp:127.0.0.1:37199";
             remote( c );
         }, ConfigureFastClock, token: token );
 
@@ -69,7 +68,7 @@ public class NegotiationTimeoutTests
     {
         // The reason this is per remote: one fleet on a LAN and another behind a satellite hop cannot
         // share a number, and neither is wrong.
-        await using var s = await CreateAsync( "NTOwn", c => c["Parties:0:Transport:NegotiationTimeout"] = "90", token );
+        await using var s = await CreateAsync( "NTOwn", c => c["Remotes:NTOwnPeer:Transport:NegotiationTimeout"] = "90", token );
         var f = s.AllRemotes.Single().GetRequiredFeature<TransportFeature>();
         var settings = s.GetRequiredFeature<TransportManagerFeature>();
 
@@ -84,7 +83,7 @@ public class NegotiationTimeoutTests
     public async Task In_Dev_an_unreadable_value_falls_back_to_the_default_Async( CancellationToken token )
     {
         // The "#Dev" environment is not strict: a value that can't be read is a warning, the default applies.
-        await using var s = await CreateAsync( "NTSoon", c => c["Parties:0:Transport:NegotiationTimeout"] = "soon", token );
+        await using var s = await CreateAsync( "NTSoon", c => c["Remotes:NTSoonPeer:Transport:NegotiationTimeout"] = "soon", token );
         var f = s.AllRemotes.Single().GetRequiredFeature<TransportFeature>();
         f.OutgoingNegotiationTimeout.ShouldBe( TimeSpan.FromSeconds( 15 ) );
     }
@@ -97,7 +96,7 @@ public class NegotiationTimeoutTests
         // The model checks the range (its Validate): an error in every environment.
         await Should.ThrowAsync<Exception>( async () =>
         {
-            await using var s = await CreateAsync( "NTBad", c => c["Parties:0:Transport:NegotiationTimeout"] = value, token );
+            await using var s = await CreateAsync( "NTBad", c => c["Remotes:NTBadPeer:Transport:NegotiationTimeout"] = value, token );
         } );
     }
 

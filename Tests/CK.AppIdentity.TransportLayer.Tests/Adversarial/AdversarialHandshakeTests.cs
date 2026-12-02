@@ -45,9 +45,8 @@ public class AdversarialHandshakeTests
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$HandshakeOk";
-            c["Parties:0:PartyName"] = remote;
-            c["Parties:0:Address"] = peer.Address;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{remote[1..]}:Address"] = peer.Address;
+            c[$"Remotes:{remote[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, ConfigureFastClock, token: token );
 
         var feature = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();
@@ -91,9 +90,8 @@ public class AdversarialHandshakeTests
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$HandshakeEvil";
-            c["Parties:0:PartyName"] = remote;
-            c["Parties:0:Address"] = peer.Address;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{remote[1..]}:Address"] = peer.Address;
+            c[$"Remotes:{remote[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, ConfigureFastClock, token: token );
 
         // --- Connection 1: legitimate, establishes trust. ---

@@ -102,8 +102,7 @@ public class SessionOpenerTests
         {
             c["FullName"] = "D/$App";
             c["Local:AuthCenter"] = "true";
-            c["Parties:0:PartyName"] = "Front";
-            c["Parties:0:AuthCenterRemote"] = "true";
+            c["Remotes:Front:AuthCenterRemote"] = "true";
         } );
         app.Center.AuthCenter.ShouldBeSameAs( app.Identity );
         app.Identity.Remotes.Single().GetFeature<CrisAuthCenter>().ShouldBeSameAs( app.Center );

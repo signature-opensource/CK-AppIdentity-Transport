@@ -246,8 +246,8 @@ public class RemoteAuthCenterTests
         {
             // The remote announces its public URL: the AuthCenter derives the accepted passkey origins and OIDC callbacks.
             c["Local:PublicUrl"] = "https://front.example.com";
-            c["Parties:0:AuthCenterRemote"] = "true";
-            c["Parties:0:Address"] = $"tcp:127.0.0.1:{Port}";
+            c["Remotes:Listener:AuthCenterRemote"] = "true";
+            c["Remotes:Listener:Address"] = $"tcp:127.0.0.1:{Port}";
         }, remoteTypes, c =>
         {
             // The options of the AuthCenter are opt-in: its "Password" and "Weak" families.
@@ -259,8 +259,8 @@ public class RemoteAuthCenterTests
             // the Local side, an error on a remote unless it is false) that the "Defaults" give it.
             if( !remoteIsAllowed )
             {
-                c["Parties:0:AuthCenter"] = "false";
-                c["Parties:0:AuthCenterRemote"] = "false";
+                c["Remotes:Sender:AuthCenter"] = "false";
+                c["Remotes:Sender:AuthCenterRemote"] = "false";
             }
             if( centerPublicUrl != null ) c["Local:PublicUrl"] = centerPublicUrl;
             // A settings section designates the local party as its own AuthCenter, like "true".

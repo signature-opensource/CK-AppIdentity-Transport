@@ -27,16 +27,18 @@ public class NegotiationGateTests
         {
             c["FullName"] = "Test/$GateListener";
             c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{Port}";
-            c["Parties:0:PartyName"] = "$GateSender";
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Never";
+            // Renames the remote "$Sender" of the RunningApplication.
+            c["Remotes:Sender:PartyName"] = "$GateSender";
+            c["Remotes:Sender:KeyManagement:AutoTrustKey"] = "Never";
         }, null );
         listener.Transport.MaxConcurrentNegotiationPerSource = 2;
         await using var sender = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, c =>
         {
             c["FullName"] = "Test/$GateSender";
-            c["Parties:0:PartyName"] = "$GateListener";
-            c["Parties:0:Address"] = $"tcp:127.0.0.1:{Port}";
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Never";
+            // Renames the remote "$Listener" of the RunningApplication.
+            c["Remotes:Listener:PartyName"] = "$GateListener";
+            c["Remotes:Listener:Address"] = $"tcp:127.0.0.1:{Port}";
+            c["Remotes:Listener:KeyManagement:AutoTrustKey"] = "Never";
         },
         // The initiator retries its connection on its heartbeat.
         RunningApplication.WithHeartBeat() );

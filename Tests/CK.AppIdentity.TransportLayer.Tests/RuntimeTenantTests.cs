@@ -29,16 +29,15 @@ public class RuntimeTenantTests
     static Action<MutableConfigurationSection> WithTenants( string prefix, Action<MutableConfigurationSection>? more = null )
         => c =>
         {
-            c["Parties:0:DomainName"] = $"Test/{prefix}/{{Name}}";
-            c["Parties:0:PartyName"] = "${Name}";
-            c["Parties:0:InstanceCount"] = "0";
-            c["Parties:0:MaxInstanceCount"] = "2";
+            c["Tenants:{Name}:DomainName"] = $"Test/{prefix}/{{Name}}";
+            c["Tenants:{Name}:InstanceCount"] = "0";
+            c["Tenants:{Name}:MaxInstanceCount"] = "2";
             more?.Invoke( c );
         };
 
     static void Clear( string prefix )
     {
-        var f = ApplicationIdentityServiceConfiguration.DefaultStoreRootPath.Combine( $"#Dev/Test/{prefix}" );
+        var f = AppIdentityConfiguration.DefaultStoreRootPath.Combine( $"#Dev/Test/{prefix}" );
         if( Directory.Exists( f ) ) Directory.Delete( f, recursive: true );
     }
 
@@ -107,10 +106,9 @@ public class RuntimeTenantTests
         await using var s = await IdentityStoreHelper.CreateAsync( "RTListenHolder", new HeaderProtector(), token, configure: WithTenants( prefix, c =>
         {
             // The candidates of this template call before any of its remotes exists: the tenant listens.
-            c["Parties:0:Parties:0:PartyName"] = "$Worker-{Name}";
-            c["Parties:0:Parties:0:InstanceCount"] = "0";
-            c["Parties:0:Parties:0:MaxInstanceCount"] = "2";
-            c["Parties:0:Parties:0:KeyManagement:AutoTrustKey"] = "Never";
+            c["Tenants:{Name}:Remotes:Worker-{Name}:InstanceCount"] = "0";
+            c["Tenants:{Name}:Remotes:Worker-{Name}:MaxInstanceCount"] = "2";
+            c["Tenants:{Name}:Remotes:Worker-{Name}:KeyManagement:AutoTrustKey"] = "Never";
         } ) );
         var acme = (await s.AddTenantInstanceAsync( TestHelper.Monitor, s.TenantTemplates[0], "Acme" )).ShouldNotBeNull();
         acme.RemoteTemplates.ShouldHaveSingleItem();

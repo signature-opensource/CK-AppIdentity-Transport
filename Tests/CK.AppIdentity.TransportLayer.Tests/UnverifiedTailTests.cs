@@ -33,7 +33,7 @@ public class UnverifiedTailTests
         => TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = $"Test/${name}";
-            c["Parties:0:PartyName"] = $"${name}Peer";
+            c[$"Remotes:{name}Peer:PartyName"] = $"${name}Peer";
             if( anchor != null ) c[$"Local:KeyManagement:TrustAnchors:{RemoteFullName( name )}"] = anchor.ToString();
         }, ConfigureFastClock, token: token );
 

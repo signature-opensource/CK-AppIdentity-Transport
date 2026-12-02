@@ -43,7 +43,7 @@ public class BothPeeringIssuesTests
         } );
 
 
-        TestHelper.CleanupFolder( ApplicationIdentityServiceConfiguration.DefaultStoreRootPath );
+        TestHelper.CleanupFolder( AppIdentityConfiguration.DefaultStoreRootPath );
 
         TestHelper.Monitor.Info( "Tests: Creating Listener & Sender." );
         await using var listener = await TestHelper.CreateApplicationServiceAsync( c =>
@@ -59,9 +59,8 @@ public class BothPeeringIssuesTests
         TestHelper.Monitor.Info( "Tests: Creates the sender Party (no AutoTrustKey)." );
         var senderParty = await sender.AddRemoteAsync( TestHelper.Monitor, c =>
         {
-            c["PartyName"] = "$Listener";
-            c["Address"] = BlobChannelTester.Address;
-            if( senderHasProtocol ) c["BlobChannel"] = "true";
+            c["Listener:Address"] = BlobChannelTester.Address;
+            if( senderHasProtocol ) c["Listener:BlobChannel"] = "true";
         } );
         Throw.DebugAssert( senderParty != null );
         var senderTransport = senderParty.GetFeature<TransportFeature>();
@@ -77,8 +76,8 @@ public class BothPeeringIssuesTests
         TestHelper.Monitor.Info( "Tests: Creates the listener Party (no AutoTrustKey)." );
         var listenerParty = await listener.AddRemoteAsync( TestHelper.Monitor, c =>
         {
-            c["PartyName"] = "$Sender";
-            if( !senderHasProtocol ) c["BlobChannel"] = "true";
+            c["Sender:PartyName"] = "$Sender";
+            if( !senderHasProtocol ) c["Sender:BlobChannel"] = "true";
         } );
         Throw.DebugAssert( listenerParty != null );
         var listenerTransport = listenerParty.GetFeature<TransportFeature>();
@@ -132,8 +131,8 @@ public class BothPeeringIssuesTests
             TestHelper.Monitor.Info( "Tests: Recreating the listener (still no AutoTrustKey but we know each other now)." );
             listenerParty = await listener.AddRemoteAsync( TestHelper.Monitor, c =>
             {
-                c["PartyName"] = "$Sender";
-                if( !senderHasProtocol ) c["BlobChannel"] = "true";
+                c["Sender:PartyName"] = "$Sender";
+                if( !senderHasProtocol ) c["Sender:BlobChannel"] = "true";
             } );
             Throw.DebugAssert( listenerParty != null );
             listenerTransport = listenerParty.GetFeature<TransportFeature>();
@@ -143,9 +142,8 @@ public class BothPeeringIssuesTests
         TestHelper.Monitor.Info( "Tests: Recreating the sender Party (still no AutoTrustKey but we know each other now)." );
         senderParty = await sender.AddRemoteAsync( TestHelper.Monitor, c =>
         {
-            c["PartyName"] = "$Listener";
-            c["Address"] = BlobChannelTester.Address;
-            if( senderHasProtocol ) c["BlobChannel"] = "true";
+            c["Listener:Address"] = BlobChannelTester.Address;
+            if( senderHasProtocol ) c["Listener:BlobChannel"] = "true";
         } );
         Throw.DebugAssert( senderParty != null );
         senderTransport = senderParty.GetFeature<TransportFeature>();

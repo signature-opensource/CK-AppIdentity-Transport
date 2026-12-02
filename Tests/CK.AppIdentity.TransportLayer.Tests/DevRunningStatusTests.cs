@@ -1,6 +1,8 @@
 using CK.Core;
+using CK.Testing;
 using CK.Testing.AppIdentity.TransportLayer;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using NUnit.Framework;
 using Shouldly;
 using System;
@@ -20,23 +22,34 @@ public class DevRunningStatusTests
 
     static async Task<ApplicationIdentityService> StartAsync( Action<MutableConfigurationSection> configuration, CancellationToken cancel )
     {
-        var config = new MutableConfigurationSection( "CK-AppIdentity" );
+        var config = new MutableConfigurationSection( "AppIdentity" );
         config["Defaults:KeyManagement:AutoTrustKey"] = "Once";
         configuration( config );
-        // The "#Dev/Store" of a development solution (a host in Development computes it from its solution).
-        var c = ApplicationIdentityServiceConfiguration.Create( TestHelper.Monitor,
-                                                                config,
-                                                                null,
-                                                                null,
-                                                                CoreApplicationIdentity.DefaultEnvironmentName,
-                                                                TestHelper.TestProjectFolder,
-                                                                TestHelper.TestProjectFolder.Combine( StorePath ) ).ShouldNotBeNull();
-        var s = await TestHelper.CreateApplicationServiceAsync( c, services =>
+        var c = AppIdentityConfiguration.Create( TestHelper.Monitor, config ).ShouldNotBeNull();
+        // The "#Dev/Store" of a development solution (a host in Development computes it from its solution): the service
+        // resolves its configuration with the defaults of a host in Development, whose dev store is given by the test.
+        var host = new Microsoft.Extensions.Hosting.Internal.HostingEnvironment
         {
-            services.AddSingleton<ApplicationIdentityService.ISystemClock>( new SystemClockTester( 50 ) );
-            services.AddSingleton<DevRunningStatusFeatureDriver>();
-            services.AddSingleton<IApplicationIdentityFeatureDriver>( sp => sp.GetRequiredService<DevRunningStatusFeatureDriver>() );
-        }, cancel );
+            EnvironmentName = Environments.Development,
+            ContentRootPath = TestHelper.TestProjectFolder
+        };
+        ApplicationIdentityService s;
+        AppIdentityTestHelper.DevStoreRootPath = TestHelper.TestProjectFolder.Combine( StorePath );
+        try
+        {
+            s = await TestHelper.CreateApplicationServiceAsync( c, services =>
+            {
+                services.AddSingleton<IHostEnvironment>( host );
+                services.AddSingleton<ApplicationIdentityService.ISystemClock>( new SystemClockTester( 50 ) );
+                services.AddSingleton<DevRunningStatusFeatureDriver>();
+                services.AddSingleton<IApplicationIdentityFeatureDriver>( sp => sp.GetRequiredService<DevRunningStatusFeatureDriver>() );
+            }, cancel );
+        }
+        finally
+        {
+            AppIdentityTestHelper.DevStoreRootPath = default;
+        }
+        s.IsDevStore.ShouldBeTrue();
         // Starts the static features (what a host does).
         await s.StartAndInitializeAsync().WaitAsync( cancel );
         return s;
@@ -68,7 +81,7 @@ public class DevRunningStatusTests
         await using var listener = await StartAsync( c =>
         {
             c["FullName"] = "Test/$DevListener";
-            c["Parties:0:PartyName"] = "$DevSender";
+            c["Remotes:DevSender:PartyName"] = "$DevSender";
             c["Defaults:Transport:ListeningAddress:tcp"] = "127.0.0.1:37128";
         }, cancel );
         var listenerStatus = await WaitForAsync( GetStatusPath( listener ), e => e.TryGetProperty( "Transport", out _ ), cancel );
@@ -81,8 +94,7 @@ public class DevRunningStatusTests
         await using var sender = await StartAsync( c =>
         {
             c["FullName"] = "Test/$DevSender";
-            c["Parties:0:PartyName"] = "$DevListener";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37128";
+            c["Remotes:DevListener:Address"] = "tcp:127.0.0.1:37128";
         }, cancel );
         // The sender is ready once its remote is connected.
         var senderStatus = await WaitForAsync( GetStatusPath( sender ), e => e.GetProperty( "Ready" ).GetBoolean(), cancel );
@@ -113,16 +125,14 @@ public class DevRunningStatusTests
         await using var listener = await StartAsync( c =>
         {
             c["FullName"] = "Test/$DevApprover";
-            c["Parties:0:PartyName"] = "$DevWaiting";
             // The listener never trusts the sender automatically: an operator must approve it.
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Never";
+            c["Remotes:DevWaiting:KeyManagement:AutoTrustKey"] = "Never";
             c["Defaults:Transport:ListeningAddress:tcp"] = "127.0.0.1:37129";
         }, cancel );
         await using var sender = await StartAsync( c =>
         {
             c["FullName"] = "Test/$DevWaiting";
-            c["Parties:0:PartyName"] = "$DevApprover";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37129";
+            c["Remotes:DevApprover:Address"] = "tcp:127.0.0.1:37129";
         }, cancel );
         // Not connected, but ready: its approval is pending (with the approval code once the attempts exchanged it).
         var status = await WaitForAsync( GetStatusPath( sender ),
@@ -156,16 +166,14 @@ public class DevRunningStatusTests
         await using var listener = await StartAsync( c =>
         {
             c["FullName"] = "Test/$DevAnchListener";
-            c["Parties:0:PartyName"] = "$DevAnchSender";
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Never";
+            c["Remotes:DevAnchSender:KeyManagement:AutoTrustKey"] = "Never";
             c["Local:KeyManagement:TrustAnchors:Test/$DevAnchSender/#Dev"] = "#Dev";
             c["Defaults:Transport:ListeningAddress:tcp"] = "127.0.0.1:37131";
         }, cancel );
         await using var sender = await StartAsync( c =>
         {
             c["FullName"] = "Test/$DevAnchSender";
-            c["Parties:0:PartyName"] = "$DevAnchListener";
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37131";
+            c["Remotes:DevAnchListener:Address"] = "tcp:127.0.0.1:37131";
         }, cancel );
         await WaitForAsync( GetStatusPath( sender ), e => e.GetProperty( "Ready" ).GetBoolean(), cancel );
         var pinned = listener.Remotes.Single().GetRequiredFeature<TransportFeature>().RemoteKeys.TrustedEvent;

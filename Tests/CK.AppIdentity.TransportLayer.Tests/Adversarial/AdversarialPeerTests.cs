@@ -42,8 +42,7 @@ public class AdversarialPeerTests
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$AdvSender";
-            c["Parties:0:PartyName"] = remote;
-            c["Parties:0:Address"] = peer.Address;
+            c[$"Remotes:{remote[1..]}:Address"] = peer.Address;
         }, ConfigureFastClock, token: token );
 
         await using var connection = await peer.AcceptAsync( token );
@@ -99,8 +98,7 @@ public class AdversarialPeerTests
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$AdvSilent";
-            c["Parties:0:PartyName"] = remote;
-            c["Parties:0:Address"] = peer.Address;
+            c[$"Remotes:{remote[1..]}:Address"] = peer.Address;
         }, ConfigureFastClock, token: token );
 
         var nonces = new System.Collections.Generic.List<ulong>();

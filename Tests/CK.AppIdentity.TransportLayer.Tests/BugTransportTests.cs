@@ -52,8 +52,7 @@ public class BugTransportTests
         await using var s = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$Sender";
-            c["Parties:0:FullName"] = "Test/$Other";
-            c["Parties:0:Address"] = "bug:" + bugType;
+            c["Remotes:Other:Address"] = "bug:" + bugType;
         }, ConfigureFastClock, token: token );
         var senderTransport = s.Remotes.Single().GetRequiredFeature<TransportFeature>();
 

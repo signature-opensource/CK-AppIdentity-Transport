@@ -74,8 +74,7 @@ public class TenantCommandTests
                                                                          senderTypes: [.. _common, typeof( SingleRemoteHub )],
                                                                          listenerConfiguration: c =>
                                                                          {
-                                                                             c["Parties:1:PartyName"] = "$C";
-                                                                             c["Parties:1:KeyManagement:AutoTrustKey"] = "Once";
+                                                                             c["Remotes:C:KeyManagement:AutoTrustKey"] = "Once";
                                                                          },
                                                                          listenerTypes: _common );
         var (a, b) = pair;
@@ -116,14 +115,13 @@ public class TenantCommandTests
     [Test]
     public async Task the_tenant_holders_are_found_through_the_hub_and_their_tenants_are_managed_Async()
     {
-        var store = ApplicationIdentityServiceConfiguration.DefaultStoreRootPath.Combine( "#Dev/Test/CrisTenants" );
+        var store = AppIdentityConfiguration.DefaultStoreRootPath.Combine( "#Dev/Test/CrisTenants" );
         if( System.IO.Directory.Exists( store ) ) System.IO.Directory.Delete( store, recursive: true );
         await using var pair = await RunningApplication.CreatePairAsync( TestHelper.Monitor,
                                                                          senderTypes: [.. _common, .. _tenants, typeof( SingleRemoteHub )],
                                                                          listenerConfiguration: c =>
                                                                          {
-                                                                             c["Parties:1:PartyName"] = "$C";
-                                                                             c["Parties:1:KeyManagement:AutoTrustKey"] = "Once";
+                                                                             c["Remotes:C:KeyManagement:AutoTrustKey"] = "Once";
                                                                          },
                                                                          listenerTypes: _common );
         var (a, b) = pair;
@@ -132,10 +130,9 @@ public class TenantCommandTests
                                                                   c =>
                                                                   {
                                                                       c["FullName"] = "Test/$C";
-                                                                      c["Parties:1:DomainName"] = "Test/CrisTenants/{Name}";
-                                                                      c["Parties:1:PartyName"] = "${Name}";
-                                                                      c["Parties:1:InstanceCount"] = "0";
-                                                                      c["Parties:1:MaxInstanceCount"] = "2";
+                                                                      c["Tenants:{Name}:DomainName"] = "Test/CrisTenants/{Name}";
+                                                                      c["Tenants:{Name}:InstanceCount"] = "0";
+                                                                      c["Tenants:{Name}:MaxInstanceCount"] = "2";
                                                                   },
                                                                   null,
                                                                   [.. _common, .. _tenants] );

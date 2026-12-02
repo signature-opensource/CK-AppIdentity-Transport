@@ -69,7 +69,7 @@ public class ChannelHookFailureTests
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:CountingChannel"] = "true";
-            c["Parties:0:PartyName"] = senderName;
+            c[$"Remotes:{senderName[1..]}:PartyName"] = senderName;
         }, ConfigureServices( configureListener ), token: token );
 
         var sender = await TestHelper.CreateApplicationServiceAsync( c =>
@@ -77,8 +77,7 @@ public class ChannelHookFailureTests
             c["FullName"] = $"Test/{senderName}";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:CountingChannel"] = "true";
-            c["Parties:0:PartyName"] = listenerName;
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c[$"Remotes:{listenerName[1..]}:Address"] = "tcp:127.0.0.1:37120";
         }, ConfigureServices( configureSender ), token: token );
 
         var senderTransport = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();
@@ -167,8 +166,8 @@ public class ChannelHookFailureTests
         {
             c["FullName"] = "Test/$ThrowTeardown";
             c["Defaults:CountingChannel"] = "true";
-            c["Parties:0:PartyName"] = "$ThrowTeardownA";
-            c["Parties:1:PartyName"] = "$ThrowTeardownB";
+            c["Remotes:ThrowTeardownA:PartyName"] = "$ThrowTeardownA";
+            c["Remotes:ThrowTeardownB:PartyName"] = "$ThrowTeardownB";
         }, ConfigureServices( d => { driver = d; d.ThrowOnTeardown = true; } ), token: token );
         CountingChannelFeature[] channels;
         try

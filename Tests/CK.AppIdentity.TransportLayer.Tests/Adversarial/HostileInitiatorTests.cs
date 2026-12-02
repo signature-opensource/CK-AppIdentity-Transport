@@ -33,7 +33,7 @@ public class HostileInitiatorTests
         {
             c["FullName"] = $"Test/{localName}";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = knownRemote;
+            c[$"Remotes:{knownRemote[1..]}:PartyName"] = knownRemote;
         }, ConfigureFastClock, token: token );
 
     byte[] BuildInitial( string claimedFullName, PeerIdentity key, ulong nonce )

@@ -48,7 +48,7 @@ public class CertificateBindingTests
         {
             c["FullName"] = $"Test/{localName}";
             c["Defaults:Transport:AlwaysListening"] = "True";
-            c["Parties:0:PartyName"] = knownRemote;
+            c[$"Remotes:{knownRemote[1..]}:PartyName"] = knownRemote;
         }, ConfigureFastClock, token: token );
 
     byte[] BuildInitial( string claimedFullName, PeerIdentity key, byte[]? certificateBinding )
@@ -148,9 +148,8 @@ public class CertificateBindingTests
         await using var sender = await TestHelper.CreateApplicationServiceAsync( c =>
         {
             c["FullName"] = "Test/$BindInitiator";
-            c["Parties:0:PartyName"] = remote;
-            c["Parties:0:Address"] = peer.Address;
-            c["Parties:0:KeyManagement:AutoTrustKey"] = "Once";
+            c[$"Remotes:{remote[1..]}:Address"] = peer.Address;
+            c[$"Remotes:{remote[1..]}:KeyManagement:AutoTrustKey"] = "Once";
         }, ConfigureFastClock, token: token );
 
         var feature = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();

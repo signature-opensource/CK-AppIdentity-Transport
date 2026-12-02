@@ -69,8 +69,7 @@ public class KeyDirectoryTests
                                                              senderTypes: withHub ? [.. _common, typeof( TenantCommandTests.SingleRemoteHub )] : _common,
                                                              listenerConfiguration: l =>
                                                              {
-                                                                 l["Parties:1:PartyName"] = "$C";
-                                                                 l["Parties:1:KeyManagement:AutoTrustKey"] = "Once";
+                                                                 l["Remotes:C:KeyManagement:AutoTrustKey"] = "Once";
                                                              },
                                                              listenerTypes: _common );
         // The star: the sender and C are connected to the listener.

@@ -65,7 +65,7 @@ public class SendHookTests
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:Transport:AlwaysListening"] = "True";
             c["Defaults:CountingChannel"] = "true";
-            c["Parties:0:PartyName"] = senderName;
+            c[$"Remotes:{senderName[1..]}:PartyName"] = senderName;
         }, ConfigureServices, token: token );
 
         var sender = await TestHelper.CreateApplicationServiceAsync( c =>
@@ -73,8 +73,7 @@ public class SendHookTests
             c["FullName"] = $"Test/{senderName}";
             c["Defaults:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:CountingChannel"] = "true";
-            c["Parties:0:PartyName"] = listenerName;
-            c["Parties:0:Address"] = "tcp:127.0.0.1:37120";
+            c[$"Remotes:{listenerName[1..]}:Address"] = "tcp:127.0.0.1:37120";
         }, ConfigureServices, token: token );
 
         var senderTransport = sender.AllRemotes.Single().GetRequiredFeature<TransportFeature>();
