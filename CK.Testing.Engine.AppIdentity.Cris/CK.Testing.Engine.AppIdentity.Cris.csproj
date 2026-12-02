@@ -6,8 +6,8 @@
     
     <ItemGroup>
         <PackageReference Include="CK.AppIdentity.Engine" Version="3.0.0-0.uc.4.ci.247" />
-        <PackageReference Include="CK.AuthenticationInfo" Version="15.0.0-0.uc.4.ci.61" />
-        <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.0-0.uc.4.ci.247" />
+        <PackageReference Include="CK.AuthenticationInfo" Version="15.0.0-0.uc.4.ci.62" />
+        <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.0-0.uc.4.ci.248" />
         <PackageReference Include="CK.Poco.Exc.Json.Engine" Version="37.0.0-0.uc.4.ci.123" />
         <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc.4.ci.123" />
     </ItemGroup>
