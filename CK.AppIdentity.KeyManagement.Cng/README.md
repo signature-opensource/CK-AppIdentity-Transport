@@ -48,8 +48,9 @@ The option is resolved as a whole: the `"CngKeyStore"` of the party's `"KeyManag
 | `AllowFallback` | `false` | When `true` and the provider is not usable (another OS, no chip, a chip disabled in firmware, a missing driver), keys go to the `DefaultCoreKeyStore` with a warning. When `false`, an unusable provider stops the party from starting rather than silently downgrading to file keys. Set it in the `"Defaults"` of the root for a mixed fleet. |
 | `MachineWide` | `false` | When `true`, keys are CNG machine keys (default access: administrators and LocalSystem) instead of keys of the service account, for services whose account may change. Creating them in the TPM provider usually needs administrative rights. |
 
-An invalid option (an unknown key, an empty `Provider`, a value of `AllowFallback` or `MachineWide` that is neither
-`true` nor `false`) is an error: the setup fails.
+Its model is `CngKeyStoreConfiguration`. An empty `Provider` is an error: the setup fails. An unknown key or a value of
+`AllowFallback` or `MachineWide` that is neither `true` nor `false` is a configuration problem, as for any model: an
+error under `StrictConfigurationMode`, otherwise a warning (the default value is used).
 
 `IsUsable( providerName, out reason )` tells whether a provider can create keys on this machine, for this account. A
 provider is probed once (with an ephemeral key) and the answer is cached.

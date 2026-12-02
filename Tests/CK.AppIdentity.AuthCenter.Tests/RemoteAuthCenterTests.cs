@@ -255,6 +255,8 @@ public class RemoteAuthCenterTests
             c["Defaults:AuthCenter:Weak"] = "true";
             c["Defaults:AuthCenterRemote"] = "true";
             c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{Port}";
+            // The remote doesn't use the AuthCenter: it switches off the "AuthCenterRemote" and the "AuthCenter" (the key of
+            // the Local side, an error on a remote unless it is false) that the "Defaults" give it.
             if( !remoteIsAllowed )
             {
                 c["Parties:0:AuthCenter"] = "false";

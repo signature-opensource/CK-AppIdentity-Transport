@@ -20,23 +20,24 @@ CK.AppIdentity.AuthCenter.Local handles it, and the two packages can be referenc
 The Authentication Center must announce it (the roles of its description): a `"Center"` whose `"Local"` doesn't declare
 `"AuthCenter"` is an error when it announces its description.
 
-## Without a channel to the Authentication Center ([`AnchoredAuthCenter`](AnchoredAuthCenter.cs))
+## The anchored Authentication Center ([`AnchoredAuthCenter`](AnchoredAuthCenter.cs))
 
-When none of its remotes is the Authentication Center (none declares `"AuthCenterRemote"`), a local party can designate
-it by its full name: the `"Party"` setting of its own `"AuthCenterRemote"` section (`"Local:AuthCenterRemote:Party"`; a
-local party that declares `"AuthCenterRemote"` uses a remote Authentication Center). The Authentication Center must then
-have a trust anchor (`"Local:KeyManagement:TrustAnchors"`, see
-[CK.AppIdentity.KeyManagement](../CK.AppIdentity.KeyManagement/README.md)), otherwise the setup fails. When one of its
-remotes declares `"AuthCenterRemote"`, `"Local:AuthCenterRemote:Party"` must name it (the channel is used).
+The link to the Authentication Center says how it is used. Its model is
+[`AuthCenterRemoteConfiguration`](AuthCenterRemoteConfiguration.cs): `"AuthCenterRemote": true` uses it on its channel
+(a `RemoteAuthCenter`: it is asked about the session of every proof), `"AuthCenterRemote": { "Anchored": true }` uses it
+anchored, for a party that has no channel to it or that it doesn't trust yet (a party that waits for its enlistment).
+The Authentication Center must then have a trust anchor (`"Local:KeyManagement:TrustAnchors"`, see
+[CK.AppIdentity.KeyManagement](../CK.AppIdentity.KeyManagement/README.md)), otherwise the setup fails. A trust anchor
+alone never selects this mode: an anchor is the strongest way to pin any remote, and a party connected to its
+Authentication Center keeps asking it about the sessions.
 
 ```jsonc
 "CK-AppIdentity": {
   "FullName": "Acme/$Worker",
   "Local": {
-    "AuthCenterRemote": { "Party": "Acme/$Center/#Prod" },
     "KeyManagement": { "TrustAnchors": { "Acme/$Center/#Prod": "12:8e2a980dea..." } }
   },
-  "Parties": [ { "PartyName": "$Center" } ] // A star: a link to the Center, that doesn't declare "AuthCenterRemote".
+  "Parties": [ { "PartyName": "$Center", "AuthCenterRemote": { "Anchored": true } } ] // A star: a link to the Center.
 }
 ```
 

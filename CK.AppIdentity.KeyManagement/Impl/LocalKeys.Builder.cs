@@ -33,7 +33,7 @@ sealed partial class LocalKeys
         {
             _local = local;
             _configuration = configuration;
-            _path = $"{local.LocalConfiguration.Configuration.Path}:KeyManagement";
+            _path = $"{local.LocalConfiguration.ConfigurationPath}:KeyManagement";
             _protectionProvider = protectionProvider;
             _keyStore = keyStore;
             _driverAlertRaised = driverAlertRaised;
@@ -356,7 +356,8 @@ sealed partial class LocalKeys
         // anchored at the checkpoint of the ticket; a different configured anchor of the center is an error.
         EnlistTicket? ReadEnlistTicket( IActivityMonitor monitor, Dictionary<string, KeyCheckpoint> anchors, HashSet<string> devAnchors )
         {
-            var value = _configuration.EnlistTicket;
+            // At run time, the handles of the secrets are resolved: it is a value.
+            var value = _configuration.EnlistTicket?.Value;
             if( value == null ) return null;
             var sectionPath = $"{_path}:EnlistTicket";
             if( !EnlistTicket.TryParse( value, out var ticket, out var error ) )

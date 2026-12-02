@@ -18,11 +18,11 @@ namespace CK.AppIdentity.AuthCenter;
 /// creates it for a local party that uses a remote one and adds a <c>RemoteAuthCenter</c>.
 /// </para>
 /// <para>
-/// When the remote doesn't declare the "AuthCenterRemote" feature, the Authentication Center is designated by its full name
-/// ("Local:AuthCenterRemote:Party") and has a trust anchor: its keys are the ones of the key directory (see
-/// <see cref="ILocalKeys.FindAnchoredKeys"/>), its key events are asked to it (CK.AppIdentity.AuthCenter.Remote then adds an
-/// <c>AnchoredAuthCenter</c>). <see cref="AuthCenter"/> is then null. A System is a star around its Authentication Center:
-/// it is always one of the remotes of the local party (a direct link).
+/// When the link to the Authentication Center declares it anchored (<c>"AuthCenterRemote": { "Anchored": true }</c>), it
+/// has a trust anchor: its keys are the ones of the key directory (see <see cref="ILocalKeys.FindAnchoredKeys"/>), its key
+/// events are asked to it (CK.AppIdentity.AuthCenter.Remote then adds an <c>AnchoredAuthCenter</c>). <see cref="AuthCenter"/>
+/// is then null. A System is a star around its Authentication Center: it is always one of the remotes of the local party
+/// (a direct link).
 /// </para>
 /// </summary>
 public sealed class CrisAuthCenter : ICrisAuthCenter
@@ -49,27 +49,24 @@ public sealed class CrisAuthCenter : ICrisAuthCenter
     }
 
     /// <summary>
-    /// Creates the feature of a local party whose Authentication Center is designated by its full name: it must be one of
-    /// its remotes (a System is a star around its Authentication Center) and have a trust anchor (see
-    /// <see cref="ILocalKeys.FindAnchoredKeys"/>). Its key events are asked to it by the <paramref name="directory"/>.
+    /// Creates the feature of the local party of a remote that is its anchored Authentication Center (its link declares
+    /// <c>"AuthCenterRemote": { "Anchored": true }</c>): it must have a trust anchor (see <see cref="ILocalKeys.FindAnchoredKeys"/>).
+    /// Its key events are asked to it by the <paramref name="directory"/>. The feature is added to the local party only: its
+    /// <see cref="AuthCenter"/> is null.
     /// </summary>
     /// <param name="monitor">The monitor.</param>
-    /// <param name="owner">The local party.</param>
-    /// <param name="authCenterFullName">The full name of the Authentication Center.</param>
+    /// <param name="authCenter">The remote that is the anchored Authentication Center of its local party.</param>
     /// <param name="directory">The key directory.</param>
     /// <returns>The feature or null on error.</returns>
-    public static CrisAuthCenter? TryCreateAnchored( IActivityMonitor monitor, ILocalParty owner, string authCenterFullName, AnchoredKeyDirectory directory )
+    public static CrisAuthCenter? TryCreateAnchored( IActivityMonitor monitor, IRemoteParty authCenter, AnchoredKeyDirectory directory )
     {
-        Throw.CheckNotNullOrEmptyArgument( authCenterFullName );
+        Throw.CheckNotNullArgument( authCenter );
         Throw.CheckNotNullArgument( directory );
-        if( !owner.Remotes.Any( r => r.FullName.Path == authCenterFullName ) )
-        {
-            monitor.Error( $"The AuthCenter '{authCenterFullName}' of '{owner}' is not one of its remotes: a System is a star around its Authentication Center, every party that uses it has a link to it." );
-            return null;
-        }
+        var owner = authCenter.Owner;
+        var authCenterFullName = authCenter.FullName.Path;
         if( owner.GetFeature<ILocalKeys>()?.FindAnchoredKeys( authCenterFullName ) == null )
         {
-            monitor.Error( $"The AuthCenter '{authCenterFullName}' of '{owner}' is designated by its full name: it must have a trust anchor (\"Local:KeyManagement:TrustAnchors:{authCenterFullName}\")." );
+            monitor.Error( $"The AuthCenter '{authCenterFullName}' of '{owner}' is anchored (\"AuthCenterRemote:Anchored\"): it must have a trust anchor (\"Local:KeyManagement:TrustAnchors:{authCenterFullName}\")." );
             return null;
         }
         var f = new CrisAuthCenter( owner, authCenterFullName, directory );

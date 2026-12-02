@@ -21,8 +21,10 @@ public sealed class TransportConfiguration : IConfigurationModel
     /// <summary>
     /// Gets the listening addresses by transport type ("tcp", "mtls"...): the address is an IP address (the interface to
     /// bind: "0.0.0.0", "[::]") with an optional port. The entries are merged along the levels, the nearest winning for a
-    /// type: a dedicated address can be defined for a tenant domain (in its "Defaults") or for a remote.
+    /// type: a dedicated address can be defined for a tenant domain (in its "Defaults") or for a remote. A listening
+    /// address is the one of a deployment: each one writes its own (a value per deployment).
     /// </summary>
+    [ConfigurationPerDeployment]
     public IReadOnlyDictionary<string, string>? ListeningAddress { get; init; }
 
     /// <summary>

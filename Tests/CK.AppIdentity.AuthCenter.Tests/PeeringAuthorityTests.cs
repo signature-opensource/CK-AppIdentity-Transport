@@ -139,7 +139,7 @@ public class PeeringAuthorityTests
                     c["Parties:1:PartyName"] = "$Center";
                     c["Parties:1:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{WCenterPort}";
                     c[$"Local:KeyManagement:TrustAnchors:{centerName}"] = checkpoint.ToString();
-                    c["Local:AuthCenterRemote:Party"] = centerName;
+                    c["Parties:1:AuthCenterRemote:Anchored"] = "true";
                 }
             }, RunningApplication.WithHeartBeat( RemoteAuthCenterTests.RemoteServices ), [.. RemoteAuthCenterTests._common, .. _types, typeof( RemoteAuthCenterFeatureDriver ), typeof( AuthCenterProofVerifier )] );
             return new Chain { Center = center, Holder = holder, W = w };

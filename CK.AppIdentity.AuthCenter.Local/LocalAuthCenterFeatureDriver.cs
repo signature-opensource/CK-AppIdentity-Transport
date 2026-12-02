@@ -56,7 +56,6 @@ public sealed class LocalAuthCenterFeatureDriver : ApplicationIdentityFeatureDri
         }
         var remote = (IRemoteParty)party;
         if( !IsAllowedFeature( remote.Owner ) ) return Task.FromResult( true );
-        if( !AuthCenterFeature.CheckNoAuthCenterKey( context.Monitor, remote ) ) return Task.FromResult( false );
         // A remote added later that uses the local AuthCenter.
         if( IsAllowedFeature( remote ) && remote.Owner.GetFeature<CrisAuthCenter>() is CrisAuthCenter f )
         {
@@ -95,12 +94,6 @@ public sealed class LocalAuthCenterFeatureDriver : ApplicationIdentityFeatureDri
     async Task<bool> PlugAsync( IActivityMonitor monitor, ILocalParty local )
     {
         if( !IsAllowedFeature( local ) ) return true;
-        bool success = AuthCenterFeature.CheckNoAuthCenterKey( monitor, local );
-        foreach( var r in local.Remotes )
-        {
-            success &= AuthCenterFeature.CheckNoAuthCenterKey( monitor, r );
-        }
-        if( !success ) return false;
         // The settings: the model of the "AuthCenter" section (checked before the setup: the options of the AuthCenter, the
         // scheme families and the "PasswordLost" of CK.UserProfile.UserPassword.Lost, are its other keys).
         var options = AuthCenterOptions.Create( GetModel( local ) );

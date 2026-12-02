@@ -1,6 +1,4 @@
 using CK.Core;
-using Microsoft.Extensions.Configuration;
-using System.Linq;
 
 namespace CK.AppIdentity.KeyManagement;
 
@@ -17,43 +15,20 @@ namespace CK.AppIdentity.KeyManagement;
 ///   }
 /// }
 /// </code>
-/// An invalid configuration throws.
+/// Its model is <see cref="CngKeyStoreConfiguration"/>.
 /// </summary>
 [PartyFeatureOption( "CngKeyStore", OptOut = true )]
 public sealed class CngKeyStoreOption : IPartyComponentOption<KeyManagementFeatureDriver>
 {
-    static readonly string[] _keys = ["Provider", "AllowFallback", "MachineWide"];
-
     /// <summary>
-    /// Initializes a new <see cref="CngKeyStoreOption"/> from its configuration.
+    /// Initializes a new <see cref="CngKeyStoreOption"/> from its (checked) model.
     /// </summary>
-    /// <param name="configuration">The "CngKeyStore" section of the KeyManagement feature. Null for the defaults.</param>
-    public CngKeyStoreOption( IConfiguration? configuration )
+    /// <param name="configuration">The model of the "CngKeyStore" section of the KeyManagement feature (its defaults when the section is absent or <c>true</c>).</param>
+    public CngKeyStoreOption( CngKeyStoreConfiguration configuration )
     {
-        Provider = CngCoreKeyStore.DefaultProviderName;
-        if( configuration != null )
-        {
-            foreach( var c in configuration.GetChildren() )
-            {
-                if( !_keys.Contains( c.Key ) ) Throw.CKException( $"Unknown \"{c.Key}\": the keys are {_keys.Concatenate()}." );
-            }
-            var provider = configuration["Provider"];
-            if( provider != null )
-            {
-                if( string.IsNullOrWhiteSpace( provider ) ) Throw.CKException( "Invalid \"Provider\": a CNG provider name is expected." );
-                Provider = provider;
-            }
-            AllowFallback = ReadBool( configuration, "AllowFallback" );
-            MachineWide = ReadBool( configuration, "MachineWide" );
-        }
-
-        static bool ReadBool( IConfiguration c, string key )
-        {
-            var v = c[key];
-            if( v == null ) return false;
-            if( !bool.TryParse( v, out var b ) ) Throw.CKException( $"Invalid \"{key}\": '{v}' (true or false is expected)." );
-            return b;
-        }
+        Provider = configuration.Provider ?? CngCoreKeyStore.DefaultProviderName;
+        AllowFallback = configuration.AllowFallback;
+        MachineWide = configuration.MachineWide;
     }
 
     /// <summary>
@@ -75,4 +50,36 @@ public sealed class CngKeyStoreOption : IPartyComponentOption<KeyManagementFeatu
     /// administrative rights. Defaults to false.
     /// </summary>
     public bool MachineWide { get; }
+}
+
+/// <summary>
+/// The configuration model of the <see cref="CngKeyStoreOption"/>: every key is optional (the defaults of the option).
+/// </summary>
+public sealed class CngKeyStoreConfiguration : IConfigurationModel
+{
+    /// <summary>
+    /// Gets the CNG provider name. Defaults to <see cref="CngCoreKeyStore.DefaultProviderName"/> (the TPM).
+    /// </summary>
+    public string? Provider { get; init; }
+
+    /// <summary>
+    /// Gets whether the keys go to the <see cref="DefaultCoreKeyStore"/> (with a warning) when the provider is not usable.
+    /// Defaults to false (see <see cref="CngKeyStoreOption.AllowFallback"/>).
+    /// </summary>
+    public bool AllowFallback { get; init; }
+
+    /// <summary>
+    /// Gets whether the keys are CNG machine keys instead of keys of the service account. Defaults to false (see
+    /// <see cref="CngKeyStoreOption.MachineWide"/>).
+    /// </summary>
+    public bool MachineWide { get; init; }
+
+    /// <summary>
+    /// Checks the provider name.
+    /// </summary>
+    /// <param name="context">The validation context.</param>
+    public void Validate( IConfigurationValidationContext context )
+    {
+        if( Provider != null && string.IsNullOrWhiteSpace( Provider ) ) context.Error( $"'{context.Path}:Provider': a CNG provider name is expected." );
+    }
 }

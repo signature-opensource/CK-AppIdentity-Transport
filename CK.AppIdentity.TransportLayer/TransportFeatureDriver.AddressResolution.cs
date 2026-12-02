@@ -7,10 +7,10 @@ namespace CK.AppIdentity.TransportLayer;
 
 public partial class TransportFeatureDriver
 {
-    // The configuration of a party: the "Local" section of a local party (the root or a tenant domain), the
-    // configuration of a remote.
-    internal static ImmutableConfigurationSection PartyConfiguration( IParty party )
-        => (party is ILocalParty local ? local.LocalConfiguration : (ApplicationIdentityConfiguration)party.Configuration).Configuration;
+    // The path of the configuration of a party, for the messages: the "Local" section of a local party (the root or a
+    // tenant domain), the configuration of a remote.
+    static string PartyConfigurationPath( IParty party )
+        => (party is ILocalParty local ? local.LocalConfiguration : (ApplicationIdentityConfiguration)party.Configuration).ConfigurationPath;
 
     static readonly TransportConfiguration _defaultModel = new();
 
@@ -18,7 +18,7 @@ public partial class TransportFeatureDriver
     TransportConfiguration Model( IParty party ) => IsAllowedFeature( party ) ? GetModel( party ) : _defaultModel;
 
     // The configuration path of the "Transport" section of a party (for the errors).
-    static string TransportPath( IParty party ) => $"{PartyConfiguration( party ).Path}:Transport";
+    static string TransportPath( IParty party ) => $"{PartyConfigurationPath( party )}:Transport";
 
     bool ResolveAdresses( IActivityMonitor monitor,
                           IRemoteParty r,
@@ -30,7 +30,7 @@ public partial class TransportFeatureDriver
         if( a != null )
         {
             listen = null;
-            target = ParseTypedAddress( monitor, a, $"{r.Configuration.Configuration.Path}:Address" );
+            target = ParseTypedAddress( monitor, a, $"{r.Configuration.ConfigurationPath}:Address" );
             return target != null;
         }
         // No Address: lookup for the ListeningAddress.
@@ -55,7 +55,7 @@ public partial class TransportFeatureDriver
         }
         // If there is no "ListeningAddress" at all, consider the default tcp listening address
         // bound to the root ApplicationIdentityService configuration.
-        var rootConfiguration = party.ApplicationIdentityService.Configuration.Configuration.Path;
+        var rootConfiguration = party.ApplicationIdentityService.Configuration.ConfigurationPath;
         if( available == null )
         {
             var tcpDef = _tcp.DefaultListeningAddress;

@@ -14,8 +14,8 @@ using System.Threading.Tasks;
 namespace CK.AppIdentity.AuthCenter;
 
 /// <summary>
-/// The Authentication Center of a local party whose link to it doesn't declare "AuthCenterRemote": it is designated by its
-/// full name ("Local:AuthCenterRemote:Party"), it is one of its remotes (a System is a star around its Authentication
+/// The Authentication Center of a local party whose link to it declares it anchored (<c>"AuthCenterRemote": { "Anchored": true }</c>,
+/// see <see cref="AuthCenterRemoteConfiguration"/>): it is one of its remotes (a System is a star around its Authentication
 /// Center) and has a trust anchor. Its keys come from the key directory (verified from the anchor), and
 /// what this party asks it travels to it (a routed command on its channel), answered by statements it
 /// signs: a hop can withhold them, not forge them.

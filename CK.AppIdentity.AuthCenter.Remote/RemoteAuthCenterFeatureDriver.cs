@@ -11,26 +11,26 @@ namespace CK.AppIdentity.AuthCenter;
 /// <summary>
 /// The Remote side of the "AuthCenter" asymmetric feature (see <see cref="AuthCenterFeature"/>): a local party that doesn't
 /// allow "AuthCenter" (in its "Local") uses <b>the</b> remote that allows "AuthCenterRemote", if any: this remote is its
-/// Authentication Center. The local party gets a <see cref="CrisAuthCenter"/> (shared with this remote) and a
-/// <see cref="RemoteAuthCenter"/>. A remote added later can be it. A local party that allows "AuthCenter" is ignored
+/// Authentication Center. A remote added later can be it. A local party that allows "AuthCenter" is ignored
 /// (CK.AppIdentity.AuthCenter.Local handles it).
 /// <para>
-/// Without such a remote, the Authentication Center can be designated by its full name: "Local:AuthCenterRemote:Party". It must
-/// be one of the remotes of the local party (a System is a star around its Authentication Center: a party that designates
-/// one that is not its remote is a setup error) and have a trust anchor: the local party gets a <see cref="CrisAuthCenter"/>
-/// and an <see cref="AnchoredAuthCenter"/> (what it asks the Authentication Center is sent to it). With such a remote,
-/// "Local:AuthCenterRemote:Party" must name it.
+/// The model of the link (<see cref="AuthCenterRemoteConfiguration"/>) selects the mode in which the Authentication Center
+/// is used:
+/// <list type="bullet">
+///   <item>by default, on its channel: the local party gets a <see cref="CrisAuthCenter"/> (shared with this remote) and a
+///   <see cref="RemoteAuthCenter"/> (the Authentication Center is asked about the session of every proof);</item>
+///   <item>
+///   <c>"AuthCenterRemote": { "Anchored": true }</c>: the Authentication Center must have a trust anchor, the local party
+///   gets a <see cref="CrisAuthCenter"/> and an <see cref="AnchoredAuthCenter"/> (a proof received directly is read
+///   locally, what the local party asks the Authentication Center is sent to it as routed commands answered by signed
+///   statements). A trust anchor alone never selects this mode.
+///   </item>
+/// </list>
 /// </para>
 /// </summary>
 [PartyFeature( AuthCenterFeature.Name, Side = FeatureSide.Remote )]
-public sealed class RemoteAuthCenterFeatureDriver : ApplicationIdentityFeatureDriver
+public sealed class RemoteAuthCenterFeatureDriver : ApplicationIdentityFeatureDriver<AuthCenterRemoteConfiguration>
 {
-    /// <summary>
-    /// The path in the "Local" configuration that designates the Authentication Center by its full name: "AuthCenterRemote:Party"
-    /// (the "Party" setting of the "AuthCenterRemote" section of the local party).
-    /// </summary>
-    public const string AuthCenterPartyKey = "AuthCenterRemote:Party";
-
     readonly IServiceProvider _services;
 
     /// <summary>
@@ -41,7 +41,7 @@ public sealed class RemoteAuthCenterFeatureDriver : ApplicationIdentityFeatureDr
     /// The key management: the keys of the Authentication Center verify its tokens (it must be set up before this driver).
     /// </param>
     /// <param name="services">
-    /// The root services. An Authentication Center designated by its full name needs the <see cref="AnchoredKeyDirectory"/>
+    /// The root services. An anchored Authentication Center needs the <see cref="AnchoredKeyDirectory"/>
     /// and the <see cref="PartyRoutedCommandSender"/> of CK.AppIdentity.Cris (resolved then), and its
     /// <see cref="AnchoredAuthCenter"/> sends its queries from its own scope.
     /// </param>
@@ -71,9 +71,7 @@ public sealed class RemoteAuthCenterFeatureDriver : ApplicationIdentityFeatureDr
         }
         var remote = (IRemoteParty)party;
         var owner = remote.Owner;
-        if( IsAllowedFeature( owner ) ) return Task.FromResult( true );
-        if( !AuthCenterFeature.CheckNoAuthCenterKey( context.Monitor, remote ) ) return Task.FromResult( false );
-        if( !IsAllowedFeature( remote ) ) return Task.FromResult( true );
+        if( IsAllowedFeature( owner ) || !IsAllowedFeature( remote ) ) return Task.FromResult( true );
         // A remote added later can be the AuthCenter of its local party (it is not yet in the Remotes of its local
         // party): the local party can use only one.
         if( owner.GetFeature<CrisAuthCenter>() is CrisAuthCenter existing )
@@ -83,6 +81,13 @@ public sealed class RemoteAuthCenterFeatureDriver : ApplicationIdentityFeatureDr
             return Task.FromResult( false );
         }
         return AttachAsync( context, owner, remote );
+    }
+
+    Task<bool> AttachAsync( FeatureLifetimeContext context, ILocalParty local, IRemoteParty authCenter )
+    {
+        return GetModel( authCenter ).Anchored
+                ? AttachAnchoredAsync( context.Monitor, authCenter )
+                : AttachChannelAsync( context, local, authCenter );
     }
 
     /// <inheritdoc />
@@ -125,48 +130,32 @@ public sealed class RemoteAuthCenterFeatureDriver : ApplicationIdentityFeatureDr
     async Task<bool> PlugAsync( FeatureLifetimeContext context, ILocalParty local )
     {
         if( IsAllowedFeature( local ) ) return true;
-        var monitor = context.Monitor;
-        bool success = true;
-        foreach( var r in local.Remotes )
-        {
-            success &= AuthCenterFeature.CheckNoAuthCenterKey( monitor, r );
-        }
-        if( !success || !TryGetFeatureRemote( monitor, local, out var authCenter ) ) return false;
+        if( !TryGetFeatureRemote( context.Monitor, local, out var authCenter ) ) return false;
         // Already plugged (a dynamic tenant domain and its remotes).
-        if( local.GetFeature<CrisAuthCenter>() != null ) return true;
-        var designated = local.LocalConfiguration.Configuration[AuthCenterPartyKey];
-        if( authCenter != null )
-        {
-            if( designated != null && designated != authCenter.FullName.Path )
-            {
-                monitor.Error( $"'{local}' designates the AuthCenter '{designated}' (\"Local:{AuthCenterPartyKey}\") but its remote '{authCenter}' declares the 'AuthCenterRemote' feature." );
-                return false;
-            }
-            return await AttachAsync( context, local, authCenter ).ConfigureAwait( false );
-        }
-        return designated == null || await AttachAnchoredAsync( monitor, local, designated ).ConfigureAwait( false );
+        if( authCenter == null || local.GetFeature<CrisAuthCenter>() != null ) return true;
+        return await AttachAsync( context, local, authCenter ).ConfigureAwait( false );
     }
 
-    async Task<bool> AttachAnchoredAsync( IActivityMonitor monitor, ILocalParty local, string authCenterFullName )
+    async Task<bool> AttachAnchoredAsync( IActivityMonitor monitor, IRemoteParty authCenter )
     {
         var directory = (AnchoredKeyDirectory?)_services.GetService( typeof( AnchoredKeyDirectory ) );
         var sender = (PartyRoutedCommandSender?)_services.GetService( typeof( PartyRoutedCommandSender ) );
         if( directory == null || sender == null )
         {
-            monitor.Error( $"'{local}' designates the AuthCenter '{authCenterFullName}' by its full name: the AnchoredKeyDirectory and the PartyRoutedCommandSender of CK.AppIdentity.Cris are required." );
+            monitor.Error( $"'{authCenter}' is the anchored AuthCenter of '{authCenter.Owner}' (\"AuthCenterRemote:Anchored\"): the AnchoredKeyDirectory and the PartyRoutedCommandSender of CK.AppIdentity.Cris are required." );
             return false;
         }
-        var center = CrisAuthCenter.TryCreateAnchored( monitor, local, authCenterFullName, directory );
+        var center = CrisAuthCenter.TryCreateAnchored( monitor, authCenter, directory );
         if( center == null ) return false;
         var anchored = new AnchoredAuthCenter( center, sender, _services );
-        local.AddFeature( anchored );
+        authCenter.Owner.AddFeature( anchored );
         await AuthCenterSystemList.PlugAsync( monitor,
                                               center,
                                               m => anchored.SendAsync( m, pocos => pocos.Create<IGetSystemListQCommand>(), "ask the System list" ) ).ConfigureAwait( false );
         return true;
     }
 
-    async Task<bool> AttachAsync( FeatureLifetimeContext context, ILocalParty local, IRemoteParty authCenter )
+    async Task<bool> AttachChannelAsync( FeatureLifetimeContext context, ILocalParty local, IRemoteParty authCenter )
     {
         var monitor = context.Monitor;
         var center = CrisAuthCenter.TryCreate( monitor, local, authCenter );
@@ -180,6 +169,5 @@ public sealed class RemoteAuthCenterFeatureDriver : ApplicationIdentityFeatureDr
                                  .ExecutedCommand.ConfigureAwait( false )).Result;
         } ).ConfigureAwait( false );
         return true;
-
     }
 }

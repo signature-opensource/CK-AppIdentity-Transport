@@ -14,8 +14,6 @@ namespace CK.AppIdentity.TransportLayer;
 /// The <see cref="TransportManagerFeature"/> is added to the <see cref="ApplicationIdentityService"/>'s features.
 /// </summary>
 [PartyFeature( "Transport", OptOut = true )]
-// A listening address is the one of a deployment: each one writes its own.
-[ConfigurationPerDeployment( "Party:ListeningAddress" )]
 public partial class TransportFeatureDriver : ApplicationIdentityFeatureDriver<TransportConfiguration>
 {
     readonly TransportTypeService[] _transportTypes;
@@ -242,7 +240,7 @@ public partial class TransportFeatureDriver : ApplicationIdentityFeatureDriver<T
         // We initialize the Listeners only if "AlwaysListening" is true, or when the local party has an Opened remote template
         // of listening remotes (no Address): its candidates call before any remote of the template exists.
         if( !Model( local ).AlwaysListening
-            && !local.RemoteTemplates.Any( t => t.Configuration["Address"] == null ) )
+            && !local.RemoteTemplates.Any( t => t.Address == null ) )
         {
             return true;
         }

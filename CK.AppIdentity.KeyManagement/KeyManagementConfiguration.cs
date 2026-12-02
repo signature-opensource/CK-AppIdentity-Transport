@@ -41,10 +41,10 @@ public sealed class KeyManagementConfiguration : IConfigurationModel
     public int? MaxSignatureDays { get; init; }
 
     /// <summary>
-    /// Gets the pre-authorized enlistment ticket of a local party (a secret).
+    /// Gets the pre-authorized enlistment ticket of a local party (a secret: its type says it).
     /// </summary>
     [ConfigurationNoDefaults]
-    public string? EnlistTicket { get; init; }
+    public ConfigurationSecretValue? EnlistTicket { get; init; }
 
     /// <summary>
     /// Gets the trust anchors of a local party: by full name of the anchored party, a checkpoint of its key event log, or
@@ -54,17 +54,17 @@ public sealed class KeyManagementConfiguration : IConfigurationModel
     public IReadOnlyDictionary<string, string>? TrustAnchors { get; init; }
 
     /// <summary>
-    /// Gets the secret key that encrypts the DataProtection key ring of the root party (a secret: the base64 of 32
-    /// random bytes).
+    /// Gets the secret key that encrypts the DataProtection key ring of the root party (a secret, its type says it: the
+    /// base64 of 32 random bytes).
     /// </summary>
     [ConfigurationNoDefaults]
-    public string? KeyRingKey { get; init; }
+    public ConfigurationSecretValue? KeyRingKey { get; init; }
 
     /// <summary>
     /// Gets the previous secret key of the DataProtection key ring of the root party (a secret): it only decrypts.
     /// </summary>
     [ConfigurationNoDefaults]
-    public string? KeyRingPreviousKey { get; init; }
+    public ConfigurationSecretValue? KeyRingPreviousKey { get; init; }
 
     /// <summary>
     /// Gets whether the key of a remote is trusted on first use (<see cref="KeyManagement.AutoTrustKey.Never"/> by default).

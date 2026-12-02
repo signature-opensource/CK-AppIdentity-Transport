@@ -234,12 +234,12 @@ public class AuthCenterFeatureTests
             c["Parties:1:PartyName"] = "Remote2";
             c["Parties:1:AuthCenterRemote"] = "true";
         }, remote: true );
-        await StartMustFailAsync( "declares the feature: true, false or the settings of a local AuthCenter", c =>
+        await StartMustFailAsync( "= 'Center': a feature is declared by true, false or its section.", c =>
         {
             c["FullName"] = "D/$App";
             c["Local:AuthCenter"] = "Center";
         }, local: true );
-        await StartMustFailAsync( "an AuthCenter is not designated", c =>
+        await StartMustFailAsync( "\"AuthCenter\" is the key of the Local side of the feature 'AuthCenter', a remote declares \"AuthCenterRemote\"", c =>
         {
             c["FullName"] = "D/$Front";
             c["Parties:0:PartyName"] = "Center";
@@ -253,12 +253,41 @@ public class AuthCenterFeatureTests
             c["Parties:0:AuthCenterRemote"] = "true";
             c["Parties:0:KeyManagement"] = "false";
         }, remote: true );
+        // The link says how the AuthCenter is used: its model (AuthCenterRemoteConfiguration) is read, "Anchored" selects
+        // the anchored mode (here without the key directory of CK.AppIdentity.Cris), any other key is unknown.
+        await StartMustFailAsync( "'D/$Center/#Dev' is the anchored AuthCenter of 'Application: D/$Front/#Dev' (\"AuthCenterRemote:Anchored\"): the AnchoredKeyDirectory and the PartyRoutedCommandSender of CK.AppIdentity.Cris are required.", c =>
+        {
+            c["FullName"] = "D/$Front";
+            c["Parties:0:PartyName"] = "$Center";
+            c["Parties:0:AuthCenterRemote:Anchored"] = "true";
+        }, remote: true );
+        await StartMustFailAsync( "Parties:0:AuthCenterRemote:Party", c =>
+        {
+            c["FullName"] = "D/$Front";
+            c["Parties:0:PartyName"] = "$Center";
+            c["Parties:0:AuthCenterRemote:Party"] = "D/$Center";
+        }, remote: true );
+        // The former designation of an anchored AuthCenter, in a "Local", is the key of the Remote side: an error.
+        await StartMustFailAsync( "\"AuthCenterRemote\" is the key of the Remote side of the feature 'AuthCenter', a local party declares \"AuthCenter\"", c =>
+        {
+            c["FullName"] = "D/$Front";
+            c["Parties:0:PartyName"] = "$Center";
+            c["Local:AuthCenterRemote:Party"] = "D/$Center";
+        }, remote: true );
         // A remote that declares "AuthCenter" (the key of a local party that is the feature) is an error.
-        await StartMustFailAsync( "'D/$Center/#Dev' declares the 'AuthCenter' feature: 'AuthCenter' is declared in the \"Local\" of a local party that is the feature.", c =>
+        await StartMustFailAsync( "\"AuthCenter\" is the key of the Local side of the feature 'AuthCenter', a remote declares \"AuthCenterRemote\"", c =>
         {
             c["FullName"] = "D/$Front";
             c["Parties:0:PartyName"] = "Center";
             c["Parties:0:AuthCenter"] = "true";
+        }, local: true, remote: true );
+        // A remote that inherits "AuthCenter" from a "Defaults" without declaring "AuthCenterRemote" is an error (its own
+        // "AuthCenter": false switches it off, see RemoteAuthCenterTests).
+        await StartMustFailAsync( "'D/$Center/#Dev' declares the 'AuthCenter' feature: 'AuthCenter' is declared in the \"Local\" of a local party that is the feature.", c =>
+        {
+            c["FullName"] = "D/$Front";
+            c["Parties:0:PartyName"] = "$Center";
+            c["Defaults:AuthCenter"] = "true";
         }, local: true, remote: true );
         await StartMustFailAsync( "0 when the scheme never elevates to the Critical level", c =>
         {
@@ -292,11 +321,11 @@ public class AuthCenterFeatureTests
         var r = await s.AddRemoteAsync( TestHelper.Monitor, c => c["PartyName"] = "Late" );
         r.ShouldNotBeNull().GetFeature<CrisAuthCenter>().ShouldBeSameAs( f );
 
-        // The former designation is an error.
+        // The key of the Local side on a remote is an error.
         using( var logs = GrandOutput.Default.ShouldNotBeNull().CreateMemoryCollector( 200 ) )
         {
             (await s.AddRemoteAsync( TestHelper.Monitor, c => { c["PartyName"] = "Usurper"; c["AuthCenter"] = "true"; } )).ShouldBeNull();
-            await ShouldLogAsync( logs, "an AuthCenter is not designated" );
+            await ShouldLogAsync( logs, "\"AuthCenter\" is the key of the Local side of the feature 'AuthCenter', a remote declares \"AuthCenterRemote\"" );
         }
 
         // A tenant domain is its own AuthCenter (the root's "Defaults" declare "AuthCenter" and "AuthCenterRemote").

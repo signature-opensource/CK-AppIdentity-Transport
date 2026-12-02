@@ -35,7 +35,7 @@ An application that doesn't use OpenID Connect doesn't reference this package (n
 its section, or `"Oidc": true`, enables it). Its configuration model is `AuthCenterOidcOptionConfiguration`: its `Schemes` by suffix,
 each one an `OidcSchemeConfiguration` (checked: the authority, the client identifier and secret, the authentication
 method, the suffix). Without this package the section is an unknown key of the Authentication Center. The client
-secrets are declared secrets (`[ConfigurationSecret( "Party:Schemes:*:ClientSecret" )]`): the
+secrets are secrets (`OidcSchemeConfiguration.ClientSecret` is a `ConfigurationSecretValue`): the
 build reports a plain value, a handle `{ "$SECRET": "<Name>" }` keeps it out of the files (see CK.AppHost for its value).
 
 ## The family

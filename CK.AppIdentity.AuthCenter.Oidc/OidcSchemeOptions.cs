@@ -147,7 +147,8 @@ public sealed partial class OidcSchemeOptions
                                       c.Authority,
                                       c.Issuer ?? c.Authority.ToString().TrimEnd( '/' ),
                                       c.ClientId,
-                                      c.ClientSecret,
+                                      // At run time, the handles of the secrets are resolved: it is a value.
+                                      c.ClientSecret.Value ?? throw new InvalidOperationException( $"The ClientSecret of the OpenID Connect scheme '{suffix}' is an unresolved handle ({c.ClientSecret})." ),
                                       c.TokenEndpointAuthMethod,
                                       string.Join( ' ', scopes ),
                                       c.GetClaimsFromUserInfoEndpoint,
@@ -213,10 +214,10 @@ public sealed class OidcSchemeConfiguration : IConfigurationModel
     public required string ClientId { get; init; }
 
     /// <summary>
-    /// Gets the client secret at the provider: a secret, its configuration is a handle (<c>{ "$SECRET": "&lt;Name&gt;" }</c>).
+    /// Gets the client secret at the provider: a secret (its type says it), its configuration is a handle
+    /// (<c>{ "$SECRET": "&lt;Name&gt;" }</c>).
     /// </summary>
-    [ConfigurationSecret]
-    public required string ClientSecret { get; init; }
+    public required ConfigurationSecretValue ClientSecret { get; init; }
 
     /// <summary>
     /// Gets how the client authenticates at the token endpoint: "client_secret_basic" or "client_secret_post" (chosen from
@@ -252,7 +253,8 @@ public sealed class OidcSchemeConfiguration : IConfigurationModel
             context.Error( $"'{context.Path}:Authority' must be an absolute https URL (http only on a loopback address)." );
         }
         if( string.IsNullOrWhiteSpace( ClientId ) ) context.Error( $"'{context.Path}:ClientId' is required." );
-        if( string.IsNullOrWhiteSpace( ClientSecret ) ) context.Error( $"'{context.Path}:ClientSecret' is required." );
+        // A handle is resolved at run time (the tools read it before).
+        if( !ClientSecret.IsHandle && string.IsNullOrWhiteSpace( ClientSecret.Value ) ) context.Error( $"'{context.Path}:ClientSecret' is required." );
         if( TokenEndpointAuthMethod != null
             && TokenEndpointAuthMethod != OidcSchemeOptions.ClientSecretBasic
             && TokenEndpointAuthMethod != OidcSchemeOptions.ClientSecretPost )

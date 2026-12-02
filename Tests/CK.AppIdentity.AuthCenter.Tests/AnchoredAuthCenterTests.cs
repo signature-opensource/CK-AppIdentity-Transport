@@ -22,7 +22,7 @@ namespace CK.AppIdentity.AuthCenter.Tests;
 /// An Authentication Center designated by its full name: "Test/$A" &gt; "Test/$Hop" &gt; "Test/$Center", and A &gt; the
 /// center (a star: every party has a link to its center). The hop is a remote of the center (it opens the sessions) and
 /// relays the user's commands to A; the link of A to the center doesn't declare "AuthCenterRemote": A anchors the center
-/// and designates it by its full name ("Local:AuthCenterRemote:Party"), what it asks the center is sent on this link.
+/// and uses it anchored ("AuthCenterRemote": { "Anchored": true } on this link), what it asks the center is sent on this link.
 /// </summary>
 [TestFixture]
 public class AnchoredAuthCenterTests
@@ -113,7 +113,7 @@ public class AnchoredAuthCenterTests
                 c["Parties:1:PartyName"] = "$Center";
                 c["Parties:1:Address"] = $"tcp:127.0.0.1:{CenterPort}";
                 c[$"Local:KeyManagement:TrustAnchors:{centerName}"] = anchor?.Invoke( checkpoint ) ?? checkpoint.ToString();
-                c["Local:AuthCenterRemote:Party"] = centerName;
+                c["Parties:1:AuthCenterRemote:Anchored"] = "true";
             }, RunningApplication.WithHeartBeat( RemoteAuthCenterTests.RemoteServices ), [.. RemoteAuthCenterTests._common, .. _routing, typeof( RemoteAuthCenterFeatureDriver ), typeof( AuthCenterProofVerifier )] );
             var chain = new Chain { Center = center, Hop = hop, A = a };
             // The star: A is connected to the hop and to the center (with a wrong anchor, A doesn't trust the center).

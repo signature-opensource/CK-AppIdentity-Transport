@@ -90,5 +90,6 @@ CK.IO.AppIdentity.Enlistment:
 
 Without the approval page, `ckey ticket open|list|revoke` does the same on the process of the center (CK.AppIdentity.CKey).
 
-**What a waiting party needs:** `"Local:AuthCenterRemote:Party"` and a trust anchor of the Authentication Center
+**What a waiting party needs:** a link to the Authentication Center that uses it anchored
+(`"AuthCenterRemote": { "Anchored": true }`), a trust anchor of the Authentication Center
 (`"Local:KeyManagement:TrustAnchors:{FullName}"`, or `"#Dev"`), and this package. Otherwise, the peering is unchanged.
