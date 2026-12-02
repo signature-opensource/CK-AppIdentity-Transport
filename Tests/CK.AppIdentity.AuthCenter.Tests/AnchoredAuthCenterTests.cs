@@ -79,11 +79,10 @@ public class AnchoredAuthCenterTests
 
     static async Task<Chain> StartAsync( Func<KeyCheckpoint, string>? anchor = null )
     {
-        var center = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: false, c =>
+        var center = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: false, withRemote: false, c =>
         {
             c["FullName"] = "Test/$Center";
-            // Renames the remote "$Sender" of the RunningApplication.
-            c["Remotes:Sender:PartyName"] = "$Hop";
+            c["Remotes:Hop:KeyManagement:AutoTrustKey"] = "Once";
             c["Remotes:A:KeyManagement:AutoTrustKey"] = "Once";
             // The options of the AuthCenter are opt-in: its "Password" and "Weak" families.
             c["Defaults:AuthCenter:Password"] = "true";
@@ -95,22 +94,20 @@ public class AnchoredAuthCenterTests
         {
             var checkpoint = center.ApplicationIdentityService.GetRequiredFeature<ILocalKeys>().Checkpoint;
             string centerName = center.ApplicationIdentityService.FullName.Path;
-            var hop = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, c =>
+            var hop = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, withRemote: false, c =>
             {
                 c["FullName"] = "Test/$Hop";
-                // Renames the remote "$Listener" of the RunningApplication.
-                c["Remotes:Listener:PartyName"] = "$Center";
-                c["Remotes:Listener:Address"] = $"tcp:127.0.0.1:{CenterPort}";
-                c["Remotes:Listener:AuthCenterRemote"] = "true";
+                c["Remotes:Center:KeyManagement:AutoTrustKey"] = "Once";
+                c["Remotes:Center:Address"] = $"tcp:127.0.0.1:{CenterPort}";
+                c["Remotes:Center:AuthCenterRemote"] = "true";
                 c["Remotes:A:KeyManagement:AutoTrustKey"] = "Once";
                 c["Remotes:A:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{HopPort}";
             }, RemoteAuthCenterTests.RemoteServices, [.. RemoteAuthCenterTests._common, .. RemoteAuthCenterTests._remoteTypes, .. _routing] );
-            var a = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, c =>
+            var a = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, withRemote: false, c =>
             {
                 c["FullName"] = "Test/$A";
-                // Renames the remote "$Listener" of the RunningApplication.
-                c["Remotes:Listener:PartyName"] = "$Hop";
-                c["Remotes:Listener:Address"] = $"tcp:127.0.0.1:{HopPort}";
+                c["Remotes:Hop:KeyManagement:AutoTrustKey"] = "Once";
+                c["Remotes:Hop:Address"] = $"tcp:127.0.0.1:{HopPort}";
                 c["Remotes:Center:Address"] = $"tcp:127.0.0.1:{CenterPort}";
                 c[$"Local:KeyManagement:TrustAnchors:{centerName}"] = anchor?.Invoke( checkpoint ) ?? checkpoint.ToString();
                 c["Remotes:Center:AuthCenterRemote:Anchored"] = "true";

@@ -101,12 +101,11 @@ public class PeeringAuthorityTests
 
     static async Task<Chain> StartAsync( bool anchored, bool holderInitiates = false )
     {
-        var center = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: false, c =>
+        var center = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: false, withRemote: false, c =>
         {
             c["FullName"] = "Test/$Center";
             c["Local:PublicUrl"] = "https://admin.example.com";
-            // Renames the remote "$Sender" of the RunningApplication.
-            c["Remotes:Sender:PartyName"] = "$Holder";
+            c["Remotes:Holder:KeyManagement:AutoTrustKey"] = "Once";
             c["Defaults:AuthCenter"] = "true";
             c["Defaults:AuthCenterRemote"] = "true";
             c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{CenterPort}";
@@ -116,26 +115,22 @@ public class PeeringAuthorityTests
         {
             var checkpoint = center.ApplicationIdentityService.GetRequiredFeature<ILocalKeys>().Checkpoint;
             string centerName = center.ApplicationIdentityService.FullName.Path;
-            holder = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, c =>
+            holder = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, withRemote: false, c =>
             {
                 c["FullName"] = "Test/$Holder";
-                // Renames the remote "$Listener" of the RunningApplication.
-                c["Remotes:Listener:PartyName"] = "$Center";
-                c["Remotes:Listener:Address"] = $"tcp:127.0.0.1:{CenterPort}";
-                c["Remotes:Listener:AuthCenterRemote"] = "true";
+                c["Remotes:Center:KeyManagement:AutoTrustKey"] = "Once";
+                c["Remotes:Center:Address"] = $"tcp:127.0.0.1:{CenterPort}";
+                c["Remotes:Center:AuthCenterRemote"] = "true";
                 c["Remotes:W:KeyManagement:AutoTrustKey"] = "Never";
                 if( holderInitiates ) c["Remotes:W:Address"] = $"tcp:127.0.0.1:{WPort}";
                 else c["Remotes:W:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{HolderPort}";
             }, RunningApplication.WithHeartBeat( RemoteAuthCenterTests.RemoteServices ), [.. RemoteAuthCenterTests._common, .. RemoteAuthCenterTests._remoteTypes, .. _types] );
-            // The remote of the RunningApplication (its "$Listener" when it initiates, its "$Sender" otherwise) is renamed.
-            var wRemote = holderInitiates ? "Remotes:Sender" : "Remotes:Listener";
-            var w = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: !holderInitiates, c =>
+            var w = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: !holderInitiates, withRemote: false, c =>
             {
                 c["FullName"] = "Test/$W";
-                c[$"{wRemote}:PartyName"] = "$Holder";
                 if( holderInitiates ) c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{WPort}";
-                else c[$"{wRemote}:Address"] = $"tcp:127.0.0.1:{HolderPort}";
-                c[$"{wRemote}:KeyManagement:AutoTrustKey"] = "Never";
+                else c["Remotes:Holder:Address"] = $"tcp:127.0.0.1:{HolderPort}";
+                c["Remotes:Holder:KeyManagement:AutoTrustKey"] = "Never";
                 if( anchored )
                 {
                     // A star: W has a link to its center (here never connected: no address on the center's side).

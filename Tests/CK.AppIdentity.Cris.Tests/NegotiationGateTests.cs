@@ -23,22 +23,18 @@ public class NegotiationGateTests
         // The listener has no heartbeat (the default of RunningApplication): its back tasks are never checked. Each attempt
         // of the sender is rejected (none trusts the other): the slot of an attempt must be given back when it ends, not
         // when a heartbeat checks it (never here). Before the fix, the third attempt was refused (per source cap of 2).
-        await using var listener = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: false, c =>
+        await using var listener = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: false, withRemote: false, c =>
         {
             c["FullName"] = "Test/$GateListener";
             c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{Port}";
-            // Renames the remote "$Sender" of the RunningApplication.
-            c["Remotes:Sender:PartyName"] = "$GateSender";
-            c["Remotes:Sender:KeyManagement:AutoTrustKey"] = "Never";
+            c["Remotes:GateSender:KeyManagement:AutoTrustKey"] = "Never";
         }, null );
         listener.Transport.MaxConcurrentNegotiationPerSource = 2;
-        await using var sender = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, c =>
+        await using var sender = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, withRemote: false, c =>
         {
             c["FullName"] = "Test/$GateSender";
-            // Renames the remote "$Listener" of the RunningApplication.
-            c["Remotes:Listener:PartyName"] = "$GateListener";
-            c["Remotes:Listener:Address"] = $"tcp:127.0.0.1:{Port}";
-            c["Remotes:Listener:KeyManagement:AutoTrustKey"] = "Never";
+            c["Remotes:GateListener:Address"] = $"tcp:127.0.0.1:{Port}";
+            c["Remotes:GateListener:KeyManagement:AutoTrustKey"] = "Never";
         },
         // The initiator retries its connection on its heartbeat.
         RunningApplication.WithHeartBeat() );

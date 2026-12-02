@@ -64,7 +64,7 @@ public sealed class RunningApplication : IAsyncDisposable
     /// <summary>
     /// Gets the Cris channel.
     /// </summary>
-    public CrisChannelFeature CrisChannel => _channel ?? throw new InvalidOperationException( "This application has no \"$Listener\" or \"$Sender\" remote (its configuration renamed it)." );
+    public CrisChannelFeature CrisChannel => _channel ?? throw new InvalidOperationException( "This application has no \"$Listener\" or \"$Sender\" remote (created without it, or its configuration renamed it)." );
 
     /// <summary>
     /// Gets the global, root, service provider: <see cref="CreateScopeServices"/> or <see cref="CreateAsyncScopeServices"/>
@@ -121,8 +121,38 @@ public sealed class RunningApplication : IAsyncDisposable
     /// Types to register. Fills the <see cref="BinPathConfiguration.Types"/>.
     /// </param>
     /// <returns>A running application.</returns>
+    public static Task<RunningApplication> CreateAsync( IActivityMonitor monitor,
+                                                        bool isSender,
+                                                        Action<MutableConfigurationSection>? configuration,
+                                                        Action<IServiceCollection>? configureServices,
+                                                        params Type[] types )
+    {
+        return CreateAsync( monitor, isSender, withRemote: true, configuration, configureServices, types );
+    }
+
+    /// <summary>
+    /// Creates a running sender or listener application, with or without its built-in remote (the "Test/$Listener" of
+    /// the sender, the "Test/$Sender" of the listener): without it, the configuration declares the remotes it needs (a
+    /// remote cannot be removed from a configuration section). The <see cref="CrisChannel"/> is then unavailable.
+    /// </summary>
+    /// <param name="isSender">
+    /// True to create a "Test/$Sender" application, false for a "Test/$Listener" one (that listens on <see cref="Port"/>).
+    /// </param>
+    /// <param name="withRemote">False to skip the built-in remote.</param>
+    /// <param name="configuration">
+    /// Optional configurator of the "AppIdentity" section (<see cref="AppIdentityConfiguration"/>), called after the
+    /// default configuration: anything can be changed.
+    /// </param>
+    /// <param name="configureServices">
+    /// Optional services configuration. Calls after the default services initialization: services can be overridden as needed.
+    /// </param>
+    /// <param name="types">
+    /// Types to register. Fills the <see cref="BinPathConfiguration.Types"/>.
+    /// </param>
+    /// <returns>A running application.</returns>
     public static async Task<RunningApplication> CreateAsync( IActivityMonitor monitor,
                                                               bool isSender,
+                                                              bool withRemote,
                                                               Action<MutableConfigurationSection>? configuration,
                                                               Action<IServiceCollection>? configureServices,
                                                               params Type[] types )
@@ -163,12 +193,12 @@ public sealed class RunningApplication : IAsyncDisposable
         // The remote, in the "Test" domain.
         var remote = isSender ? "Remotes:Listener" : "Remotes:Sender";
         // Both applications have a fresh key store: they trust each other on first contact.
-        c[$"{remote}:KeyManagement:AutoTrustKey"] = "Once";
+        if( withRemote ) c[$"{remote}:KeyManagement:AutoTrustKey"] = "Once";
         // A dedicated port: the default 37120 one is used by other test assemblies that
         // can run concurrently.
         if( isSender )
         {
-            c[$"{remote}:Address"] = $"tcp:127.0.0.1:{Port}";
+            if( withRemote ) c[$"{remote}:Address"] = $"tcp:127.0.0.1:{Port}";
         }
         else
         {

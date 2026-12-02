@@ -40,25 +40,21 @@ public class CKeyTests
 
     static async Task<Pair> StartAsync()
     {
-        var listener = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: false, c =>
+        var listener = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: false, withRemote: false, c =>
         {
             c["FullName"] = "Test/$CKeyListener";
             c["Local:CKey"] = "true";
             c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{Port}";
-            // Renames the remote "$Sender" of the RunningApplication.
-            c["Remotes:Sender:PartyName"] = "$CKeySender";
-            c["Remotes:Sender:KeyManagement:AutoTrustKey"] = "Never";
+            c["Remotes:CKeySender:KeyManagement:AutoTrustKey"] = "Never";
         }, null, typeof( CKeyFeatureDriver ) );
         try
         {
-            var sender = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, c =>
+            var sender = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, withRemote: false, c =>
             {
                 c["FullName"] = "Test/$CKeySender";
                 c["Local:CKey"] = "true";
-                // Renames the remote "$Listener" of the RunningApplication.
-                c["Remotes:Listener:PartyName"] = "$CKeyListener";
-                c["Remotes:Listener:Address"] = $"tcp:127.0.0.1:{Port}";
-                c["Remotes:Listener:KeyManagement:AutoTrustKey"] = "Never";
+                c["Remotes:CKeyListener:Address"] = $"tcp:127.0.0.1:{Port}";
+                c["Remotes:CKeyListener:KeyManagement:AutoTrustKey"] = "Never";
             },
             // The initiator retries its connection on its heartbeat.
             RunningApplication.WithHeartBeat(),
