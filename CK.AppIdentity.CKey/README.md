@@ -5,6 +5,9 @@ issues, the approval of a remote with its code, the export and the import of the
 itself, below the application commands, and it is reachable only on the machine of the party, by the OS user that runs
 it.
 
+The "CKey" feature is a feature of the application's root party only (`LocalOnly = true`: a remote never has it, and a
+tenant domain that declares it is an error).
+
 It answers what the network can't: a party that waits for an approval and is connected to nothing, a deployment without
 an approval page, the checkpoint of a party to write in the `TrustAnchors` of another one (see
 [CK.AppIdentity.KeyManagement](../CK.AppIdentity.KeyManagement/README.md)).
