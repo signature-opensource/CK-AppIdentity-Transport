@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using static CK.Testing.MonitorTestHelper;
 
-namespace CK.AppIdentity.MutualTls.Tests;
+namespace CK.AppIdentity.Transport.MutualTls.Tests;
 
 /// <summary>
 /// Verifying a derived certificate against a bare pinned public key.

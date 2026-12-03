@@ -12,12 +12,16 @@ namespace CK.AppIdentity.AuthCenter;
 /// verified with its keys and cached until the end of their use (one minute before). Used by the remote and the anchored
 /// sides: only the way they ask the statement differs.
 /// </summary>
-sealed class StatedEncryptionKeys
+public sealed class StatedEncryptionKeys
 {
     readonly CrisAuthCenter _center;
     readonly ConcurrentDictionary<string, (byte[] PublicKey, DateTime Expires)> _keys;
 
-    internal StatedEncryptionKeys( CrisAuthCenter center )
+    /// <summary>
+    /// Initializes a new cache of the keys stated by an Authentication Center.
+    /// </summary>
+    /// <param name="center">The Authentication Center whose keys verify the statements.</param>
+    public StatedEncryptionKeys( CrisAuthCenter center )
     {
         _center = center;
         _keys = new ConcurrentDictionary<string, (byte[], DateTime)>();
@@ -26,7 +30,11 @@ sealed class StatedEncryptionKeys
     /// <summary>
     /// Gets a cached key that can still be used.
     /// </summary>
-    internal bool TryGet( string partyFullName, DateTime utcNow, out (byte[] PublicKey, DateTime Expires) key )
+    /// <param name="partyFullName">The full name of the party.</param>
+    /// <param name="utcNow">The current time.</param>
+    /// <param name="key">The key and the end of its use.</param>
+    /// <returns>True if a usable key is cached.</returns>
+    public bool TryGet( string partyFullName, DateTime utcNow, out (byte[] PublicKey, DateTime Expires) key )
     {
         return _keys.TryGetValue( partyFullName, out key ) && key.Expires - TimeSpan.FromMinutes( 1 ) > utcNow;
     }
@@ -38,7 +46,7 @@ sealed class StatedEncryptionKeys
     /// <param name="partyFullName">The full name of the party.</param>
     /// <param name="statement">The statement.</param>
     /// <returns>The key and the end of its use, or null when the statement is invalid (a SecurityCritical warning).</returns>
-    internal async ValueTask<(byte[] PublicKey, DateTime Expires)?> VerifyAsync( IActivityMonitor monitor, string partyFullName, IPartyEncryptionKeyStatement statement )
+    public async ValueTask<(byte[] PublicKey, DateTime Expires)?> VerifyAsync( IActivityMonitor monitor, string partyFullName, IPartyEncryptionKeyStatement statement )
     {
         if( statement.PartyFullName != partyFullName
             || !ApplicationSignature.TryRead( statement.Signature, out var signature )

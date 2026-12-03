@@ -99,7 +99,10 @@ public static class RoutedCommandSeal
     /// <summary>
     /// Gets the data covered by the signature: the header followed by the digest of the command.
     /// </summary>
-    internal static byte[] GetSignedData( ReadOnlySpan<byte> header, ReadOnlySpan<byte> payloadDigest )
+    /// <param name="header">The header of the seal.</param>
+    /// <param name="payloadDigest">The digest of the command.</param>
+    /// <returns>The signed data.</returns>
+    public static byte[] GetSignedData( ReadOnlySpan<byte> header, ReadOnlySpan<byte> payloadDigest )
     {
         var data = new byte[header.Length + payloadDigest.Length];
         header.CopyTo( data );
@@ -119,13 +122,13 @@ public static class RoutedCommandSeal
     /// <param name="nonce">The nonce of the seal.</param>
     /// <param name="created">The creation time of the seal.</param>
     /// <returns>True if the header is valid.</returns>
-    internal static bool CheckHeader( IActivityLineEmitter logger,
-                                      ReadOnlySpan<byte> header,
-                                      string expectedDestination,
-                                      string token,
-                                      DateTime utcNow,
-                                      out string? nonce,
-                                      out DateTime created )
+    public static bool CheckHeader( IActivityLineEmitter logger,
+                                    ReadOnlySpan<byte> header,
+                                    string expectedDestination,
+                                    string token,
+                                    DateTime utcNow,
+                                    out string? nonce,
+                                    out DateTime created )
     {
         nonce = null;
         created = default;

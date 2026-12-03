@@ -22,12 +22,27 @@ namespace CK.AppIdentity.AuthCenter;
 /// of the party that opened the session (the one that serves the user's client application): only this party may present the
 /// token at the Critical level to another party. The token expires with its signature.
 /// </para>
+/// <para>
+/// The local Authentication Center creates the tokens (CK.AppIdentity.AuthCenter.Local), <see cref="AuthCenterTokenReader"/>
+/// reads them.
+/// </para>
 /// </summary>
-static class AuthCenterToken
+public static class AuthCenterToken
 {
     const byte _version = 0;
 
-    internal static string Create( ILocalKeys keys, NormalizedPath audience, string sessionParty, string sessionId, byte[] bindingSecretHash, AuthenticationInfo info, DateTime expiration )
+    /// <summary>
+    /// Creates a token signed by the keys of the Authentication Center.
+    /// </summary>
+    /// <param name="keys">The keys of the Authentication Center's party.</param>
+    /// <param name="audience">The full name of the Authentication Center's party.</param>
+    /// <param name="sessionParty">The full name of the party that opened the session.</param>
+    /// <param name="sessionId">The session identifier.</param>
+    /// <param name="bindingSecretHash">The hash of the binding secret of the session.</param>
+    /// <param name="info">The authentication information.</param>
+    /// <param name="expiration">The expiration of the token (and of its signature).</param>
+    /// <returns>The token.</returns>
+    public static string Create( ILocalKeys keys, NormalizedPath audience, string sessionParty, string sessionId, byte[] bindingSecretHash, AuthenticationInfo info, DateTime expiration )
     {
         var data = Write( audience, sessionParty, sessionId, bindingSecretHash, info );
         var signature = keys.Sign( ICrisAuthCenter.TokenPurpose, data, expiration );

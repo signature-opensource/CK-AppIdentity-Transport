@@ -12,7 +12,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using static CK.Testing.MonitorTestHelper;
 
-namespace CK.AppIdentity.MutualTls.Tests;
+namespace CK.AppIdentity.Transport.MutualTls.Tests;
 
 /// <summary>
 /// The <c>mtls:</c> transport end to end.

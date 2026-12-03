@@ -3,8 +3,6 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="CK.AppIdentity.AuthCenter.Local" />
-    <InternalsVisibleTo Include="CK.AppIdentity.AuthCenter.Remote" />
     <InternalsVisibleTo Include="CK.AppIdentity.AuthCenter.Tests" />
   </ItemGroup>
   <ItemGroup>

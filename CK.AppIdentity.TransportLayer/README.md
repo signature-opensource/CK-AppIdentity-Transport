@@ -20,7 +20,7 @@ in the `"Transport"` section of its entry or of a `"Defaults"` section above it,
 [`TransportConfiguration`](TransportConfiguration.cs), key by key along the levels: its `ListeningAddress` is keyed by
 transport type, so the one of the `"Defaults"` above the party and its own one are combined, the nearest winning for a
 given type of transport (see
-[the structural levels and the defaults](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity.Configuration/README.md#the-structural-levels-and-the-defaults)).
+[the defaults](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity.Abstractions/README.md#the-defaults)).
 This enables a dedicated listening address for a tenant domain (in its `"Defaults"`) or even for a specific Remote (on
 its entry). The listening addresses of a local party (see `AlwaysListening` below) are read from the `"Transport"`
 section of its `"Local"` and of the `"Defaults"` above it.

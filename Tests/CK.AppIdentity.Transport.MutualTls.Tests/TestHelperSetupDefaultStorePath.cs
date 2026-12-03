@@ -2,7 +2,7 @@ using CK.Core;
 using NUnit.Framework;
 using static CK.Testing.MonitorTestHelper;
 
-namespace CK.AppIdentity.MutualTls.Tests;
+namespace CK.AppIdentity.Transport.MutualTls.Tests;
 
 /// <summary>
 /// Points the store at THIS project's folder.

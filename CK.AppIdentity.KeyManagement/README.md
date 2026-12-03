@@ -289,7 +289,7 @@ On a local party (read from the `"KeyManagement"` section of its `"Local"` only:
 
 On a remote (each value is read in the `"KeyManagement"` section of its own entry, otherwise in the one of the nearest
 `"Defaults"` above it, see
-[the structural levels and the defaults](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity.Configuration/README.md#the-structural-levels-and-the-defaults)):
+[the defaults](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity.Abstractions/README.md#the-defaults)):
 
 | Key | Default | |
 |-----|---------|---|

@@ -12,7 +12,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using static CK.Testing.MonitorTestHelper;
 
-namespace CK.AppIdentity.MutualTls.Tests;
+namespace CK.AppIdentity.Transport.MutualTls.Tests;
 
 /// <summary>
 /// The listener working out who is connecting from the certificate, before the peer has said

@@ -29,7 +29,7 @@ of its role (a remote has no operation handler at all).
 
 The feature is opt-in. It is declared by `"AuthCenter"` in the `"Local"` of a local party and by `"AuthCenterRemote"` on
 a remote (their key, `true` or a section, or in a `"Defaults"` that applies to them, see
-[the structural levels and the defaults](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity.Configuration/README.md#the-structural-levels-and-the-defaults)).
+[the defaults](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity.Abstractions/README.md#the-defaults)).
 The `"AuthCenter"` of the `"Local"` gives the role of the local party (the link to a remote Authentication Center says
 how it is used: `"AuthCenterRemote": { "Anchored": true }` for an anchored one):
 

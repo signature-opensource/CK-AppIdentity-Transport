@@ -14,7 +14,7 @@
     <Project Path="Tests/CK.AppIdentity.CKey.Tests/CK.AppIdentity.CKey.Tests.csproj" />
     <Project Path="Tests/CK.AppIdentity.AuthCenter.Tests/CK.AppIdentity.AuthCenter.Tests.csproj" />
     <Project Path="Tests/CK.AppIdentity.Cris.Tests/CK.AppIdentity.Cris.Tests.csproj" />
-    <Project Path="Tests/CK.AppIdentity.MutualTls.Tests/CK.AppIdentity.MutualTls.Tests.csproj" />
+    <Project Path="Tests/CK.AppIdentity.Transport.MutualTls.Tests/CK.AppIdentity.Transport.MutualTls.Tests.csproj" />
     <Project Path="Tests/CK.AppIdentity.TransportLayer.Tests/CK.AppIdentity.TransportLayer.Tests.csproj" />
     <Project Path="Tests/CK.DB.AppIdentity.Tests/CK.DB.AppIdentity.Tests.csproj" />
   </Folder>

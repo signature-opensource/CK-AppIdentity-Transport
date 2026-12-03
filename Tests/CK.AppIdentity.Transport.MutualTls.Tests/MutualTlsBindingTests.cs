@@ -11,7 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using static CK.Testing.MonitorTestHelper;
 
-namespace CK.AppIdentity.MutualTls.Tests;
+namespace CK.AppIdentity.Transport.MutualTls.Tests;
 
 /// <summary>
 /// The rows of the binding table that need a certificate actually on the wire.

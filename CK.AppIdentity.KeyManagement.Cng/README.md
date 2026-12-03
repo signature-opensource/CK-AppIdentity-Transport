@@ -40,7 +40,7 @@ The option is resolved as a whole: the `"CngKeyStore"` of the party's `"KeyManag
 `"KeyManagement"` of the nearest `"Defaults"` above it (the whole section, not value by value). So an option in the
 `"Defaults"` of the root applies to the application and to every tenant domain, which may replace it in its own
 `"KeyManagement"` or `"Defaults"` (see
-[the structural levels and the defaults](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity.Configuration/README.md#the-structural-levels-and-the-defaults)).
+[the defaults](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity.Abstractions/README.md#the-defaults)).
 
 | Key | Default | |
 |-----|---------|---|
