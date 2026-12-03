@@ -100,8 +100,8 @@ public class MutualTlsTransportTests
             var s = senderSide.CurrentTransport.ShouldNotBeNull();
             var l = listenerSide.CurrentTransport.ShouldNotBeNull();
 
-            s.LocalCertificateBinding.Length.ShouldBe( Transport.CertificateBindingLength );
-            s.RemoteCertificateBinding.Length.ShouldBe( Transport.CertificateBindingLength );
+            s.LocalCertificateBinding.Length.ShouldBe( TransportLayer.Transport.CertificateBindingLength );
+            s.RemoteCertificateBinding.Length.ShouldBe( TransportLayer.Transport.CertificateBindingLength );
 
             // The crossing check. Each side stated its own binding inside its signed message and the
             // other side compared it with what TLS handed it; that both agree here is the same fact
