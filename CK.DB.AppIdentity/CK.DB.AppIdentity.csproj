@@ -3,9 +3,9 @@
         <TargetFramework>net10.0</TargetFramework>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="CK.DB.Actor" Version="31.0.0-0.uc.4.ci.166" />
-        <PackageReference Include="CK.SqlServer.Setup.Model" Version="37.0.0-0.uc.4.ci.103" />
-        <PackageReference Include="CK.AppIdentity" Version="3.0.0-0.uc.4.ci.250" />
+        <PackageReference Include="CK.DB.Actor" Version="31.0.0-0.uc.4.ci.167" />
+        <PackageReference Include="CK.SqlServer.Setup.Model" Version="37.0.0-0.uc.4.ci.104" />
+        <PackageReference Include="CK.AppIdentity" Version="3.0.0-0.uc.4.ci.251" />
     </ItemGroup>
     <ItemGroup>
         <EmbeddedResource Include="**\*.sql;**\*.tql;**\*.y4" />
