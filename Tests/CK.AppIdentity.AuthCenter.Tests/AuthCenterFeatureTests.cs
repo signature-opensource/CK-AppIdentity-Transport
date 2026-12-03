@@ -40,9 +40,7 @@ public class AuthCenterFeatureTests
             services.AddSingleton<LocalAuthCenterFeatureDriver>();
             services.AddSingleton<IApplicationIdentityFeatureDriver>( sp => sp.GetRequiredService<LocalAuthCenterFeatureDriver>() );
         }
-        // The Local side requires the Remote side: in an application, its package brings it (the scope of a party is
-        // checked at start).
-        if( remote || local || withOidc )
+        if( remote )
         {
             services.AddSingleton<RemoteAuthCenterFeatureDriver>();
             services.AddSingleton<IApplicationIdentityFeatureDriver>( sp => sp.GetRequiredService<RemoteAuthCenterFeatureDriver>() );
@@ -54,8 +52,7 @@ public class AuthCenterFeatureTests
             services.AddPartyComponentOptions( typeof( Oidc.AuthCenterOidcOption ) );
             if( loginProvider != null ) services.AddSingleton( loginProvider );
         }
-        // The Local side requires the Remote side: it is in the directory.
-        services.AddPartyComponentDirectory( typeof( RemoteAuthCenterFeatureDriver ) );
+        services.AddPartyComponentDirectory();
         var s = services.BuildServiceProvider().GetRequiredService<ApplicationIdentityService>();
         _ = ((IHostedService)s).StartAsync( default );
         try
@@ -215,8 +212,16 @@ public class AuthCenterFeatureTests
         {
             s.GetFeature<CrisAuthCenter>().ShouldBeNull();
         }
-        // "Only the Local side" doesn't exist: the Local side requires the Remote side (its package brings it, the scope
-        // of a party is checked at start).
+        // Only the Local side: the local party that doesn't declare "AuthCenter" cannot use its remote one.
+        await using( var s = await StartAsync( c =>
+        {
+            c["FullName"] = "D/$Front";
+            c["Remotes:Center:PartyName"] = "Center";
+            c["Remotes:Center:AuthCenterRemote"] = "true";
+        }, local: true ) )
+        {
+            s.GetFeature<CrisAuthCenter>().ShouldBeNull();
+        }
     }
 
     [Test]

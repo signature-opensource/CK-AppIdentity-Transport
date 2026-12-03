@@ -20,7 +20,6 @@ namespace CK.AppIdentity.AuthCenter;
 /// </para>
 /// </summary>
 [PartyFeature( AuthCenterFeature.Name, Side = FeatureSide.Local )]
-[Requires<RemoteAuthCenterFeatureDriver>]
 public sealed class LocalAuthCenterFeatureDriver : ApplicationIdentityFeatureDriver<AuthCenterConfiguration>
 {
     /// <summary>
