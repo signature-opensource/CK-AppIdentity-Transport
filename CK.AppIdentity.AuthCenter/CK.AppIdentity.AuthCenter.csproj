@@ -6,7 +6,7 @@
     <InternalsVisibleTo Include="CK.AppIdentity.AuthCenter.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CK.Cris.Authentication" Version="3.0.0-0.uc-linux.0.ci.5" />
+    <PackageReference Include="CK.Cris.Authentication" Version="3.0.0-0.uc-linux.0.ci.6" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CK.AppIdentity.KeyManagement\CK.AppIdentity.KeyManagement.csproj" />
