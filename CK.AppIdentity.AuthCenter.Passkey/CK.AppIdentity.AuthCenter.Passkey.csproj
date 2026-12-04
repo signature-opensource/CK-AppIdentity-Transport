@@ -10,7 +10,7 @@
     <PackageReference Include="CK.IO.Authentication.Passkey" Version="3.0.0-0.uc.5" />
     <PackageReference Include="Fido2" Version="4.3.2" />
     <!-- The configuration model of the option. -->
-    <PackageReference Include="CK.ConfigurationReader" Version="0.0.1-0.uc" />
+    <PackageReference Include="CK.ConfigurationReader" Version="0.1.0-0.uc" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CK.AppIdentity.AuthCenter.Local\CK.AppIdentity.AuthCenter.Local.csproj" />
