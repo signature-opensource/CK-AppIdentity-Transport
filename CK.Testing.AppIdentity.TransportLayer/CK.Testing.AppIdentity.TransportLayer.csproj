@@ -7,7 +7,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
     <PackageReference Include="CK.Testing.NUnit" Version="18.0.0-0.uc.2" />
-    <PackageReference Include="CK.Testing.AppIdentity" Version="4.0.0-0.ucc.0.ci.20" />
+    <PackageReference Include="CK.Testing.AppIdentity" Version="4.0.0-0.ucc.0.ci.22" />
   </ItemGroup>
 
   <ItemGroup>
