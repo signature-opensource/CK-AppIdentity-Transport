@@ -8,7 +8,7 @@
     <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.0-0.uc.6" />
     <PackageReference Include="CK.Cris.Authentication.Weak" Version="3.0.0-0.uc.6" />
     <PackageReference Include="CK.Cris.Authentication.Passkey" Version="3.0.0-0.uc.6" />
-    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc.6.ci.133" />
+    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc.6.ci.134" />
     <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc.6" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
     <PackageReference Include="CK.Testing.AppIdentity" Version="4.0.0-0.uc.6" />
