@@ -6,9 +6,9 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.0-0.uc-linux.0.ci.6" />
-        <PackageReference Include="CK.Poco.Exc.Json.Engine" Version="37.0.0-0.uc-linux.0.ci.145" />
-        <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc-linux.0.ci.145" />
+        <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.0-0.uc-linux.0.ci.12" />
+        <PackageReference Include="CK.Poco.Exc.Json.Engine" Version="37.0.0-0.uc-linux.0.ci.152" />
+        <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc-linux.0.ci.152" />
     </ItemGroup>
 
     <ItemGroup>
