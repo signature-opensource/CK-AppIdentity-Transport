@@ -4,6 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CK.AppIdentity" Version="4.0.0-0.uc.7.ci.33" />
-    <PackageReference Include="CK.Cris.DynamicConfiguration" Version="3.0.0-0.uc.7.ci.19" />
+    <PackageReference Include="CK.Cris.DynamicConfiguration" Version="3.0.0-0.uc.7.ci.20" />
   </ItemGroup>
 </Project>
