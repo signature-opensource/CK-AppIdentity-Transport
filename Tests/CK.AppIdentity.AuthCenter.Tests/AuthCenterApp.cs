@@ -226,6 +226,8 @@ public sealed class AuthCenterApp : IAsyncDisposable
                                        typeof( AuthCenterTokenReader ),
                                        typeof( IAuthenticationSessionEndpoint ),
                                        typeof( CrisAuthenticationService ),
+                                       // The [AmbientServiceValue] IAuthUnsafePart.ActorId applies to the commands that have the part: its values.
+                                       typeof( IAuthAmbientValues ),
                                        typeof( AuthenticationInfo ),
                                        typeof( AuthenticationInfoDefaultProvider ),
                                        typeof( FakeActorDatabase ),

@@ -39,6 +39,8 @@ public class EnlistmentTests
     }
 
     static readonly Type[] _common = [typeof( AuthenticationInfo ),
+                                      // Its commands have the IAuthUnsafePart: the values of its [AmbientServiceValue] ActorId.
+                                      typeof( IAuthAmbientValues ),
                                       typeof( IPartyRoutedCommand ),
                                       typeof( PartyRoutedCommandSender ),
                                       typeof( CallerPartyReceptionHandler ),

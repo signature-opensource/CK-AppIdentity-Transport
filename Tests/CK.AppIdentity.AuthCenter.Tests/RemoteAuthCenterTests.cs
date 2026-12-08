@@ -81,6 +81,8 @@ public class RemoteAuthCenterTests
                                       typeof( CurrentLocalPartyDefaultProvider ),
                                       typeof( IAuthenticationSessionEndpoint ),
                                       typeof( CrisAuthenticationService ),
+                                      // The [AmbientServiceValue] IAuthUnsafePart.ActorId applies to the commands that have the part: its values.
+                                      typeof( IAuthAmbientValues ),
                                       typeof( AuthenticationInfo ),
                                       typeof( FakeActorDatabase ),
                                       typeof( RawCrisExecutor ),
