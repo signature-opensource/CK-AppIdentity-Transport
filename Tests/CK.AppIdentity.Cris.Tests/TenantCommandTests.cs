@@ -103,8 +103,6 @@ public class TenantCommandTests
     }
 
     static readonly Type[] _tenants = [typeof( AuthenticationInfo ),
-                                       // Its commands have the IAuthUnsafePart: the values of its [AmbientServiceValue] ActorId.
-                                       typeof( IAuthAmbientValues ),
                                        typeof( TenantHandlers ),
                                        typeof( IGetTenantHostsQCommand ),
                                        typeof( IGetTenantInstancesQCommand ),
