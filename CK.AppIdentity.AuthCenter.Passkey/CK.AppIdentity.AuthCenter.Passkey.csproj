@@ -6,11 +6,11 @@
     <InternalsVisibleTo Include="CK.AppIdentity.AuthCenter.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CK.AuthenticationInfo.Passkey" Version="15.0.0-0.uc.8" />
-    <PackageReference Include="CK.IO.Authentication.Passkey" Version="3.0.0-0.uc.8" />
+    <PackageReference Include="CK.AuthenticationInfo.Passkey" Version="15.0.0--ci.17" />
+    <PackageReference Include="CK.IO.Authentication.Passkey" Version="3.0.0--ci.28" />
     <PackageReference Include="Fido2" Version="4.3.2" />
     <!-- The configuration model of the option. -->
-    <PackageReference Include="CK.ConfigurationReader" Version="0.1.0-0.uc.3" />
+    <PackageReference Include="CK.ConfigurationReader" Version="0.1.0--ci.21" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CK.AppIdentity.AuthCenter.Local\CK.AppIdentity.AuthCenter.Local.csproj" />
