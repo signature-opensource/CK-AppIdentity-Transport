@@ -7,6 +7,11 @@ namespace CK.AppIdentity.TransportLayer;
 
 /// <summary>
 /// Base class for <see cref="ChannelFeature"/> drivers.
+/// <para>
+/// A channel requires Transport in the same party: a concrete driver declares <c>[Requires&lt;TransportFeatureDriver&gt;]</c>
+/// (the scope check reads the attributes of the concrete type, not the inherited ones), so that the scope of a party that
+/// allows the channel without Transport is invalid (checked by the engine at build time and at start).
+/// </para>
 /// </summary>
 [CKTypeDefiner]
 public abstract class ChannelFeatureDriver<T> : ApplicationIdentityFeatureDriver where T : ChannelFeature
@@ -48,11 +53,11 @@ public abstract class ChannelFeatureDriver<T> : ApplicationIdentityFeatureDriver
     {
         Throw.DebugAssert( r.DomainName != CoreApplicationIdentity.DefaultDomainName );
         var transport = r.GetFeature<TransportFeature>();
-        // No Transport implies no communication.
+        // No Transport implies no communication: the requirement is declared, the scope of the party is checked before.
         if( transport == null )
         {
-            context.Monitor.Warn( $"No Transport feature available on '{r.FullName}'. Feature '{FeatureName}' cannot be setup." );
-            return true;
+            context.Monitor.Error( $"No Transport feature available on '{r.FullName}': the feature '{FeatureName}' requires it ([Requires<TransportFeatureDriver>] on '{GetType().Name}')." );
+            return false;
         }
         if( transport.Party != r )
         {

@@ -9,7 +9,8 @@ protocol plugs into the transport layer: a driver, a feature and a protocol hand
 The "BlobChannel" feature is opt-in: the remote (or a `"Defaults"` above it) declares it (`"BlobChannel": true`) (see the
 [CK.AppIdentity features](https://github.com/signature-opensource/CK-AppIdentity/blob/stable/CK.AppIdentity/Features/README.md)).
 [`BlobChannelFeatureDriver`](BlobChannelFeatureDriver.cs) then adds a [`BlobChannelFeature`](BlobChannelFeature.cs) to
-every such remote that has a `TransportFeature`. Its protocol is "Blob", in version 0: the name comes from the feature name
+every such remote that has a `TransportFeature`: it requires the "Transport" feature in the same party
+(`[Requires<TransportFeatureDriver>]`), a remote that declares BlobChannel without Transport is invalid. Its protocol is "Blob", in version 0: the name comes from the feature name
 "BlobChannel", itself derived from the driver's type name.
 
 ## Use

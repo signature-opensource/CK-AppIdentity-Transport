@@ -12,7 +12,8 @@ authenticated by the transport. Authentication over this channel is the subject 
 
 [`CrisChannelFeatureDriver`](CrisChannelFeatureDriver.cs) manages the "CrisChannel" feature, allowed by default: every
 remote that has a `TransportFeature` gets a [`CrisChannelFeature`](CrisChannelFeature.cs). Its protocol is "Cris", in
-version 0.
+version 0. It requires the "Transport" feature in the same party (`[Requires<TransportFeatureDriver>]`): a remote that
+turns Transport off turns CrisChannel off too, otherwise its scope is invalid (at build time and at start).
 
 The driver requires a `CrisExecutionHost`
 ([CK.Cris.BackgroundExecutor](https://github.com/signature-opensource/CK-Cris/blob/stable/CK.Cris.BackgroundExecutor/README.md))

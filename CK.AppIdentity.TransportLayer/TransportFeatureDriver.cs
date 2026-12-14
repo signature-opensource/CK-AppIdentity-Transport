@@ -13,7 +13,13 @@ namespace CK.AppIdentity.TransportLayer;
 /// Drives the <see cref="TransportFeature"/> remote's and <see cref="TransportManagerFeature"/> lifetime.
 /// The <see cref="TransportManagerFeature"/> is added to the <see cref="ApplicationIdentityService"/>'s features.
 /// </summary>
+/// <remarks>
+/// Transport requires KeyManagement in the same party: "Protocol 0", that establishes a connection, signs with the keys of
+/// the local party and asserts the ones of the remote. The scope of a party that allows Transport without KeyManagement
+/// is invalid (checked by the engine at build time and at start).
+/// </remarks>
 [PartyFeature( "Transport", OptOut = true )]
+[Requires<KeyManagementFeatureDriver>]
 public partial class TransportFeatureDriver : ApplicationIdentityFeatureDriver<TransportConfiguration>
 {
     readonly TransportTypeService[] _transportTypes;
@@ -270,12 +276,12 @@ public partial class TransportFeatureDriver : ApplicationIdentityFeatureDriver<T
         //   the trusted identity and then the ILocalKeys to sign the response.
         // - If we are targeting, then we must have a ILocalKeys manager to sign the initial message and then
         //   the IRemoteKeys to assert the response and update the trusted identity.
+        // The requirement is declared ([Requires<KeyManagementFeatureDriver>]): the scope of the party is checked before.
         IRemoteKeys? remoteKeys = r.GetFeature<IRemoteKeys>();
         if( remoteKeys == null )
         {
-            context.Monitor.Warn( $"Remote '{r}' cannot support the allowed 'Transport' feature because the remote has a disallowed 'KeyManagement' feature." );
-            // This is not an error.
-            return true;
+            context.Monitor.Error( $"Remote '{r}' allows the 'Transport' feature without the 'KeyManagement' feature that it requires." );
+            return false;
         }
         // If we are listening and cannot setup the listeners on the local address, it's an error.
         TransportListener[]? listeners = null;

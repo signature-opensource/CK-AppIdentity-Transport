@@ -11,6 +11,7 @@ namespace CK.AppIdentity.Cris;
 // The channel exchanges commands, events and results as Json.
 [AlsoRegisterType<ICrisCallResult, CommonPocoJsonSupport, ICrisCallEnvelope>]
 [PartyFeature( "CrisChannel", OptOut = true )]
+[Requires<TransportFeatureDriver>]
 public sealed class CrisChannelFeatureDriver : ChannelFeatureDriver<CrisChannelFeature>
 {
     readonly PocoDirectory _pocoDirectory;

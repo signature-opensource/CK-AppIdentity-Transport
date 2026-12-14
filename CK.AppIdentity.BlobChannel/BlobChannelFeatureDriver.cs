@@ -12,6 +12,7 @@ namespace CK.AppIdentity.BlobChannel;
 /// </para>
 /// </summary>
 [PartyFeature( "BlobChannel" )]
+[Requires<TransportFeatureDriver>]
 public sealed class BlobChannelFeatureDriver : ChannelFeatureDriver<BlobChannelFeature>
 {
 /// <summary>

@@ -67,7 +67,10 @@ one of the nearest `"Defaults"` above it):
 
 Any other key of the `"Transport"` section, or an invalid value, is an error: the setup fails.
 
-The "Transport" feature itself is allowed by default and requires the "KeyManagement" one on the remote.
+The "Transport" feature itself is allowed by default and requires the "KeyManagement" one in the same party
+(`[Requires<KeyManagementFeatureDriver>]`): the "0 Protocol" that establishes a connection signs with the keys of the
+local party and asserts the ones of the remote. A party that allows Transport without KeyManagement is invalid: the
+engine reports it at build time and the start fails (turning KeyManagement off turns Transport off too).
 
 ## Messages
 
@@ -149,7 +152,9 @@ A channel is a feature of a remote that owns one message protocol. It is made of
 - a [`ChannelFeatureDriver<T>`](Channel/ChannelFeatureDriver.cs): its type name must end with "ChannelFeatureDriver", so
   that its feature name ends with "Channel". The protocol name is the feature name without "Channel" (unless
   `ChannelFeature.OverrideProtocolName` says otherwise). `TryCreateChannel` creates the channel for each remote that has a
-  `TransportFeature` and allows the feature;
+  `TransportFeature` and allows the feature. A channel requires Transport: the concrete driver declares
+  `[Requires<TransportFeatureDriver>]` (the scope check reads the attributes of the concrete type, not the inherited
+  ones), so a party that allows the channel without Transport is invalid;
 - a [`ChannelFeature`](Channel/ChannelFeature.cs) added to the remote: its `Versions` are the protocol versions it
   supports (none means version 0), and its `CreateHandler` creates the handler of a negotiated version;
 - a [`PeerProtocolHandler`](Channel/PeerProtocolHandler.cs) per connected version: it receives the messages of its
