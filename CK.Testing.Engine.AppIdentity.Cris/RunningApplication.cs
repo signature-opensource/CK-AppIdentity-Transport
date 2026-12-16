@@ -150,12 +150,55 @@ public sealed class RunningApplication : IAsyncDisposable
     /// Types to register. Fills the <see cref="BinPathConfiguration.Types"/>.
     /// </param>
     /// <returns>A running application.</returns>
-    public static async Task<RunningApplication> CreateAsync( IActivityMonitor monitor,
-                                                              bool isSender,
-                                                              bool withRemote,
-                                                              Action<MutableConfigurationSection>? configuration,
-                                                              Action<IServiceCollection>? configureServices,
-                                                              params Type[] types )
+    public static Task<RunningApplication> CreateAsync( IActivityMonitor monitor,
+                                                        bool isSender,
+                                                        bool withRemote,
+                                                        Action<MutableConfigurationSection>? configuration,
+                                                        Action<IServiceCollection>? configureServices,
+                                                        params Type[] types )
+    {
+        return CreateCoreAsync( monitor, isSender, withRemote, null, configuration, configureServices, types );
+    }
+
+    /// <summary>
+    /// Creates a running sender or listener application (with its built-in remote) whose build receives the configuration
+    /// of its App, as the App builder gives it: its <c>"App"</c> section (<c>EnsureAppContextConfiguration()["App"]</c>)
+    /// and the values that the App builder burns (the <see cref="BinPathConfiguration.CompiledValues"/>: the leaves of the
+    /// Compile values that it writes). The build compiles them (the frontiers of the channels) and the run time reads the
+    /// burnt values, as a host does (<see cref="ICKomposableMap.CompiledConfiguration"/>, added last).
+    /// <para>
+    /// The run time configuration is the one of <see cref="CreateAsync(IActivityMonitor, bool, Action{MutableConfigurationSection}?, Action{IServiceCollection}?, Type[])"/>:
+    /// a Compile value never reaches it.
+    /// </para>
+    /// </summary>
+    /// <param name="isSender">
+    /// True to create a "Test/$Sender" application, false for a "Test/$Listener" one (that listens on <see cref="Port"/>).
+    /// </param>
+    /// <param name="engine">Configures the build: the configuration of the App and its burnt values.</param>
+    /// <param name="configuration">
+    /// Optional configurator of the "AppIdentity" section of the run time, called after the default configuration.
+    /// </param>
+    /// <param name="types">
+    /// Types to register. Fills the <see cref="BinPathConfiguration.Types"/>.
+    /// </param>
+    /// <returns>A running application.</returns>
+    public static Task<RunningApplication> CreateWithAppConfigurationAsync( IActivityMonitor monitor,
+                                                                            bool isSender,
+                                                                            Action<EngineConfiguration> engine,
+                                                                            Action<MutableConfigurationSection>? configuration,
+                                                                            params Type[] types )
+    {
+        Throw.CheckNotNullArgument( engine );
+        return CreateCoreAsync( monitor, isSender, withRemote: true, engine, configuration, null, types );
+    }
+
+    static async Task<RunningApplication> CreateCoreAsync( IActivityMonitor monitor,
+                                                           bool isSender,
+                                                           bool withRemote,
+                                                           Action<EngineConfiguration>? engine,
+                                                           Action<MutableConfigurationSection>? configuration,
+                                                           Action<IServiceCollection>? configureServices,
+                                                           Type[] types )
     {
         var engineConfiguration = TestHelper.CreateDefaultEngineConfiguration();
         // Each application has its own folder: the generated assembly of a previous application of this
@@ -184,8 +227,10 @@ public sealed class RunningApplication : IAsyncDisposable
                                                     typeof( DefaultCoreKeyStore ),
                                                     typeof( TcpSocketTransportTypeService ) );
         engineConfiguration.FirstBinPath.Types.Add( types );
+        engine?.Invoke( engineConfiguration );
 
         EngineResult r = await engineConfiguration.RunSuccessfullyAsync();
+        var map = r.LoadMap();
         // The generated code reads the "AppIdentity" configurable singleton from the configuration of the startup services.
         var c = new MutableConfigurationSection( "AppIdentity" );
         c["StoreRootPath"] = outputPath.AppendPart( "AppStore" );
@@ -204,10 +249,16 @@ public sealed class RunningApplication : IAsyncDisposable
         {
             c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{Port}";
         }
+        // The channel of a remote has a frontier (there is no implicit one): every exchangeable type, unless the
+        // configuration restricts it.
+        c["Defaults:CrisChannel:Frontier"] = "AllExchangeable";
         configuration?.Invoke( c );
         var startup = new SimpleServiceContainer();
-        startup.Add( typeof( IConfiguration ), new ConfigurationBuilder().AddInMemoryCollection( c.AsEnumerable() ).Build() );
-        AutomaticServices services = r.LoadMap().CreateAutomaticServices( startupServices: startup, configureServices: services =>
+        // The values burnt by the build win over the other sources, as in a host.
+        startup.Add( typeof( IConfiguration ), new ConfigurationBuilder().AddInMemoryCollection( c.AsEnumerable() )
+                                                                          .AddInMemoryCollection( map.CompiledConfiguration.Values )
+                                                                          .Build() );
+        AutomaticServices services = map.CreateAutomaticServices( startupServices: startup, configureServices: services =>
         {
             services.AddSingleton( SystemClockTester.NoHeartBeat );
             services.AddSingleton<IDataProtectionProvider>( FakeProtector.Fake );
@@ -217,7 +268,16 @@ public sealed class RunningApplication : IAsyncDisposable
         // service has been started and its initialization is done.
         var appIdentityService = services.Services.GetRequiredService<ApplicationIdentityService>();
         _ = ((IHostedService)appIdentityService).StartAsync( default );
-        await appIdentityService.InitializationTask.ConfigureAwait( false );
+        try
+        {
+            await appIdentityService.InitializationTask.ConfigureAwait( false );
+        }
+        catch
+        {
+            // A refused start (an invalid configuration): nothing must outlive the attempt.
+            await services.DisposeAsync().ConfigureAwait( false );
+            throw;
+        }
         return new RunningApplication( services, isSender );
     }
 

@@ -1,23 +1,32 @@
+using CK.Core;
 using CK.Cris;
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CK.AppIdentity.Cris;
 
 /// <summary>
 /// What the channels need from the Cris models, computed once by the <see cref="CrisChannelFeatureDriver"/> and shared by
-/// every <see cref="CrisChannelFeature"/>: nothing is looked up nor reflected per message.
+/// every <see cref="CrisChannelFeature"/>: nothing is looked up nor reflected per message. The frontiers are computed once
+/// per filter (see <see cref="FindFrontier"/>).
 /// </summary>
 sealed class CrisChannelModels
 {
+    readonly CrisDirectory _directory;
+    readonly IPocoDirectoryExchangeGenerated _filters;
     readonly HashSet<string> _internal;
     readonly HashSet<string> _dispatched;
+    readonly ConcurrentDictionary<string, CrisChannelFrontier> _frontiers;
 
-    public CrisChannelModels( CrisDirectory directory )
+    public CrisChannelModels( CrisDirectory directory, PocoDirectory pocoDirectory )
     {
+        _directory = directory;
+        _filters = (IPocoDirectoryExchangeGenerated)pocoDirectory;
         _internal = new HashSet<string>();
         _dispatched = new HashSet<string>();
-        var inside = new List<string>();
-        var outside = new List<string>();
+        _frontiers = new ConcurrentDictionary<string, CrisChannelFrontier>( StringComparer.Ordinal );
         foreach( var m in directory.CrisPocoModels )
         {
             if( typeof( IPartyRoutedCommand ).IsAssignableFrom( m.CommandType ) ) RoutedCommand = m;
@@ -29,29 +38,17 @@ sealed class CrisChannelModels
                 _dispatched.Add( m.PocoName );
             }
         }
-        foreach( var m in directory.CrisPocoModels )
-        {
-            if( IsAcceptedFromRemote( m, insideSystem: true ) ) inside.Add( m.PocoName );
-            if( IsAcceptedFromRemote( m, insideSystem: false ) ) outside.Add( m.PocoName );
-        }
-        AcceptedFromInside = inside;
-        AcceptedFromOutside = outside;
     }
+
+    /// <summary>
+    /// Gets the Cris directory.
+    /// </summary>
+    public CrisDirectory Directory => _directory;
 
     /// <summary>
     /// Gets the model of the <see cref="IPartyRoutedCommand"/>, null when it is not registered.
     /// </summary>
     public ICrisPocoModel? RoutedCommand { get; private set; }
-
-    /// <summary>
-    /// Gets the names of the commands accepted from a remote inside the System.
-    /// </summary>
-    public IReadOnlyList<string> AcceptedFromInside { get; }
-
-    /// <summary>
-    /// Gets the names of the commands accepted from a remote outside the System.
-    /// </summary>
-    public IReadOnlyList<string> AcceptedFromOutside { get; }
 
     /// <summary>
     /// Gets whether a name is the one of an <see cref="CrisExposure.Internal"/> model of this application.
@@ -65,7 +62,39 @@ sealed class CrisChannelModels
     public bool IsDispatched( string name ) => _dispatched.Contains( name );
 
     /// <summary>
-    /// See <see cref="CrisChannelFeature.IsAcceptedFromRemote(ICrisPocoModel)"/>.
+    /// Gets the frontier of the channel of a remote: the run time filter whose name the build burnt in place of its
+    /// "CrisChannel:Frontier" (read through the "Defaults" above it, a remote declared at run time has the one of its
+    /// template or of its "Defaults"). Without a frontier, or when its value is not the name of a filter of this
+    /// application, the remote is refused: an error is logged and null is returned.
+    /// </summary>
+    /// <param name="monitor">The monitor that receives the error.</param>
+    /// <param name="remote">The remote.</param>
+    /// <param name="model">The configuration of its channel.</param>
+    /// <returns>The frontier, null when the remote is refused.</returns>
+    public CrisChannelFrontier? FindFrontier( IActivityMonitor monitor, IRemoteParty remote, CrisChannelConfiguration model )
+    {
+        var value = model.Frontier;
+        // An empty value ("" or {}) writes nothing.
+        if( value == null || (string.IsNullOrEmpty( value.Value ) && !value.GetChildren().Any()) )
+        {
+            monitor.Error( $"The remote '{remote.FullName}' has the \"CrisChannel\" without a \"Frontier\": its channel is not created. A frontier is written in its \"CrisChannel\" or in a \"Defaults\" above it (\"AllExchangeable\" lets every exchangeable type in)." );
+            return null;
+        }
+        // The build replaces a frontier by the name of its filter: a value that is not a name was not compiled.
+        var name = value.Value;
+        var filter = value.GetChildren().Any()
+                        ? null
+                        : _filters.RuntimeFilters.FirstOrDefault( f => f.Name == name );
+        if( filter == null )
+        {
+            monitor.Error( $"The \"CrisChannel:Frontier\" of the remote '{remote.FullName}' (at '{value.Path}') is not a frontier compiled by the build: its channel is not created. The build compiles the frontiers that the configuration writes; a remote declared at run time takes the frontier of its template or of the \"Defaults\" above it." );
+            return null;
+        }
+        return _frontiers.GetOrAdd( filter.Name, static ( _, a ) => new CrisChannelFrontier( a.Models, a.Filter ), (Models: this, Filter: filter) );
+    }
+
+    /// <summary>
+    /// The rule of the channel, without the frontier (see <see cref="CrisChannelFrontier.IsAcceptedFromRemote(ICrisPocoModel, bool)"/>).
     /// </summary>
     public bool IsAcceptedFromRemote( ICrisPocoModel model, bool insideSystem )
     {

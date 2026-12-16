@@ -91,7 +91,8 @@ public sealed partial class CrisChannelFeature
         var (bytes, resultSealState) = _routedCommandSeal != null
                                         ? await _routedCommandSeal.UnsealAsync( monitor, Party, routed, envelope ).ConfigureAwait( false )
                                         : (routed.SealedCommand, null);
-        var inner = bytes != null ? ReadCommand( monitor, _pocoDirectory, bytes ) : null;
+        // The command is read with the frontier of the last hop: the remote that the routed command came through.
+        var inner = bytes != null ? ReadCommand( monitor, _pocoDirectory, bytes, _frontier.ImportOptions ) : null;
         if( inner == null || inner is IPartyRoutedCommand )
         {
             var reason = bytes == null
@@ -104,6 +105,7 @@ public sealed partial class CrisChannelFeature
         string? refused = null;
         var m = inner.CrisPocoModel;
         if( !m.IsHandled || m.Exposure == CrisExposure.Private ) refused = $"command '{m.PocoName}' is not handled here";
+        else if( !_frontier.Contains( m ) ) refused = $"command '{m.PocoName}' is not in the frontier of '{Party.FullName}'";
         else if( inner is ICommandEndpointOnly ) refused = $"command '{m.PocoName}' is endpoint-only";
         else if( inner is ICommandTargetParty p && p.TargetPartyFullName != local.FullName ) refused = $"party command '{m.PocoName}' doesn't target '{local.FullName}'";
         if( refused != null )
@@ -151,11 +153,11 @@ public sealed partial class CrisChannelFeature
         return w.WrittenSpan.ToArray();
     }
 
-    static IAbstractCommand? ReadCommand( IActivityMonitor monitor, PocoDirectory pocoDirectory, byte[] sealedCommand )
+    static IAbstractCommand? ReadCommand( IActivityMonitor monitor, PocoDirectory pocoDirectory, byte[] sealedCommand, PocoJsonImportOptions options )
     {
         try
         {
-            return pocoDirectory.ReadJson( sealedCommand, Protocol.ExchangeImportOptions ) as IAbstractCommand;
+            return pocoDirectory.ReadJson( sealedCommand, options ) as IAbstractCommand;
         }
         catch( Exception ex )
         {

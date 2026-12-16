@@ -205,7 +205,8 @@ public sealed partial class CrisChannelFeature
             ICrisCallEnvelope? envelope = null;
             try
             {
-                envelope = _feature._pocoDirectory.ReadJson( r.GetAfterHead(), _importOptions ) as ICrisCallEnvelope;
+                // The envelope and its command are read with the frontier of the remote.
+                envelope = _feature._pocoDirectory.ReadJson( r.GetAfterHead(), _feature._frontier.ImportOptions ) as ICrisCallEnvelope;
                 command = envelope?.Command;
                 if( command == null )
                 {

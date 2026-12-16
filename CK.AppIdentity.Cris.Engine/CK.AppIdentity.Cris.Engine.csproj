@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The engines: the parties of each App (PartyConfigurationCheck, the App builder contributor), the Cris types and
+         the frontier compiler, the run time filters of the serialization (PocoSerializationLayer). -->
+    <PackageReference Include="CK.AppIdentity.Engine" Version="4.0.1-0.configurator.0.ci.11" />
+    <PackageReference Include="CK.Cris.Engine" Version="3.0.1-0.configurator.0.ci.12" />
+    <PackageReference Include="CK.Poco.Exchange.Engine" Version="37.0.1-0.configurator.0.ci.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CK.AppIdentity.Cris\CK.AppIdentity.Cris.csproj" />
+  </ItemGroup>
+
+</Project>

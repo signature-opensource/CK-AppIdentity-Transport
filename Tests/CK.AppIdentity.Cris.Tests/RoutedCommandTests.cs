@@ -162,6 +162,31 @@ public class RoutedCommandTests
         executed.Result.ShouldBeAssignableTo<ICrisResultError>()!.Errors.Single().Text.ShouldContain( "its command cannot be read" );
     }
 
+    [Test]
+    public async Task the_command_of_a_routed_command_is_read_with_the_frontier_of_the_last_hop_Async()
+    {
+        // The destination lets its last hop (the sender) in with IWhoAmICommand only: the routed command (the protocol) is
+        // accepted, its command is not.
+        await using var b = await RunningApplication.CreateWithAppConfigurationAsync( TestHelper.Monitor, false, e => FrontierTests.SetApp( e, $$"""
+            { "AppIdentity": { "FullName": "Test/$Listener", "Remotes": { "Sender": { "CrisChannel": { "Frontier": ["{{FrontierTests.WhoAmI}}"] } } } } }
+            """ ), null, [.. _common, typeof( WhereRoutedHandler )] );
+        await using var a = await RunningApplication.CreateAsync( TestHelper.Monitor, true, null, null, _common );
+        (await a.CrisChannel.WaitForAcceptedCommandsAsync( _timeout )).ShouldBeTrue();
+        a.CrisChannel.AcceptedCommands.ShouldNotBeNull().ShouldContain( "CK.AppIdentity.Cris.IPartyRoutedCommand" );
+        string aName = a.ApplicationIdentityService.FullName;
+        string bName = b.ApplicationIdentityService.FullName;
+
+        var routed = a.PocoDirectory.Create<IPartyRoutedCommand>( r =>
+        {
+            r.SealedCommand = Serialize( a, a.PocoDirectory.Create<IWhereRoutedCommand>() );
+            r.Path.AddRange( [aName, bName] );
+            r.Via.Add( aName );
+            r.TargetPartyFullName = bName;
+        } );
+        var executed = await a.CrisChannel.SendCommand( TestHelper.Monitor, routed ).ExecutedCommand.WaitAsync( _timeout );
+        executed.Result.ShouldBeAssignableTo<ICrisResultError>()!.Errors.Single().Text.ShouldContain( "its command cannot be read" );
+    }
+
     // Waits for the channels of the star: the sender to the listener, the listener to C.
     static async Task WaitForTheStarAsync( RunningApplication a, RunningApplication b, string cName )
     {

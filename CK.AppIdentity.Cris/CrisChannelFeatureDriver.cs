@@ -6,13 +6,16 @@ using System.Collections.Generic;
 namespace CK.AppIdentity.Cris;
 
 /// <summary>
-/// Creates the <see cref="CrisChannelFeature"/> on each remote that has a <see cref="TransportFeature"/>.
+/// Creates the <see cref="CrisChannelFeature"/> on each remote that has a <see cref="TransportFeature"/>, with the frontier
+/// of the remote (see <see cref="CrisChannelConfiguration.Frontier"/>): a remote without a frontier compiled by the build
+/// is refused (an error, no channel).
 /// </summary>
 // The channel exchanges commands, events and results as Json.
 [AlsoRegisterType<ICrisCallResult, CommonPocoJsonSupport, ICrisCallEnvelope>]
 [PartyFeature( "CrisChannel", OptOut = true )]
 [Requires<TransportFeatureDriver>]
-public sealed class CrisChannelFeatureDriver : ChannelFeatureDriver<CrisChannelFeature>
+[CrisChannelEngine]
+public sealed class CrisChannelFeatureDriver : ChannelFeatureDriver<CrisChannelFeature, CrisChannelConfiguration>
 {
     readonly PocoDirectory _pocoDirectory;
     readonly IPocoFactory<ICrisResultError> _errorFactory;
@@ -38,7 +41,7 @@ public sealed class CrisChannelFeatureDriver : ChannelFeatureDriver<CrisChannelF
                                      ICrisRoutedCommandSeal? routedCommandSeal = null )
         : base( transport )
     {
-        _models = new CrisChannelModels( crisDirectory );
+        _models = new CrisChannelModels( crisDirectory, pocoDirectory );
         _receptionHandler = receptionHandler;
         _incomingTransformers = incomingTransformers;
         _forwardedEnvelopeFilters = forwardedEnvelopeFilters;
@@ -52,7 +55,10 @@ public sealed class CrisChannelFeatureDriver : ChannelFeatureDriver<CrisChannelF
 
     protected override bool TryCreateChannel( FeatureLifetimeContext context, TransportFeature transport, out CrisChannelFeature? channel )
     {
-        channel = new CrisChannelFeature( transport, _pocoDirectory, _errorFactory, _callResultFactory, _executionHost, _endpoint, _models, _receptionHandler, _incomingTransformers, _forwardedEnvelopeFilters, _routedCommandSeal );
+        channel = null;
+        var frontier = _models.FindFrontier( context.Monitor, transport.Party, GetModel( transport.Party ) );
+        if( frontier == null ) return false;
+        channel = new CrisChannelFeature( transport, _pocoDirectory, _errorFactory, _callResultFactory, _executionHost, _endpoint, _models, frontier, _receptionHandler, _incomingTransformers, _forwardedEnvelopeFilters, _routedCommandSeal );
         return true;
     }
 }

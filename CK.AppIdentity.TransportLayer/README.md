@@ -154,7 +154,9 @@ A channel is a feature of a remote that owns one message protocol. It is made of
   `ChannelFeature.OverrideProtocolName` says otherwise). `TryCreateChannel` creates the channel for each remote that has a
   `TransportFeature` and allows the feature. A channel requires Transport: the concrete driver declares
   `[Requires<TransportFeatureDriver>]` (the scope check reads the attributes of the concrete type, not the inherited
-  ones), so a party that allows the channel without Transport is invalid;
+  ones), so a party that allows the channel without Transport is invalid. A channel that has a configuration model
+  derives from [`ChannelFeatureDriver<T, TModel>`](Channel/ChannelFeatureDriver{T,TModel}.cs) instead: the same channel,
+  with one model per remote read along its levels (`ApplicationIdentityFeatureDriver<TModel>.GetModel`);
 - a [`ChannelFeature`](Channel/ChannelFeature.cs) added to the remote: its `Versions` are the protocol versions it
   supports (none means version 0), and its `CreateHandler` creates the handler of a negotiated version;
 - a [`PeerProtocolHandler`](Channel/PeerProtocolHandler.cs) per connected version: it receives the messages of its

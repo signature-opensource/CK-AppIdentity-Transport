@@ -19,6 +19,34 @@ The driver requires a `CrisExecutionHost`
 ([CK.Cris.BackgroundExecutor](https://github.com/signature-opensource/CK-Cris/blob/stable/CK.Cris.BackgroundExecutor/README.md))
 to execute the received commands, and the `PocoDirectory`: commands, events and results travel as JSON.
 
+The channel of a remote has a frontier (see below): a remote without one is refused, its channel is not created.
+
+## The frontier of a remote
+
+The frontier is what a remote can make this party execute: the `"Frontier"` of its `"CrisChannel"`
+([`CrisChannelConfiguration`](CrisChannelConfiguration.cs)), written in the remote's section or in a "Defaults" above
+it. There is no implicit frontier: a configuration that has remotes writes one, often once for all of them:
+
+```jsonc
+"AppIdentity": {
+  "Defaults": { "CrisChannel": { "Frontier": "AllExchangeable" } },
+  "Remotes": {
+    "Worker": { "CrisChannel": { "Frontier": [ "Acme.IProcessOrderCommand, Acme", "*, Acme.Reports" ] } }
+  }
+}
+```
+
+Its syntax (names, types, globs, exclusions) and the named frontiers are the ones of
+[CK.Cris](https://github.com/signature-opensource/CK-Cris-Abstractions/blob/stable/CK.Cris/README.md). It is a Compile value: only the
+build reads it. The engine of the channel ([CK.AppIdentity.Cris.Engine](../CK.AppIdentity.Cris.Engine/README.md))
+compiles it into a run time filter of the serialization and burns the name of the filter in its place: the run time
+reads a name and computes nothing (`CrisChannelFeature.FrontierName`). A remote declared at run time (a fleet's
+instance, an enlisted party) has the frontier of its template or of the "Defaults" above it. A remote whose frontier is
+missing, or is not the name of a filter of the application, is refused: an error, no channel.
+
+The frontier never names the protocol of the channel: the envelope, the routed command, the call result and its error
+are in every compiled filter.
+
 ## Sending a command
 
 ```csharp
@@ -44,8 +72,10 @@ A command is executed by the remote only if the remote accepts it from us (see b
 
 ## Accepted commands
 
-A party never executes whatever a remote sends: `CrisChannelFeature.IsAcceptedFromRemote` decides, from the deployment
-topology, what this party accepts from the remote of the channel:
+A party never executes whatever a remote sends: `CrisChannelFeature.IsAcceptedFromRemote` decides, from the frontier of
+the remote and from the deployment topology, what this party accepts from the remote of the channel. A command outside
+the frontier is never accepted; the envelope and its command are read with the frontier, so a type outside it can't even
+be read ("Unable to read the command."). In the frontier:
 
 | Command | Accepted from the remote |
 |---|---|
@@ -55,7 +85,8 @@ topology, what this party accepts from the remote of the channel:
 | Public | always |
 
 Endpoint-only commands are accepted when they are handled: they are sent explicitly with `SendCommand`. On each
-connection, each side advertises the names of the commands it accepts from the other: `AcceptedCommands` is what the
+connection, each side advertises the names of the commands it accepts from the other (the commands of the frontier that
+the rules above accept): `AcceptedCommands` is what the
 remote accepts from us (null until its first advertisement, see `WaitForAcceptedCommandsAsync`). An `[Internal]` command
 never leaves the System: the ones advertised by a remote outside the System are ignored (a `SecurityCritical` warning),
 so that such a remote can neither receive nor block their dispatch.
@@ -119,7 +150,8 @@ A command for a party of the System that is not a remote travels in an `IPartyRo
 
 - **The command travels as bytes** (`IPartyRoutedCommand.SealedCommand`): the JSON of the command with its type,
   serialized once by the originating party with the exchange options of the channels. The hops never read it; the
-  destination executes the command read from these exact bytes. An optional
+  destination executes the command read from these exact bytes, with the frontier of the remote that the routed command
+  came through (the last hop: the one that the destination authenticates). A command outside it is refused. An optional
   [`ICrisRoutedCommandSeal`](ICrisRoutedCommandSeal.cs) seals them at the origin (once the envelope contributors filled
   the envelope) and unseals them at the destination (before the command is read): the authentication packages sign the
   bytes with the user's proof for the destination. The seal may also seal the result: the destination sends back an
@@ -188,4 +220,5 @@ A message starts with a discriminator byte, read by [`CrisChannelFeature.Protoco
 | 4 | Callee to caller | The key of the issuer token, then a final caller-only event (typed JSON), before the result. |
 | 5 | Both ways, on each connection | The names of the commands the sender accepts from the receiver. |
 
-The JSON uses the "AllExchangeable" type filter.
+What a remote sends (discriminator 1: the envelope and its command) is read with its frontier; the rest of the JSON uses
+the "AllExchangeable" type filter.

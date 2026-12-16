@@ -11,6 +11,7 @@ parties find each other, authenticate each other with pinned keys, and exchange 
 | [CK.AppIdentity.Transport.MutualTls](CK.AppIdentity.Transport.MutualTls/README.md) | The `mtls:` transport: the same handshake inside a mutually authenticated TLS channel. |
 | [CK.AppIdentity.BlobChannel](CK.AppIdentity.BlobChannel/README.md) | A minimal channel that carries opaque `byte[]` between two parties. |
 | [CK.AppIdentity.Cris](CK.AppIdentity.Cris/README.md) | A channel that carries Cris commands and their results between parties, and the location-transparent dispatch over it. |
+| [CK.AppIdentity.Cris.Engine](CK.AppIdentity.Cris.Engine/README.md) | The engine of the Cris channels: the frontiers of the remotes, compiled at build time. |
 | [CK.AppIdentity.Cris.Authentication](CK.AppIdentity.Cris.Authentication/README.md) | The identity of the users across the Cris channels: vouched for by the caller party, or proved. |
 | [CK.IO.AppIdentity.Enlistment](CK.IO.AppIdentity.Enlistment/README.md) | The commands of the enlistment of a party: its approval on the approval page, and the signed statement sent down to the holder of the pending approval. |
 | [CK.AppIdentity.Enlistment](CK.AppIdentity.Enlistment/README.md) | The approval of a pending party: signed by the host of the approval page, checked and applied by the holder. |

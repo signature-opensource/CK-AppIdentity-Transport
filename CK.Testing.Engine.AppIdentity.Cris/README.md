@@ -13,10 +13,18 @@ Test helpers that run two real applications talking over the Cris channel of
 - the sender connects to the listener on `tcp:127.0.0.1:37140` (`RunningApplication.Port`), and both pin each other on
   first contact (`AutoTrustKey` is `Once`, and each application has a fresh key store);
 - the clock has no heartbeat (`SystemClockTester.NoHeartBeat`) and the data protection is the `FakeProtector`
-  (see [CK.Testing.AppIdentity.TransportLayer](../CK.Testing.AppIdentity.TransportLayer/README.md)).
+  (see [CK.Testing.AppIdentity.TransportLayer](../CK.Testing.AppIdentity.TransportLayer/README.md));
+- the channels have a frontier (`"Defaults:CrisChannel:Frontier": "AllExchangeable"`): every exchangeable type;
+- the values burnt by the build are added last to the configuration, as a host does
+  (`ICKomposableMap.CompiledConfiguration`).
 
 The `configuration` callback runs after this configuration and `configureServices` after these services: both can change
-anything. A `RunningApplication` exposes its `ApplicationIdentityService`, its `TransportManagerFeature` (`Transport`),
+anything. A start that the application refuses (an invalid configuration) throws, and nothing outlives it.
+
+`RunningApplication.CreateWithAppConfigurationAsync` gives the build the configuration of its App, as the App builder
+does: the `engine` callback sets its `"App"` section (`EnsureAppContextConfiguration()["App"]`) and the values that the
+App builder burns (`BinPathConfiguration.CompiledValues`). The build compiles them (the frontiers of the channels, see
+[CK.AppIdentity.Cris.Engine](../CK.AppIdentity.Cris.Engine/README.md)) and the run time reads the burnt values. A `RunningApplication` exposes its `ApplicationIdentityService`, its `TransportManagerFeature` (`Transport`),
 the `CrisChannel` to the other application, its `PocoDirectory` and `Services`; disposing it disposes everything.
 
 ### Start the listener first: `RunningApplication.CreatePairAsync`

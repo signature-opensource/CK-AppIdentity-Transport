@@ -21,7 +21,8 @@ namespace CK.AppIdentity.Cris;
 /// <para>
 /// A remote may only send the commands this party accepts from it (see <see cref="IsAcceptedFromRemote(ICrisPocoModel)"/>):
 /// on each connection, each side advertises them to the other (see <see cref="AcceptedCommands"/>). The other ones are
-/// refused before any validation.
+/// refused before any validation. What the remote sends is read with its frontier (see <see cref="FrontierName"/>): a
+/// type outside it can't be read.
 /// </para>
 /// </summary>
 public sealed partial class CrisChannelFeature : ChannelFeature
@@ -31,6 +32,7 @@ public sealed partial class CrisChannelFeature : ChannelFeature
     readonly IPocoFactory<ICrisCallResult> _callResultFactory;
     readonly IncomingCommandExecutor _executor;
     readonly CrisChannelModels _models;
+    readonly CrisChannelFrontier _frontier;
     readonly ICrisChannelReceptionHandler? _receptionHandler;
     readonly IEnumerable<ICrisIncomingCommandTransformer> _incomingTransformers;
     readonly IEnumerable<ICrisForwardedEnvelopeFilter> _forwardedEnvelopeFilters;
@@ -60,6 +62,7 @@ public sealed partial class CrisChannelFeature : ChannelFeature
                                  CrisExecutionHost executionHost,
                                  IDIContainer<AppIdentityDIContainerDefinition.Data> endpoint,
                                  CrisChannelModels models,
+                                 CrisChannelFrontier frontier,
                                  ICrisChannelReceptionHandler? receptionHandler,
                                  IEnumerable<ICrisIncomingCommandTransformer> incomingTransformers,
                                  IEnumerable<ICrisForwardedEnvelopeFilter> forwardedEnvelopeFilters,
@@ -71,6 +74,7 @@ public sealed partial class CrisChannelFeature : ChannelFeature
         _routedCommandSeal = routedCommandSeal;
         _pocoDirectory = pocoDirectory;
         _models = models;
+        _frontier = frontier;
         _receptionHandler = receptionHandler;
         _envelopes = new ConcurrentDictionary<ActivityMonitor.LogKey, ICrisCallEnvelope>();
         _firstAccepted = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
@@ -110,7 +114,7 @@ public sealed partial class CrisChannelFeature : ChannelFeature
         // (otherwise a description read before the change could be enqueued after it, and replace it on the remote).
         lock( _announceLock )
         {
-            h.SendAccepted( monitor, IsRemoteInsideSystem ? _models.AcceptedFromInside : _models.AcceptedFromOutside, Party.Owner.Description );
+            h.SendAccepted( monitor, IsRemoteInsideSystem ? _frontier.AcceptedFromInside : _frontier.AcceptedFromOutside, Party.Owner.Description );
         }
     }
 
@@ -130,14 +134,21 @@ public sealed partial class CrisChannelFeature : ChannelFeature
                                         && Party.EnvironmentName == Party.Owner.EnvironmentName;
 
     /// <summary>
-    /// Gets whether a command can be received from the remote: it is a command handled here, not <see cref="CrisExposure.Private"/>
-    /// and, when it is <see cref="CrisExposure.Internal"/>, the remote is inside the System (see <see cref="IsRemoteInsideSystem"/>).
-    /// Endpoint-only commands are accepted (they are sent explicitly, never dispatched). The <see cref="IPartyRoutedCommand"/>
-    /// is accepted from inside the System: the channel handles it.
+    /// Gets the name of the frontier of the remote: the run time filter that the build compiled from its
+    /// <see cref="CrisChannelConfiguration.Frontier"/>. What the remote sends is read with it.
+    /// </summary>
+    public string FrontierName => _frontier.Name;
+
+    /// <summary>
+    /// Gets whether a command can be received from the remote: it is in its frontier (see <see cref="FrontierName"/>), it is
+    /// a command handled here, not <see cref="CrisExposure.Private"/> and, when it is <see cref="CrisExposure.Internal"/>, the
+    /// remote is inside the System (see <see cref="IsRemoteInsideSystem"/>). Endpoint-only commands are accepted (they are
+    /// sent explicitly, never dispatched). The <see cref="IPartyRoutedCommand"/> is accepted from inside the System: the
+    /// channel handles it (the protocol is in every frontier).
     /// </summary>
     /// <param name="model">The command model.</param>
     /// <returns>True if the remote may send it.</returns>
-    public bool IsAcceptedFromRemote( ICrisPocoModel model ) => _models.IsAcceptedFromRemote( model, IsRemoteInsideSystem );
+    public bool IsAcceptedFromRemote( ICrisPocoModel model ) => _frontier.IsAcceptedFromRemote( model, IsRemoteInsideSystem );
 
     /// <summary>
     /// Gets the names of the commands that the remote accepts from us (its advertisement, received on each connection),
