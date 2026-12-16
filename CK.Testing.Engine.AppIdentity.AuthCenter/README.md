@@ -10,7 +10,9 @@ packages, for instance) run their server with it.
 
 `AddAuthCenterApplication()` (an extension of `BinPathConfiguration`, in the `CK.Testing` namespace) adds the
 `AuthCenterApplicationAssemblies` to the BinPath: `CK.AppIdentity.AuthCenter.Local`, `CK.Cris.AspNet.Authentication`
-and `CK.AppIdentity.HttpEndpoint` (the engine finds the rest through their references).
+and `CK.AppIdentity.HttpEndpoint` (the engine finds the rest through their references). The package brings the engines
+that they require, CK.AppIdentity.Cris.Engine included (the AuthCenter has the Cris channels): a remote that a test adds
+has a frontier (see [CK.AppIdentity.Cris](../CK.AppIdentity.Cris/README.md#the-frontier-of-a-remote)).
 
 The test adds what is specific to it:
 
