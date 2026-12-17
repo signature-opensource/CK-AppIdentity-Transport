@@ -58,13 +58,14 @@ public class SingleApplicationTests
         engine.FirstBinPath.AddFakeLoginProviders();
         engine.FirstBinPath.Types.Add( typeof( INormalWhoAmIQCommand ),
                                        typeof( NormalWhoAmIHandler ) );
-        // The HTTP front reads only the commands of the TypeScript set ("TypeFilterName"). Only the type set is needed:
-        // "ck-gen" is generated without any TypeScript tooling.
+        // The HTTP front reads only the commands of the frontier of the client (its filter "Client:Client"). Only the type set
+        // is needed: "ck-gen" is generated without any TypeScript tooling.
         engine.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptGeneratedOnlyTargetProjectPath( "SingleApplication" ),
                                                                  typeof( BasicLoginCommand ),
                                                                  typeof( IRefreshSessionCommand ),
                                                                  typeof( ILogoutSessionCommand ),
-                                                                 typeof( INormalWhoAmIQCommand ) );
+                                                                 typeof( INormalWhoAmIQCommand ) )
+                     .EnsureCrisFrontier();
         var map = (await engine.RunSuccessfullyAsync()).LoadMap();
         return await map.CreateRunningAuthCenterApplicationAsync();
     }
@@ -73,22 +74,22 @@ public class SingleApplicationTests
     {
         var w = new ArrayBufferWriter<byte>();
         server.Services.GetRequiredService<PocoDirectory>()
-              .WriteJson( w, command, withType: true, new PocoJsonExportOptions { TypeFilterName = "TypeScript", UseCamelCase = true } );
+              .WriteJson( w, command, withType: true, new PocoJsonExportOptions { TypeFilterName = "Client:Client", UseCamelCase = true } );
         return Encoding.UTF8.GetString( w.WrittenSpan );
     }
 
     static async Task<ICrisCallResult> PostAsync( RunningAspNetServer server, string path, IPoco command )
     {
-        var r = await server.Client.PostJsonAsync( path + "?UsePascalCase", ToJson( server, command ) );
+        var r = await server.Client.PostJsonAsync( path + "?UsePascalCase&TypeFilterName=Client:Client", ToJson( server, command ) );
         r.StatusCode.ShouldBe( HttpStatusCode.OK );
         return server.Services.GetRequiredService<PocoDirectory>().Find<ICrisCallResult>()!.ReadJson( await r.Content.ReadAsByteArrayAsync() ).ShouldNotBeNull();
     }
 
     // A refused call: its result is an ICrisResultError whose user messages are in the simplified format of the
-    // TypeScript set, that the Json import cannot read back: the response is checked as text.
+    // filter of the client, that the Json import cannot read back: the response is checked as text.
     static async Task<string> PostRefusedAsync( RunningAspNetServer server, string path, IPoco command )
     {
-        var r = await server.Client.PostJsonAsync( path + "?UsePascalCase", ToJson( server, command ) );
+        var r = await server.Client.PostJsonAsync( path + "?UsePascalCase&TypeFilterName=Client:Client", ToJson( server, command ) );
         r.StatusCode.ShouldBe( HttpStatusCode.OK );
         var text = await r.Content.ReadAsStringAsync();
         text.ShouldContain( "CrisResultError" );
