@@ -55,7 +55,7 @@ public partial class RemoteAuthCenterTests
     public sealed class RelayHandler : ISingletonAutoService
     {
         [CommandHandler]
-        public async Task<string?> HandleAsync( IRelayCommand c, IServiceProvider services, RawCrisExecutor executor, PocoDirectory pocos )
+        public async Task<string> HandleAsync( IRelayCommand c, IServiceProvider services, RawCrisExecutor executor, PocoDirectory pocos )
         {
             var r = await executor.RawExecuteAsync( services, pocos.Create<IEchoCommand>( e => e.ActorId = 0 ) );
             return r.Result as string ?? $"Echo failed: {r.Result}";
