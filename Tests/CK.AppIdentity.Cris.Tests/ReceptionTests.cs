@@ -15,26 +15,26 @@ namespace CK.AppIdentity.Cris.Tests;
 /// The <see cref="ICrisCallEnvelope"/> of a dispatched command (<see cref="ICrisCallEnvelopeContributor"/>) and the
 /// <see cref="ICrisChannelReceptionHandler"/> that configures the ambient services of a received command.
 /// </summary>
-public class ReceptionTests
+public partial class ReceptionTests
 {
     static readonly TimeSpan _timeout = TimeSpan.FromSeconds( 30 );
 
-    public interface ITestEnvelope : ICrisCallEnvelope
+    public partial interface ITestEnvelope : ICrisCallEnvelope
     {
         string? CultureName { get; set; }
     }
 
     // Answers the culture and the current local party of its execution.
-    public interface IWhereCommand : ICommand<string>
+    public partial interface IWhereCommand : ICommand<string>
     {
     }
 
-    public interface IRefusedCommand : ICommand<string>
+    public partial interface IRefusedCommand : ICommand<string>
     {
     }
 
     // Executed in the channel scope: it answers its caller.
-    public interface IWhoCalledCommand : ICommand<string>, ICommandEndpointOnly
+    public partial interface IWhoCalledCommand : ICommand<string>, ICommandEndpointOnly
     {
     }
 

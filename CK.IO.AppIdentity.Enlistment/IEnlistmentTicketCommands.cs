@@ -13,7 +13,7 @@ namespace CK.IO.AppIdentity.Enlistment;
 /// is open, a key presented under this name without it is refused. The result is the only copy of the ticket: it is a
 /// secret, given to the party at start ("Local:KeyManagement:EnlistTicket").
 /// </summary>
-public interface IOpenEnlistmentTicketCommand : ICommand<IEnlistmentTicket?>, ICommandAuthCritical
+public partial interface IOpenEnlistmentTicketCommand : ICommand<IEnlistmentTicket?>, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the full name of the expected party.
@@ -29,7 +29,7 @@ public interface IOpenEnlistmentTicketCommand : ICommand<IEnlistmentTicket?>, IC
 /// <summary>
 /// A ticket opened by <see cref="IOpenEnlistmentTicketCommand"/>.
 /// </summary>
-public interface IEnlistmentTicket : IPoco
+public partial interface IEnlistmentTicket : IPoco
 {
     /// <summary>
     /// Gets or sets the ticket id.
@@ -50,14 +50,14 @@ public interface IEnlistmentTicket : IPoco
 /// <summary>
 /// Gets the enlistment tickets of the Authentication Center: the open ones and the used ones.
 /// </summary>
-public interface IGetEnlistmentTicketsQCommand : ICommand<IList<IEnlistmentTicketInfo>>, ICommandAuthCritical
+public partial interface IGetEnlistmentTicketsQCommand : ICommand<IList<IEnlistmentTicketInfo>>, ICommandAuthCritical
 {
 }
 
 /// <summary>
 /// An enlistment ticket held by the Authentication Center (never its key: only the center's public data).
 /// </summary>
-public interface IEnlistmentTicketInfo : IPoco
+public partial interface IEnlistmentTicketInfo : IPoco
 {
     /// <summary>
     /// Gets or sets the ticket id.
@@ -98,7 +98,7 @@ public interface IEnlistmentTicketInfo : IPoco
 /// <summary>
 /// Revokes (forgets) an enlistment ticket of the Authentication Center.
 /// </summary>
-public interface IRevokeEnlistmentTicketCommand : ICommand<bool>, ICommandAuthCritical
+public partial interface IRevokeEnlistmentTicketCommand : ICommand<bool>, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the ticket id.

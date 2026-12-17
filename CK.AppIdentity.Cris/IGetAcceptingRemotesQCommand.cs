@@ -12,7 +12,7 @@ namespace CK.AppIdentity.Cris;
 /// command: its target answers for its own remotes. Internal to the System.
 /// </summary>
 [Internal]
-public interface IGetAcceptingRemotesQCommand : ICommand<IList<string>>, ICommandTargetParty
+public partial interface IGetAcceptingRemotesQCommand : ICommand<IList<string>>, ICommandTargetParty
 {
     /// <summary>
     /// Gets or sets the name of the command (its <c>CrisPocoModel.PocoName</c>).

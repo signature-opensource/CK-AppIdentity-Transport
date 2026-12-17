@@ -28,7 +28,7 @@ namespace CK.AppIdentity.AuthCenter.Tests;
 /// <summary>
 /// Requires the Normal level: answers the name of the actor.
 /// </summary>
-public interface INormalWhoAmIQCommand : ICommand<string>, ICommandAuthNormal
+public partial interface INormalWhoAmIQCommand : ICommand<string>, ICommandAuthNormal
 {
 }
 

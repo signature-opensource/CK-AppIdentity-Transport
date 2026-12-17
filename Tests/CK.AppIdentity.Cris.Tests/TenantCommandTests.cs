@@ -20,11 +20,11 @@ namespace CK.AppIdentity.Cris.Tests;
 /// The listener stands for the Authentication Center: it is the hub of the sender.
 /// </summary>
 [TestFixture]
-public class TenantCommandTests
+public partial class TenantCommandTests
 {
     static readonly TimeSpan _timeout = TimeSpan.FromSeconds( 30 );
 
-    public interface IEchoPartyCommand : ICommand<string>, ICommandTargetParty
+    public partial interface IEchoPartyCommand : ICommand<string>, ICommandTargetParty
     {
     }
 

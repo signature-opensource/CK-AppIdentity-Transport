@@ -76,7 +76,7 @@ public interface ICrisRoutedCommandSeal : ISingletonAutoService
 /// The sealed result of a <see cref="IPartyRoutedCommand"/> (see <see cref="ICrisRoutedCommandSeal.SealResult"/>): what the
 /// hops relay back to the origin, that only the origin can read.
 /// </summary>
-public interface IPartySealedResult : IPoco
+public partial interface IPartySealedResult : IPoco
 {
     /// <summary>
     /// Gets or sets the sealed result.

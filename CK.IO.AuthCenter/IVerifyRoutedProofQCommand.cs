@@ -16,7 +16,7 @@ namespace CK.IO.AuthCenter;
 /// </para>
 /// </summary>
 [Internal]
-public interface IVerifyRoutedProofQCommand : ICommand<IAuthCenterProofStatement?>
+public partial interface IVerifyRoutedProofQCommand : ICommand<IAuthCenterProofStatement?>
 {
     /// <summary>
     /// Gets or sets the full name of the asking party: the destination of the routed command that carried the proof.
@@ -55,7 +55,7 @@ public interface IVerifyRoutedProofQCommand : ICommand<IAuthCenterProofStatement
 /// The statement of the Authentication Center that a routed user's proof is valid (see <see cref="IVerifyRoutedProofQCommand"/>):
 /// the session is alive and still the token's, and the session party sealed the command for the destination.
 /// </summary>
-public interface IAuthCenterProofStatement : IPoco
+public partial interface IAuthCenterProofStatement : IPoco
 {
     /// <summary>
     /// Gets or sets the encoded signature of the statement by the Authentication Center.

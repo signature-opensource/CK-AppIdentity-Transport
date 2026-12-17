@@ -11,14 +11,14 @@ namespace CK.IO.AppIdentity.Enlistment;
 /// Authentication Center) gathers from its remotes.
 /// Critical, like the approval: the list exposes the names of the parties.
 /// </summary>
-public interface IGetPartyInstancesQCommand : ICommand<IList<IPartyInstance>>, ICommandAuthCritical
+public partial interface IGetPartyInstancesQCommand : ICommand<IList<IPartyInstance>>, ICommandAuthCritical
 {
 }
 
 /// <summary>
 /// A dynamic instance (<see cref="PartyFullName"/>) of an Opened remote template of a holder.
 /// </summary>
-public interface IPartyInstance : IPoco
+public partial interface IPartyInstance : IPoco
 {
     /// <summary>
     /// Gets or sets the full name of the instance.
@@ -41,7 +41,7 @@ public interface IPartyInstance : IPoco
 /// every party that holds the instance (see <see cref="IRemoveHeldPartyInstanceCommand"/>): the remote is destroyed and its
 /// pinned identity is forgotten, the instance can be approved again. Its result is the number of holders that removed it.
 /// </summary>
-public interface IRemovePartyInstanceCommand : ICommand<int>, ICommandAuthCritical
+public partial interface IRemovePartyInstanceCommand : ICommand<int>, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the full name of the instance to remove.
@@ -55,7 +55,7 @@ public interface IRemovePartyInstanceCommand : ICommand<int>, ICommandAuthCritic
 /// Without Authentication Center, only a page on the holder itself removes its instances. Internal to the System.
 /// </summary>
 [Internal]
-public interface IRemoveHeldPartyInstanceCommand : ICommand<bool>, ICommandAuthCritical
+public partial interface IRemoveHeldPartyInstanceCommand : ICommand<bool>, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the full name of the instance to remove.

@@ -16,55 +16,55 @@ namespace CK.AppIdentity.Cris.Tests;
 /// The location-transparent dispatch over the Cris channels (<see cref="ChannelCrisRemoteDispatcher"/>): a command without
 /// local handler executes on the remote that accepts it, a party command executes where its target is.
 /// </summary>
-public class DispatchTests
+public partial class DispatchTests
 {
     static readonly TimeSpan _timeout = TimeSpan.FromSeconds( 30 );
 
-    public interface IPingCommand : ICommand<string>
+    public partial interface IPingCommand : ICommand<string>
     {
         string Text { get; set; }
     }
 
     [Internal]
-    public interface IInternalPingCommand : ICommand<string>
+    public partial interface IInternalPingCommand : ICommand<string>
     {
     }
 
     [Private]
-    public interface IPrivatePingCommand : ICommand<string>
+    public partial interface IPrivatePingCommand : ICommand<string>
     {
     }
 
     // Handled nowhere.
-    public interface INobodyCommand : ICommand<string>
+    public partial interface INobodyCommand : ICommand<string>
     {
     }
 
     // Handled by both applications: answers the full name of its current local party.
-    public interface IPartyEchoCommand : ICommand<string>, ICommandTargetParty
+    public partial interface IPartyEchoCommand : ICommand<string>, ICommandTargetParty
     {
     }
 
     // A caller-only final event: it travels with the response.
-    public interface IPongEvent : IEvent
+    public partial interface IPongEvent : IEvent
     {
         string Text { get; set; }
     }
 
     // A caller-only immediate event.
     [ImmediateEvent]
-    public interface IPongImmediateEvent : IEvent
+    public partial interface IPongImmediateEvent : IEvent
     {
     }
 
     // Local events: never sent by a remote (they are dispatched where the command executes).
     [LocalEvent]
-    public interface ILocalPongEvent : IEvent
+    public partial interface ILocalPongEvent : IEvent
     {
     }
 
     [LocalEvent, ImmediateEvent]
-    public interface ILocalImmediatePongEvent : IEvent
+    public partial interface ILocalImmediatePongEvent : IEvent
     {
     }
 
@@ -90,12 +90,12 @@ public class DispatchTests
     }
 
     // Endpoint-only (like a login command): executed by the endpoint that receives it, never dispatched.
-    public interface IEndpointOnlyCommand : ICommand<string>, ICommandEndpointOnly
+    public partial interface IEndpointOnlyCommand : ICommand<string>, ICommandEndpointOnly
     {
     }
 
     // Dispatched: handled by the senders only.
-    public interface ISendersCommand : ICommand<string>
+    public partial interface ISendersCommand : ICommand<string>
     {
     }
 

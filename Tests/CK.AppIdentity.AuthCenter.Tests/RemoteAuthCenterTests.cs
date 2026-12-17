@@ -28,27 +28,27 @@ namespace CK.AppIdentity.AuthCenter.Tests;
 /// token (CK.AppIdentity.Cris.Authentication).
 /// </summary>
 [TestFixture]
-public class RemoteAuthCenterTests
+public partial class RemoteAuthCenterTests
 {
     static readonly TimeSpan _timeout = TimeSpan.FromSeconds( 30 );
 
     // Handled by the AuthCenter: answers the actor, the level and the caller party it executes with.
-    public interface IWhoCallsCommand : ICommand<string>, ICommandAuthNormal
+    public partial interface IWhoCallsCommand : ICommand<string>, ICommandAuthNormal
     {
     }
 
-    public interface ICriticalWhoCallsCommand : ICommand<string>, ICommandAuthCritical
+    public partial interface ICriticalWhoCallsCommand : ICommand<string>, ICommandAuthCritical
     {
     }
 
     // Sent by the remote to the AuthCenter: its handler dispatches an IEchoCommand back to the remote, from a channel
     // scope (no endpoint there: the user's proof contributor must not fail).
-    public interface IRelayCommand : ICommand<string>
+    public partial interface IRelayCommand : ICommand<string>
     {
     }
 
     // An anonymous unsafe command (an identity part, no identity): the proof contributor considers it.
-    public interface IEchoCommand : ICommand<string>, ICommandAuthUnsafe
+    public partial interface IEchoCommand : ICommand<string>, ICommandAuthUnsafe
     {
     }
 

@@ -32,7 +32,7 @@ namespace CK.AppIdentity.Cris;
 /// </para>
 /// </summary>
 [Internal]
-public interface IPartyRoutedCommand : ICommand<object?>, ICommandTargetParty
+public partial interface IPartyRoutedCommand : ICommand<object?>, ICommandTargetParty
 {
     /// <summary>
     /// Gets or sets the command to execute on the destination: the UTF-8 JSON of the command, with its type, serialized by

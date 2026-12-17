@@ -10,7 +10,7 @@ namespace CK.Auth;
 /// where any party can have it verified by its authentication center.
 /// </para>
 /// </summary>
-public interface IAuthenticationCallEnvelope : ICrisCallEnvelope
+public partial interface IAuthenticationCallEnvelope : ICrisCallEnvelope
 {
     /// <summary>
     /// Gets or sets the user's token.

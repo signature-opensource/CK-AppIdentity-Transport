@@ -7,14 +7,14 @@ namespace CK.AppIdentity.AuthCenter.Tests;
 /// <summary>
 /// A command handled by the AuthCenter: its handler answers with the actor established by the AuthCenter.
 /// </summary>
-public interface IWhoAmIAtTheAuthCenterCommand : ICommand<string>, ICommandAuthNormal
+public partial interface IWhoAmIAtTheAuthCenterCommand : ICommand<string>, ICommandAuthNormal
 {
 }
 
 /// <summary>
 /// Another command handled by the AuthCenter.
 /// </summary>
-public interface INotAuthCenterCommand : ICommand<string>, ICommandAuthNormal
+public partial interface INotAuthCenterCommand : ICommand<string>, ICommandAuthNormal
 {
 }
 

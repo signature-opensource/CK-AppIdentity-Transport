@@ -11,7 +11,7 @@ namespace CK.AppIdentity.Cris;
 /// can ask. What comes back is verified by the sender, never believed: a hop can withhold it, not forge it.
 /// </summary>
 [Internal]
-public interface IGetKeyEventsQCommand : ICommand<IPartyKeyEvents>
+public partial interface IGetKeyEventsQCommand : ICommand<IPartyKeyEvents>
 {
     /// <summary>
     /// Gets or sets the sequence from which the events are needed.
@@ -22,7 +22,7 @@ public interface IGetKeyEventsQCommand : ICommand<IPartyKeyEvents>
 /// <summary>
 /// The key events of a party (see <see cref="IGetKeyEventsQCommand"/>).
 /// </summary>
-public interface IPartyKeyEvents : IPoco
+public partial interface IPartyKeyEvents : IPoco
 {
     /// <summary>
     /// Gets the full name of the party that answered.

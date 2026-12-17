@@ -12,7 +12,7 @@ namespace CK.IO.AppIdentity.Enlistment;
 /// direct remote that hosts the approval page). Internal to the System.
 /// </summary>
 [Internal]
-public interface IApprovePendingPartyCommand : ICommand<PartyApprovalStatus>
+public partial interface IApprovePendingPartyCommand : ICommand<PartyApprovalStatus>
 {
     /// <summary>
     /// Gets or sets the statement of the approval, signed by the host of the approval page.
@@ -37,7 +37,7 @@ public interface IApprovePendingPartyCommand : ICommand<PartyApprovalStatus>
 /// The statement of an approval: "the operator approved, on the page of the host, the key of the party, pending on the
 /// holder", signed by the host. The holder logs it: the audit of the enlistment.
 /// </summary>
-public interface IPartyApprovalStatement : IPoco
+public partial interface IPartyApprovalStatement : IPoco
 {
     /// <summary>
     /// Gets or sets the full name of the approved party.

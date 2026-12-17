@@ -6,7 +6,7 @@ namespace CK.Testing.Engine.AppIdentity.Cris;
 /// This command is sent by the Sender and handled by
 /// the Listener (<see cref="ListenerHandler.HandleAsync(ISenderCommand, ICrisCommandContext)"/>).
 /// </summary>
-public interface ISenderCommand : ICommand<string>
+public partial interface ISenderCommand : ICommand<string>
 {
     string Message { get; set; }
 }

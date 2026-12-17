@@ -16,7 +16,7 @@ namespace CK.AppIdentity.Enlistment;
 /// its connected remotes hold as well. Internal to the System.
 /// </summary>
 [Internal]
-public interface IGetHeldEnlistmentQCommand : ICommand<IHeldEnlistment>
+public partial interface IGetHeldEnlistmentQCommand : ICommand<IHeldEnlistment>
 {
     /// <summary>
     /// Gets or sets whether the receiver also asks its connected remotes (the hub of the System answers for the System).
@@ -27,7 +27,7 @@ public interface IGetHeldEnlistmentQCommand : ICommand<IHeldEnlistment>
 /// <summary>
 /// What parties hold for the approval page (see <see cref="IGetHeldEnlistmentQCommand"/>).
 /// </summary>
-public interface IHeldEnlistment : IPoco
+public partial interface IHeldEnlistment : IPoco
 {
     /// <summary>
     /// Gets the pending approvals.

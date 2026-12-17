@@ -11,7 +11,7 @@ namespace CK.IO.AppIdentity.Tenants;
 /// where it is sent (the application of the operator's page). An application of the list may have no template: ask each
 /// one (<see cref="IGetTenantInstancesQCommand"/>).
 /// </summary>
-public interface IGetTenantHostsQCommand : ICommand<IList<string>>, ICommandAuthCritical
+public partial interface IGetTenantHostsQCommand : ICommand<IList<string>>, ICommandAuthCritical
 {
 }
 
@@ -19,14 +19,14 @@ public interface IGetTenantHostsQCommand : ICommand<IList<string>>, ICommandAuth
 /// Lists the Opened tenant templates of an application (<see cref="ICommandTargetParty.TargetPartyFullName"/>) and their
 /// instances: the configured ones, the run-time ones and the unloaded ones (with their reason).
 /// </summary>
-public interface IGetTenantInstancesQCommand : ICommand<IList<ITenantTemplateInfo>>, ICommandTargetParty, ICommandAuthCritical
+public partial interface IGetTenantInstancesQCommand : ICommand<IList<ITenantTemplateInfo>>, ICommandTargetParty, ICommandAuthCritical
 {
 }
 
 /// <summary>
 /// An Opened tenant template of an application.
 /// </summary>
-public interface ITenantTemplateInfo : IPoco
+public partial interface ITenantTemplateInfo : IPoco
 {
     /// <summary>
     /// Gets or sets the name of the template: its domain prefix ("Sample/Auth3/Customers").
@@ -52,7 +52,7 @@ public interface ITenantTemplateInfo : IPoco
 /// <summary>
 /// An instance of an Opened tenant template.
 /// </summary>
-public interface ITenantInstanceInfo : IPoco
+public partial interface ITenantInstanceInfo : IPoco
 {
     /// <summary>
     /// Gets or sets the name of the instance ("Acme").
@@ -91,7 +91,7 @@ public interface ITenantInstanceInfo : IPoco
 /// instance of its template <see cref="TemplateName"/> named <see cref="Name"/>, with the first free index. Its result is
 /// the full name of the new tenant domain, null on error.
 /// </summary>
-public interface ICreateTenantInstanceCommand : ICommand<string?>, ICommandTargetParty, ICommandAuthCritical
+public partial interface ICreateTenantInstanceCommand : ICommand<string?>, ICommandTargetParty, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the name of the template: its domain prefix.
@@ -107,7 +107,7 @@ public interface ICreateTenantInstanceCommand : ICommand<string?>, ICommandTarge
 /// <summary>
 /// Moves a run-time tenant domain (loaded or not) of an application to another free index: its identity doesn't change.
 /// </summary>
-public interface ISetTenantIndexCommand : ICommand<bool>, ICommandTargetParty, ICommandAuthCritical
+public partial interface ISetTenantIndexCommand : ICommand<bool>, ICommandTargetParty, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the full name of the tenant domain.
@@ -124,7 +124,7 @@ public interface ISetTenantIndexCommand : ICommand<bool>, ICommandTargetParty, I
 /// Removes a run-time tenant domain (loaded or not) of an application: its identity is deleted (its keys), its private
 /// store trashed. A new tenant of the same name is a new identity.
 /// </summary>
-public interface IRemoveTenantInstanceCommand : ICommand<bool>, ICommandTargetParty, ICommandAuthCritical
+public partial interface IRemoveTenantInstanceCommand : ICommand<bool>, ICommandTargetParty, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the full name of the tenant domain.

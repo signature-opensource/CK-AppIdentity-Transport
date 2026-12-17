@@ -19,7 +19,7 @@ namespace CK.AppIdentity.AuthCenter.Enlistment;
 /// returns its checkpoint: the anchor the ticket carries.
 /// </summary>
 [Internal]
-public interface IRegisterEnlistmentTicketCommand : ICommand<string?>, ICommandAuthCritical
+public partial interface IRegisterEnlistmentTicketCommand : ICommand<string?>, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the ticket id.
