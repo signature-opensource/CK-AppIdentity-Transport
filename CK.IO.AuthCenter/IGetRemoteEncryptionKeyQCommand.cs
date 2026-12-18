@@ -10,7 +10,7 @@ namespace CK.IO.AuthCenter;
 /// (the statement is verified with the keys of the Authentication Center, whatever the path).
 /// </summary>
 [Internal]
-public interface IGetRemoteEncryptionKeyQCommand : ICommand<IPartyEncryptionKeyStatement?>
+public partial interface IGetRemoteEncryptionKeyQCommand : ICommand<IPartyEncryptionKeyStatement?>
 {
     /// <summary>
     /// Gets or sets the full name of the party.
@@ -22,7 +22,7 @@ public interface IGetRemoteEncryptionKeyQCommand : ICommand<IPartyEncryptionKeyS
 /// The statement of the Authentication Center about the encryption key of a party: its signature covers the full name of
 /// the party and its public key; its expiration is the end of use of the key.
 /// </summary>
-public interface IPartyEncryptionKeyStatement : IPoco
+public partial interface IPartyEncryptionKeyStatement : IPoco
 {
     /// <summary>
     /// Gets or sets the full name of the party.

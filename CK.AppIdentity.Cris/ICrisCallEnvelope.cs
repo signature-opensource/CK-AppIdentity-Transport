@@ -12,7 +12,7 @@ namespace CK.AppIdentity.Cris;
 /// and executes its <see cref="Command"/>. The channel knows nothing about the extensions: <see cref="ICrisCallEnvelopeContributor"/>
 /// fill them.
 /// </summary>
-public interface ICrisCallEnvelope : IPoco
+public partial interface ICrisCallEnvelope : IPoco
 {
     /// <summary>
     /// Gets or sets the command. It is set by the channel when the envelope is sent.

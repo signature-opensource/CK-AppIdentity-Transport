@@ -11,7 +11,7 @@ namespace CK.IO.AuthCenter;
 /// commands and the routes until it is readmitted. A Critical operation: the operator's live proof. Who may revoke is decided
 /// by the application (a validator of this command).
 /// </summary>
-public interface IRevokePartyCommand : ICommand<int?>, ICommandAuthCritical
+public partial interface IRevokePartyCommand : ICommand<int?>, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the full name of the party to revoke.
@@ -30,7 +30,7 @@ public interface IRevokePartyCommand : ICommand<int?>, ICommandAuthCritical
 /// a new anchor. Its name is no more refused in the routed commands and the routes; its revoked identities stay refused
 /// forever. Executed by the Authentication Center (a new System list). A Critical operation, like the revocation.
 /// </summary>
-public interface IReadmitPartyNameCommand : ICommand<int?>, ICommandAuthCritical
+public partial interface IReadmitPartyNameCommand : ICommand<int?>, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the full name of the party to readmit.
@@ -45,7 +45,7 @@ public interface IReadmitPartyNameCommand : ICommand<int?>, ICommandAuthCritical
 /// the System.
 /// </summary>
 [Internal]
-public interface IGetSystemListQCommand : ICommand<byte[]?>
+public partial interface IGetSystemListQCommand : ICommand<byte[]?>
 {
 }
 
@@ -55,7 +55,7 @@ public interface IGetSystemListQCommand : ICommand<byte[]?>
 /// executed by the receiving endpoint only.
 /// </summary>
 [Internal]
-public interface ISystemListCommand : ICommand, ICommandEndpointOnly
+public partial interface ISystemListCommand : ICommand, ICommandEndpointOnly
 {
     /// <summary>
     /// Gets or sets the encoded System list (its data and the signature of the Authentication Center).

@@ -10,7 +10,7 @@ namespace CK.IO.AppIdentity.Enlistment;
 /// on the waiting party (one per party it waits on: a code belongs to a pair of parties). The host of the page sends the
 /// codes to every party that holds a pending approval of the waiting party (see <see cref="IApprovePendingPartyCommand"/>).
 /// </summary>
-public interface IApprovePartyCommand : ICommand<IList<IPartyApprovalOutcome>>, ICommandAuthCritical
+public partial interface IApprovePartyCommand : ICommand<IList<IPartyApprovalOutcome>>, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the full name of the party to approve.
@@ -27,7 +27,7 @@ public interface IApprovePartyCommand : ICommand<IList<IPartyApprovalOutcome>>, 
 /// The outcome of an <see cref="IApprovePartyCommand"/> for one party that holds a pending approval of the party. The
 /// result of the command has one outcome per holder: it is empty when no party holds a pending approval of the party.
 /// </summary>
-public interface IPartyApprovalOutcome : IPoco
+public partial interface IPartyApprovalOutcome : IPoco
 {
     /// <summary>
     /// Gets or sets the full name of the party that holds the pending approval.

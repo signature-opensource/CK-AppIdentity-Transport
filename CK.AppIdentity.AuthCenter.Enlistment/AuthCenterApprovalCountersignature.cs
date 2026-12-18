@@ -20,7 +20,7 @@ namespace CK.AppIdentity.AuthCenter.Enlistment;
 /// right to enlist can be checked here by the application (a validator of this command, on the Authentication Center).
 /// </summary>
 [Internal]
-public interface ICountersignApprovalCommand : ICommand<ICountersignApprovalResult?>, ICommandAuthCritical
+public partial interface ICountersignApprovalCommand : ICommand<ICountersignApprovalResult?>, ICommandAuthCritical
 {
     /// <summary>
     /// Gets or sets the statement, signed by the host.
@@ -38,7 +38,7 @@ public interface ICountersignApprovalCommand : ICommand<ICountersignApprovalResu
 /// <summary>
 /// The result of the <see cref="ICountersignApprovalCommand"/>.
 /// </summary>
-public interface ICountersignApprovalResult : IPoco
+public partial interface ICountersignApprovalResult : IPoco
 {
     /// <summary>
     /// Gets or sets the encoded countersignature.

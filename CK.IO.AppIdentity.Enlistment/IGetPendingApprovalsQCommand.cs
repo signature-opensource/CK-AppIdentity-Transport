@@ -11,7 +11,7 @@ namespace CK.IO.AppIdentity.Enlistment;
 /// Center) gathers from its remotes. The operator chooses a party here instead of following a link (the enlistment URL reaches the waiting
 /// party from a listener it doesn't trust yet). Critical, like the approval: the list exposes the names of the parties.
 /// </summary>
-public interface IGetPendingApprovalsQCommand : ICommand<IList<IPendingApproval>>, ICommandAuthCritical
+public partial interface IGetPendingApprovalsQCommand : ICommand<IList<IPendingApproval>>, ICommandAuthCritical
 {
 }
 
@@ -19,7 +19,7 @@ public interface IGetPendingApprovalsQCommand : ICommand<IList<IPendingApproval>
 /// A pending approval: a party (<see cref="PartyFullName"/>) waits for the approval of its key by a holder. A party that
 /// waits on several holders has one pending approval per holder (and shows one approval code per holder).
 /// </summary>
-public interface IPendingApproval : IPoco
+public partial interface IPendingApproval : IPoco
 {
     /// <summary>
     /// Gets or sets the full name of the party to approve.

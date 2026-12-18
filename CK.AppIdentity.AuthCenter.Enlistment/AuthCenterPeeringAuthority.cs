@@ -18,7 +18,7 @@ namespace CK.AppIdentity.AuthCenter.Enlistment;
 /// at start and then every <see cref="AuthCenterPeeringAuthority.PullPeriod"/>. Internal to the System.
 /// </summary>
 [Internal]
-public interface IGetEnlistmentUrlQCommand : ICommand<byte[]?>
+public partial interface IGetEnlistmentUrlQCommand : ICommand<byte[]?>
 {
 }
 

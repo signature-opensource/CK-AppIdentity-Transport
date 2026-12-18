@@ -18,11 +18,11 @@ namespace CK.AppIdentity.Cris.Tests;
 /// (the sender and C both connect to the listener, the hub of the sender: see <see cref="TenantCommandTests.SingleRemoteHub"/>).
 /// </summary>
 [TestFixture]
-public class RoutedCommandTests
+public partial class RoutedCommandTests
 {
     static readonly TimeSpan _timeout = TimeSpan.FromSeconds( 30 );
 
-    public interface IWhereRoutedCommand : ICommand<string>
+    public partial interface IWhereRoutedCommand : ICommand<string>
     {
     }
 

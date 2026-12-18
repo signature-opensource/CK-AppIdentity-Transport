@@ -14,7 +14,7 @@ namespace CK.IO.AuthCenter;
 /// </para>
 /// </summary>
 [Internal]
-public interface IVerifyCallerProofCommand : ICommand<IAuthenticationInfoPoco?>, ICommandEndpointOnly
+public partial interface IVerifyCallerProofCommand : ICommand<IAuthenticationInfoPoco?>, ICommandEndpointOnly
 {
     /// <summary>
     /// Gets or sets the user's token.
