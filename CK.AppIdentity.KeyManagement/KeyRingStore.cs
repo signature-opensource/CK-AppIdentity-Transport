@@ -75,35 +75,27 @@ public static class KeyRingStore
     // "Defaults" above it), the names of the options of the feature reserved (from the option directory of the services).
     // The reading is lenient: the driver reads the model again and reports its problems (errors in strict mode).
     // Without a "Local" section, there is no secret key.
-    static byte[]? ReadSecretKey( AppIdentityConfiguration configuration, IServiceProvider? services, string key )
+    static byte[]? ReadSecretKey( IActivityMonitor monitor, AppIdentityConfiguration configuration, IServiceProvider? services, string key )
     {
         var anchor = configuration.Local.Features.Owner;
         if( anchor == null ) return null;
         var options = (PartyComponentOptionDirectory?)services?.GetService( typeof( PartyComponentOptionDirectory ) );
-        var monitor = new ActivityMonitor( $"Reading the secret keys of the DataProtection key ring in \"{anchor.Path}\"." );
-        try
+        var collector = new UserMessageCollector( new CurrentCultureInfo( new TranslationService(), NormalizedCultureInfo.CodeDefault ) );
+        var model = (KeyManagementConfiguration?)ConfigurationModelReader.TryRead( ConfigurationModelDescription.Get( typeof( KeyManagementConfiguration ) ),
+                                                                                   anchor,
+                                                                                   "KeyManagement",
+                                                                                   collector,
+                                                                                   allowDefaults: true,
+                                                                                   reservedKeys: options?.GetOptions( typeof( KeyManagementFeatureDriver ) ).Select( o => o.Name ),
+                                                                                   lenient: true );
+        collector.DumpLogs( monitor );
+        if( model == null )
         {
-            var collector = new UserMessageCollector( new CurrentCultureInfo( new TranslationService(), NormalizedCultureInfo.CodeDefault ) );
-            var model = (KeyManagementConfiguration?)ConfigurationModelReader.TryRead( ConfigurationModelDescription.Get( typeof( KeyManagementConfiguration ) ),
-                                                                                       anchor,
-                                                                                       "KeyManagement",
-                                                                                       collector,
-                                                                                       allowDefaults: true,
-                                                                                       reservedKeys: options?.GetOptions( typeof( KeyManagementFeatureDriver ) ).Select( o => o.Name ),
-                                                                                       lenient: true );
-            collector.DumpLogs( monitor );
-            if( model == null )
-            {
-                throw new InvalidOperationException( $"Invalid \"{anchor.Path}:KeyManagement\" (see the logs)." );
-            }
-            // At run time, the handles of the secrets are resolved: it is a value.
-            var value = (key == KeyKey ? model.KeyRingKey : model.KeyRingPreviousKey)?.Value;
-            return ParseSecretKey( value, $"{anchor.Path}:{key}" );
+            throw new InvalidOperationException( $"Invalid \"{anchor.Path}:KeyManagement\" (see the logs)." );
         }
-        finally
-        {
-            monitor.MonitorEnd();
-        }
+        // At run time, the handles of the secrets are resolved: it is a value.
+        var value = (key == KeyKey ? model.KeyRingKey : model.KeyRingPreviousKey)?.Value;
+        return ParseSecretKey( value, $"{anchor.Path}:{key}" );
     }
 
     static byte[]? ParseSecretKey( string? value, string path )
@@ -147,8 +139,16 @@ public static class KeyRingStore
             if( _configuration == null || options.XmlRepository != null ) return;
             // An invalid secret key fails at start (the DataProtection is built by the KeyManagement driver), not when the
             // ring needs a new key, months later.
-            ReadSecretKey( _configuration, _services, KeyKey );
-            ReadSecretKey( _configuration, _services, PreviousKeyKey );
+            var monitor = new ActivityMonitor( "Checking the secret keys of the DataProtection key ring." );
+            try
+            {
+                ReadSecretKey( monitor, _configuration, _services, KeyKey );
+                ReadSecretKey( monitor, _configuration, _services, PreviousKeyKey );
+            }
+            finally
+            {
+                monitor.MonitorEnd();
+            }
             options.XmlRepository = new LocalStoreXmlRepository( _services );
             options.XmlEncryptor ??= new DeferredXmlEncryptor( _services, _configuration, _loggerFactory );
         }
@@ -186,7 +186,7 @@ public static class KeyRingStore
             var monitor = new ActivityMonitor( $"The DataProtection key ring of '{identity.FullName}'." );
             try
             {
-                var key = ReadSecretKey( _configuration, _services, KeyKey );
+                var key = ReadSecretKey( monitor, _configuration, _services, KeyKey );
                 if( key != null )
                 {
                     monitor.Info( $"The DataProtection key ring is encrypted by the secret key \"Local:{KeyKey}\"." );
@@ -263,10 +263,18 @@ public static class KeyRingStore
             var value = (string?)encryptedElement.Element( "value" );
             if( id == null || value == null ) throw new CryptographicException( "Invalid key ring element: <secret id=\"...\"/> and <value> are expected." );
             if( _configuration == null ) throw new CryptographicException( "No application identity configuration: the secret key of the key ring is unknown." );
-            foreach( var k in new[] { KeyKey, PreviousKeyKey } )
+            var monitor = new ActivityMonitor( "Decrypting a key of the DataProtection key ring." );
+            try
             {
-                var key = ReadSecretKey( _configuration, _services, k );
-                if( key != null && GetKeyId( key ) == id ) return KeyRingCipher.Open( value, key );
+                foreach( var k in new[] { KeyKey, PreviousKeyKey } )
+                {
+                    var key = ReadSecretKey( monitor, _configuration, _services, k );
+                    if( key != null && GetKeyId( key ) == id ) return KeyRingCipher.Open( value, key );
+                }
+            }
+            finally
+            {
+                monitor.MonitorEnd();
             }
             throw new CryptographicException( $"This key of the key ring was encrypted by a secret key '{id}' that is neither \"Local:{KeyKey}\" nor \"Local:{PreviousKeyKey}\" of the application." );
         }
