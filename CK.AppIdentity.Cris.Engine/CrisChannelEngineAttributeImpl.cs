@@ -54,8 +54,8 @@ public sealed class CrisChannelEngineAttributeImpl : EngineAttributeImpl<ICached
         if( app.IsUnifiedPure || check == null || compiler == null || app.Configuration == null || check.Parties.Count == 0 ) return;
         using( monitor.OpenInfo( $"Compiling the frontiers of the Cris channels of {app}." ) )
         {
-            var c = new FrontierCompilation( monitor, app.Configuration.Path, directory, layer, compiled, compiler );
-            foreach( var party in check.Parties ) c.Add( party.Resolution );
+            var c = new FrontierCompilation( app.Configuration.Path, directory, layer, compiled, compiler );
+            foreach( var party in check.Parties ) c.Add( monitor, party.Resolution );
             if( c.HasChannels ) description.Add( monitor, "CrisChannel", c.ToJson(), "The Cris channels", c.ToMarkdown() );
         }
     }

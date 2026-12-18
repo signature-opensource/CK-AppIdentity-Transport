@@ -22,7 +22,6 @@ sealed class FrontierCompilation
     // The channel's protocol is never written in a frontier: its types are added to every compiled filter.
     static readonly Type[] _protocol = [typeof( ICrisCallEnvelope ), typeof( ICrisCallResult ), typeof( ICrisResultError ), typeof( IPartyRoutedCommand )];
 
-    readonly IActivityMonitor _monitor;
     readonly string _appPath;
     readonly ICrisDirectoryServiceEngine _directory;
     readonly PocoSerializationLayer _layer;
@@ -39,14 +38,12 @@ sealed class FrontierCompilation
 
     sealed record RemoteFrontier( string Remote, bool IsTemplate, bool? InsideSystem, string Frontier, List<(string Command, string Reason)> Refused );
 
-    public FrontierCompilation( IActivityMonitor monitor,
-                                string appPath,
+    public FrontierCompilation( string appPath,
                                 ICrisDirectoryServiceEngine directory,
                                 PocoSerializationLayer layer,
                                 CompiledConfigurationBuilder compiled,
                                 CrisFrontierCompiler compiler )
     {
-        _monitor = monitor;
         _appPath = appPath;
         _directory = directory;
         _layer = layer;
@@ -68,7 +65,7 @@ sealed class FrontierCompilation
     /// and checks the frontier of each remote. A fleet App has the same sections for each of its instances.
     /// </summary>
     /// <param name="c">The resolved party.</param>
-    public void Add( AppIdentityResolution c )
+    public void Add( IActivityMonitor monitor, AppIdentityResolution c )
     {
         var inside = GetInsideSystem( c );
         foreach( var p in PartySection.GetAll( c ) )
@@ -76,11 +73,11 @@ sealed class FrontierCompilation
             // The channel is opt-out: a party has it unless it is turned off ("CrisChannel": false).
             if( !p.Features.IsAllowedFeature( FeatureName, isAllowedByDefault: true ) ) continue;
             var levels = p.Features.GetSections( FeatureName, FrontierKey ).Where( s => s != null && IsInApp( s.Path ) ).ToList();
-            foreach( var s in levels ) Compile( s! );
+            foreach( var s in levels ) Compile( monitor, s! );
             if( p.IsLocal || _remotes.ContainsKey( p.Path ) ) continue;
             if( levels.Count == 0 )
             {
-                _monitor.Error( $"The remote \"{p.Path}\" has the \"{FeatureName}\" without a \"{FrontierKey}\": it is written in its \"{FeatureName}\" or in a \"Defaults\" above it (\"{CrisFrontiers.AllExchangeableName}\" lets every exchangeable type in, \"{CrisFrontiers.NoneName}\" lets no command in)." );
+                monitor.Error( $"The remote \"{p.Path}\" has the \"{FeatureName}\" without a \"{FrontierKey}\": it is written in its \"{FeatureName}\" or in a \"Defaults\" above it (\"{CrisFrontiers.AllExchangeableName}\" lets every exchangeable type in, \"{CrisFrontiers.NoneName}\" lets no command in)." );
                 continue;
             }
             var nearest = levels[0]!;
@@ -88,16 +85,16 @@ sealed class FrontierCompilation
             bool? insideSystem = p.IsTemplate ? null : inside.TryGetValue( p.Path, out var i ) ? i : null;
             var remote = new RemoteFrontier( Relative( p.Path ), p.IsTemplate, insideSystem, w.Filter, new List<(string, string)>() );
             _remotes.Add( p.Path, remote );
-            CheckNamedCommands( p, w.Frontier, remote );
+            CheckNamedCommands( monitor, p, w.Frontier, remote );
         }
     }
 
-    void Compile( ImmutableConfigurationSection value )
+    void Compile( IActivityMonitor monitor, ImmutableConfigurationSection value )
     {
         if( _written.ContainsKey( value.Path ) ) return;
         _written.Add( value.Path, null );
-        var frontier = CrisFrontier.TryParse( _monitor, value );
-        if( frontier == null || !_compiler.Frontiers.CheckNames( _monitor, frontier ) ) return;
+        var frontier = CrisFrontier.TryParse( monitor, value );
+        if( frontier == null || !_compiler.Frontiers.CheckNames( monitor, frontier ) ) return;
         // A name is its own filter; an inline frontier is named after the section that holds its "CrisChannel" (its path
         // has ':', a name has none: they never collide).
         string name;
@@ -120,27 +117,27 @@ sealed class FrontierCompilation
             }
             else
             {
-                set = _compiler.TryCompile( _monitor, frontier );
+                set = _compiler.TryCompile( monitor, frontier );
                 if( set == null ) return;
                 set = set.Include( _protocolTypes );
-                if( !_layer.RegisterExchangeableRuntimeFilter( _monitor, name, set ) ) return;
+                if( !_layer.RegisterExchangeableRuntimeFilter( monitor, name, set ) ) return;
             }
             _filters.Add( name, set );
         }
         // The run time reads the name of the filter where the frontier is written.
-        if( _compiled.Replace( _monitor, Relative( value.Path ), name ) ) _written[value.Path] = new Written( frontier, name );
+        if( _compiled.Replace( monitor, Relative( value.Path ), name ) ) _written[value.Path] = new Written( frontier, name );
     }
 
     // A command named in the frontier of a remote that the party doesn't accept from it: the remote may send it, the
     // party refuses it. The commands that come through a glob or a name are filtered out silently (see the description).
-    void CheckNamedCommands( PartySection p, CrisFrontier frontier, RemoteFrontier remote )
+    void CheckNamedCommands( IActivityMonitor monitor, PartySection p, CrisFrontier frontier, RemoteFrontier remote )
     {
         foreach( var e in frontier.Types )
         {
             if( e.Kind != CrisFrontierEntryKind.Type || FindCrisType( e ) is not CrisType t || !IsCommand( t ) ) continue;
             if( !IsAccepted( t, remote.InsideSystem ?? true, out var reason ) )
             {
-                _monitor.Warn( $"'{frontier.Path}' names the command '{e.Text}' but '{p.Path}' can't send it: {reason}." );
+                monitor.Warn( $"'{frontier.Path}' names the command '{e.Text}' but '{p.Path}' can't send it: {reason}." );
                 remote.Refused.Add( (t.PocoName, reason!) );
             }
         }
