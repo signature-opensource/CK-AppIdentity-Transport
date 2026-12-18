@@ -161,6 +161,23 @@ public class KeyRingStoreTests
         Should.Throw<InvalidOperationException>( () => decryptor.Decrypt( e ) ).Message.ShouldContain( "KeyManagement:KeyRingKey" );
     }
 
+    // The key ring reads the "KeyManagement" section without logging (the DataProtection gives no monitor): an invalid
+    // section throws with its first error.
+    [Test]
+    public void An_invalid_KeyManagement_section_throws_with_its_error()
+    {
+        var config = AppIdentityConfiguration.Create( TestHelper.Monitor, c =>
+        {
+            c["FullName"] = "Test/$KeyRingInvalidSection";
+            c["Local:KeyManagement:MaxClockOffset"] = "01:00:00";
+        } )!;
+        var decryptor = new KeyRingStore.SecretKeyXmlDecryptor( new ServiceCollection().AddSingleton( config ).BuildServiceProvider() );
+        var e = new XElement( "encryptedKey", new XElement( "secret", new XAttribute( "id", "0000000000000000" ) ), new XElement( "value", "AAAA" ) );
+        var message = Should.Throw<InvalidOperationException>( () => decryptor.Decrypt( e ) ).Message;
+        message.ShouldStartWith( "Invalid \"AppIdentity:Local:KeyManagement\": " );
+        message.ShouldContain( "MaxClockOffset" );
+    }
+
     [Test, CancelAfter( 30000 )]
     public async Task An_invalid_secret_key_fails_the_start_Async( CancellationToken token )
     {

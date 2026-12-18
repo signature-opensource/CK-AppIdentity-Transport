@@ -131,7 +131,7 @@ public sealed partial class CngCoreKeyStore : ICoreKeyStore
     /// The provider to create keys in for <paramref name="owner"/>, or null when keys go to the default
     /// store (provider not usable and fallback allowed). Throws when the provider is required and not usable.
     /// </summary>
-    CngProvider? GetCreationProvider( IActivityMonitor monitor, ILocalParty owner, Settings s )
+    CngProvider? GetCreationProvider( IActivityLineEmitter logger, ILocalParty owner, Settings s )
     {
         var (provider, reason) = Probe( s.ProviderName );
         if( provider != null ) return provider;
@@ -144,7 +144,7 @@ public sealed partial class CngCoreKeyStore : ICoreKeyStore
         if( !s.FallbackSaid )
         {
             s.FallbackSaid = true;
-            monitor.Warn( $"The CNG provider '{s.ProviderName}' is not usable for '{owner.FullName}' ({reason}): " +
+            logger.Warn( $"The CNG provider '{s.ProviderName}' is not usable for '{owner.FullName}' ({reason}): " +
                           $"its identity keys go to the {nameof( DefaultCoreKeyStore )} ('KeyManagement:CngKeyStore:AllowFallback' is true)." );
         }
         return null;

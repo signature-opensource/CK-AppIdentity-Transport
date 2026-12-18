@@ -25,23 +25,23 @@ public sealed partial class CngCoreKeyStore : IKeyRingEncryptorSource
     /// usable and "AllowFallback" is true; an unusable provider without fallback throws (as for the identity keys).
     /// </para>
     /// </summary>
-    /// <param name="monitor">The monitor to use.</param>
+    /// <param name="logger">The logger to use.</param>
     /// <param name="root">The root party.</param>
     /// <returns>The encryptor or null.</returns>
-    public IXmlEncryptor? GetKeyRingEncryptor( IActivityMonitor monitor, ILocalParty root )
+    public IXmlEncryptor? GetKeyRingEncryptor( IActivityLineEmitter logger, ILocalParty root )
     {
-        Throw.CheckNotNullArgument( monitor );
+        Throw.CheckNotNullArgument( logger );
         Throw.CheckNotNullArgument( root );
         var s = GetSettings( root );
         if( s == null || !OperatingSystem.IsWindows() ) return null;
-        var provider = GetCreationProvider( monitor, root, s );
+        var provider = GetCreationProvider( logger, root, s );
         if( provider == null )
         {
-            monitor.Info( $"The DataProtection key ring of '{root.FullName}' is not protected by the CNG provider '{s.ProviderName}' (not usable, 'AllowFallback' is true)." );
+            logger.Info( $"The DataProtection key ring of '{root.FullName}' is not protected by the CNG provider '{s.ProviderName}' (not usable, 'AllowFallback' is true)." );
             return null;
         }
         var encryptor = CreateKeyRingEncryptor( provider, s.MachineWide, GetCngName( root, KeyRingKeyName ) );
-        monitor.Info( $"The DataProtection key ring of '{root.FullName}' is protected by the CNG provider '{s.ProviderName}' (key '{encryptor.KeyName}', OAEP-{encryptor.Padding})." );
+        logger.Info( $"The DataProtection key ring of '{root.FullName}' is protected by the CNG provider '{s.ProviderName}' (key '{encryptor.KeyName}', OAEP-{encryptor.Padding})." );
         return encryptor;
     }
 
@@ -132,7 +132,7 @@ public sealed partial class CngCoreKeyStore : IKeyRingEncryptorSource
 
     /// <summary>
     /// Decrypts the files of the DataProtection key ring protected by a key of a CNG provider (see
-    /// <see cref="GetKeyRingEncryptor(IActivityMonitor, ILocalParty)"/>): each file names its provider, its scope and its
+    /// <see cref="GetKeyRingEncryptor(IActivityLineEmitter, ILocalParty)"/>): each file names its provider, its scope and its
     /// key. Instantiated by the DataProtection.
     /// </summary>
     public sealed class CngKeyRingXmlDecryptor : IXmlDecryptor

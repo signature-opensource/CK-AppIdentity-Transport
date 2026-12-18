@@ -14,8 +14,10 @@ public interface IKeyRingEncryptorSource
     /// Gets the encryptor of the key ring of the process, or null when this store doesn't protect it for
     /// <paramref name="root"/> (the next protection applies: DPAPI on Windows).
     /// </summary>
-    /// <param name="monitor">The monitor to use.</param>
+    /// <param name="logger">
+    /// The logger to use: called by the DataProtection that gives no monitor, it is the <see cref="ActivityMonitor.StaticLogger"/>.
+    /// </param>
     /// <param name="root">The root party: the owner of the key ring.</param>
     /// <returns>The encryptor or null.</returns>
-    IXmlEncryptor? GetKeyRingEncryptor( IActivityMonitor monitor, ILocalParty root );
+    IXmlEncryptor? GetKeyRingEncryptor( IActivityLineEmitter logger, ILocalParty root );
 }
