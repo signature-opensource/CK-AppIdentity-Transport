@@ -1,4 +1,5 @@
 using CK.Core;
+using CK.Cris;
 
 namespace CK.AppIdentity.Cris;
 
@@ -11,8 +12,9 @@ public sealed class CrisChannelConfiguration : IConfigurationModel
     /// <summary>
     /// Gets the frontier of the channel: the commands that the remote can make this party execute, and the types that come
     /// with them. There is no implicit frontier: a remote that has the channel without one is an error (refused at run
-    /// time). It is written in the remote's "CrisChannel" or in a "Defaults" above it, as
-    /// <c>string|string[]|{ "Types": [...], "ExcludedTypes": [...] }</c>:
+    /// time). It is written in the remote's "CrisChannel" or in a "Defaults" above it (the nearest one wins, whole), as a
+    /// <see cref="CrisFrontierConfiguration"/>: <c>{ "Types": [...], "ExcludedTypes": [...] }</c>, the union of its "Types"
+    /// minus its "ExcludedTypes", each entry:
     /// <list type="bullet">
     ///   <item>an entry without a comma is a name: <c>"AllExchangeable"</c> (every exchangeable type), <c>"None"</c> (no
     ///   command), or a named frontier of the App (the <c>"Frontiers"</c> of the "Cris" singleton, see <see cref="CK.Cris.CrisConfiguration"/>);</item>
@@ -24,11 +26,19 @@ public sealed class CrisChannelConfiguration : IConfigurationModel
     /// a command handled here, not private, internal from inside the System only. Its protocol (the envelope, the routed
     /// command, the results) is never written: it is always there.
     /// <para>
-    /// This is a Compile value: the build compiles it into a filter of the serialization and burns the name of the filter in
-    /// its place, so the run time reads a name. A remote declared at run time (a fleet's instance, an enlisted party) takes
-    /// the frontier of its template or of the "Defaults" above it.
+    /// This is a Compile value: the build compiles it into a filter of the serialization and writes the name of the filter
+    /// next to it (<see cref="Filter"/>), so the run time reads a name. A remote declared at run time (a fleet's instance,
+    /// an enlisted party) takes the frontier of its template or of the "Defaults" above it.
     /// </para>
     /// </summary>
     [Compile]
-    public ImmutableConfigurationSection? Frontier { get; init; }
+    public CrisFrontierConfiguration? Frontier { get; init; }
+
+    /// <summary>
+    /// Gets the name of the run time filter of the <see cref="Frontier"/>, where the frontier is written (the remote's
+    /// "CrisChannel" or a "Defaults" above it): "AllExchangeable", "None", "Frontier:{Name}" for a named frontier,
+    /// "Frontier:{Path}" for a frontier written inline. Written by the build, never by the configuration.
+    /// </summary>
+    [Compile]
+    public string? Filter { get; init; }
 }

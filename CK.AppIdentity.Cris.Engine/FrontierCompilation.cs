@@ -18,6 +18,7 @@ sealed class FrontierCompilation
 {
     const string FeatureName = "CrisChannel";
     const string FrontierKey = "Frontier";
+    const string FilterKey = "Filter";
 
     // The channel's protocol is never written in a frontier: its types are added to every compiled filter.
     static readonly Type[] _protocol = [typeof( ICrisCallEnvelope ), typeof( ICrisCallResult ), typeof( ICrisResultError ), typeof( IPartyRoutedCommand )];
@@ -93,7 +94,7 @@ sealed class FrontierCompilation
     {
         if( _written.ContainsKey( value.Path ) ) return;
         _written.Add( value.Path, null );
-        var frontier = CrisFrontier.TryParse( monitor, value );
+        var frontier = CrisFrontier.TryRead( monitor, value );
         if( frontier == null || !_compiler.Frontiers.CheckNames( monitor, frontier ) ) return;
         // A name is its own filter; an inline frontier is named after the section that holds its "CrisChannel" (its path
         // has ':', a name has none: they never collide).
@@ -124,8 +125,14 @@ sealed class FrontierCompilation
             }
             _filters.Add( name, set );
         }
-        // The run time reads the name of the filter where the frontier is written.
-        if( _compiled.Replace( monitor, Relative( value.Path ), name ) ) _written[value.Path] = new Written( frontier, name );
+        // The frontier is for the build only (burnt absent): the run time reads the name of the filter next to it, in the
+        // "Filter" of the same "CrisChannel".
+        var frontierPath = Relative( value.Path );
+        if( _compiled.Replace( monitor, frontierPath, null )
+            && _compiled.Add( monitor, frontierPath[..(frontierPath.LastIndexOf( ':' ) + 1)] + FilterKey, name ) )
+        {
+            _written[value.Path] = new Written( frontier, name );
+        }
     }
 
     // A command named in the frontier of a remote that the party doesn't accept from it: the remote may send it, the

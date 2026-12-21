@@ -62,9 +62,9 @@ sealed class CrisChannelModels
     public bool IsDispatched( string name ) => _dispatched.Contains( name );
 
     /// <summary>
-    /// Gets the frontier of the channel of a remote: the run time filter whose name the build burnt in place of its
-    /// "CrisChannel:Frontier" (read through the "Defaults" above it, a remote declared at run time has the one of its
-    /// template or of its "Defaults"). Without a frontier, or when its value is not the name of a filter of this
+    /// Gets the frontier of the channel of a remote: the run time filter whose name the build wrote next to its
+    /// "CrisChannel:Frontier", its "CrisChannel:Filter" (read through the "Defaults" above it, a remote declared at run time
+    /// has the one of its template or of its "Defaults"). Without a filter, or when it is not the name of a filter of this
     /// application, the remote is refused: an error is logged and null is returned.
     /// </summary>
     /// <param name="monitor">The monitor that receives the error.</param>
@@ -73,21 +73,16 @@ sealed class CrisChannelModels
     /// <returns>The frontier, null when the remote is refused.</returns>
     public CrisChannelFrontier? FindFrontier( IActivityMonitor monitor, IRemoteParty remote, CrisChannelConfiguration model )
     {
-        var value = model.Frontier;
-        // An empty value ("" or {}) writes nothing.
-        if( value == null || (string.IsNullOrEmpty( value.Value ) && !value.GetChildren().Any()) )
+        var name = model.Filter;
+        if( string.IsNullOrEmpty( name ) )
         {
-            monitor.Error( $"The remote '{remote.FullName}' has the \"CrisChannel\" without a \"Frontier\": its channel is not created. A frontier is written in its \"CrisChannel\" or in a \"Defaults\" above it (\"AllExchangeable\" lets every exchangeable type in)." );
+            monitor.Error( $"The remote '{remote.FullName}' has the \"CrisChannel\" without a \"Frontier\": its channel is not created. A frontier is written in its \"CrisChannel\" or in a \"Defaults\" above it (\"{{ \"Types\": [ \"AllExchangeable\" ] }}\" lets every exchangeable type in): the build compiles it and writes its \"Filter\"." );
             return null;
         }
-        // The build replaces a frontier by the name of its filter: a value that is not a name was not compiled.
-        var name = value.Value;
-        var filter = value.GetChildren().Any()
-                        ? null
-                        : _filters.RuntimeFilters.FirstOrDefault( f => f.Name == name );
+        var filter = _filters.RuntimeFilters.FirstOrDefault( f => f.Name == name );
         if( filter == null )
         {
-            monitor.Error( $"The \"CrisChannel:Frontier\" of the remote '{remote.FullName}' (at '{value.Path}') is not a frontier compiled by the build: its channel is not created. The build compiles the frontiers that the configuration writes; a remote declared at run time takes the frontier of its template or of the \"Defaults\" above it." );
+            monitor.Error( $"The \"CrisChannel:Filter\" of the remote '{remote.FullName}' is '{name}': not a frontier compiled by the build, its channel is not created. The build compiles the frontiers that the configuration writes; a remote declared at run time takes the frontier of its template or of the \"Defaults\" above it." );
             return null;
         }
         return _frontiers.GetOrAdd( filter.Name, static ( _, a ) => new CrisChannelFrontier( a.Models, a.Filter ), (Models: this, Filter: filter) );

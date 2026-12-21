@@ -88,12 +88,12 @@ public class FrontierTests
     {
         var configuration = CreateListenerConfiguration( $$"""
             {
-              "Cris": { "Frontiers": { "Who": "{{WhoAmI}}" } },
+              "Cris": { "Frontiers": { "Who": { "Types": "{{WhoAmI}}" } } },
               "AppIdentity": {
                 "FullName": "Test/$Listener",
-                "Defaults": { "CrisChannel": { "Frontier": "AllExchangeable" } },
+                "Defaults": { "CrisChannel": { "Frontier": { "Types": [ "AllExchangeable" ] } } },
                 "Remotes": {
-                  "Sender": { "CrisChannel": { "Frontier": "Who" } },
+                  "Sender": { "CrisChannel": { "Frontier": { "Types": [ "Who" ] } } },
                   "Other": { "CrisChannel": { "Frontier": { "Types": ["*, {{Assembly}}"], "ExcludedTypes": ["{{SenderCommand}}"] } } },
                   "Third": { "Address": "tcp:127.0.0.1:1" }
                 }
@@ -102,15 +102,17 @@ public class FrontierTests
             """ );
         var r = await configuration.RunSuccessfullyAsync();
 
-        // The run time reads the names of the filters where the frontiers are written (the named frontiers stay as written:
-        // nothing reads them at run time).
+        // The run time reads the names of the filters, written next to the frontiers: a frontier is for the build only, it is
+        // burnt absent (the named frontiers stay as written: nothing reads them at run time).
         var compiled = r.LoadMap().CompiledConfiguration.Values;
-        compiled.Keys.Where( k => k.StartsWith( "AppIdentity:" ) ).Order().ShouldBe( ["AppIdentity:Defaults:CrisChannel:Frontier",
-                                                                                     "AppIdentity:Remotes:Other:CrisChannel:Frontier",
-                                                                                     "AppIdentity:Remotes:Sender:CrisChannel:Frontier"] );
-        compiled["AppIdentity:Defaults:CrisChannel:Frontier"].ShouldBe( "AllExchangeable" );
-        compiled["AppIdentity:Remotes:Sender:CrisChannel:Frontier"].ShouldBe( "Frontier:Who" );
-        compiled["AppIdentity:Remotes:Other:CrisChannel:Frontier"].ShouldBe( "Frontier:AppIdentity:Remotes:Other" );
+        compiled.Where( kv => kv.Key.StartsWith( "AppIdentity:" ) && kv.Value != null ).Select( kv => kv.Key ).Order()
+                .ShouldBe( ["AppIdentity:Defaults:CrisChannel:Filter",
+                            "AppIdentity:Remotes:Other:CrisChannel:Filter",
+                            "AppIdentity:Remotes:Sender:CrisChannel:Filter"] );
+        compiled["AppIdentity:Defaults:CrisChannel:Filter"].ShouldBe( "AllExchangeable" );
+        compiled["AppIdentity:Remotes:Sender:CrisChannel:Filter"].ShouldBe( "Frontier:Who" );
+        compiled["AppIdentity:Remotes:Other:CrisChannel:Filter"].ShouldBe( "Frontier:AppIdentity:Remotes:Other" );
+        compiled.Keys.ShouldNotContain( k => k.StartsWith( "AppIdentity:" ) && k.Contains( ":Frontier:" ) );
 
         var section = r.FirstBinPath.Description.Find( "CrisChannel" ).ShouldNotBeNull();
         section.Title.ShouldBe( "The Cris channels" );
@@ -142,7 +144,7 @@ public class FrontierTests
             {
               "AppIdentity": {
                 "FullName": "Test/$Listener",
-                "Remotes": { "Sender": { "CrisChannel": { "Frontier": ["{{WhoAmI}}", "{{ListenerCommand}}"] } } }
+                "Remotes": { "Sender": { "CrisChannel": { "Frontier": { "Types": ["{{WhoAmI}}", "{{ListenerCommand}}"] } } } }
               }
             }
             """ );
@@ -165,8 +167,8 @@ public class FrontierTests
         var frontier = mode switch
         {
             "NoFrontier" => "",
-            "UnknownName" => """, "CrisChannel": { "Frontier": "Nope" }""",
-            _ => """, "CrisChannel": { "Frontier": "Acme.INope, Acme" }"""
+            "UnknownName" => """, "CrisChannel": { "Frontier": { "Types": "Nope" } }""",
+            _ => """, "CrisChannel": { "Frontier": { "Types": "Acme.INope, Acme" } }"""
         };
         var configuration = CreateListenerConfiguration( $$"""
             { "AppIdentity": { "FullName": "Test/$Listener", "Remotes": { "Sender": { "Address": "tcp:127.0.0.1:1"{{frontier}} } } } }
@@ -206,6 +208,8 @@ public class FrontierTests
     [TestCase( "NoFrontier" )]
     [TestCase( "UnknownName" )]
     [TestCase( "InvalidDefaults" )]
+    [TestCase( "NotAnObject" )]
+    [TestCase( "WrittenFilter" )]
     public void the_frontiers_are_checked_when_the_App_builder_reads_the_configuration( string mode )
     {
         // The syntax and the names are checked at Save (the types need the build); a remote must have a frontier, a frontier
@@ -214,17 +218,19 @@ public class FrontierTests
         {
             "Valid" => $$"""
                 {
-                  "Cris": { "Frontiers": { "Who": "{{WhoAmI}}" } },
-                  "AppIdentity": { "FullName": "Test/$Listener", "Defaults": { "CrisChannel": { "Frontier": "AllExchangeable" } },
-                                   "Remotes": { "Sender": { "CrisChannel": { "Frontier": "Who" } }, "Other": {} } }
+                  "Cris": { "Frontiers": { "Who": { "Types": "{{WhoAmI}}" } } },
+                  "AppIdentity": { "FullName": "Test/$Listener", "Defaults": { "CrisChannel": { "Frontier": { "Types": "AllExchangeable" } } },
+                                   "Remotes": { "Sender": { "CrisChannel": { "Frontier": { "Types": "Who" } } }, "Other": {} } }
                 }
                 """,
             "NoFrontier" => """{ "AppIdentity": { "FullName": "Test/$Listener", "Remotes": { "Sender": {} } } }""",
-            "UnknownName" => """{ "AppIdentity": { "FullName": "Test/$Listener", "Remotes": { "Sender": { "CrisChannel": { "Frontier": "Who" } } } } }""",
+            "UnknownName" => """{ "AppIdentity": { "FullName": "Test/$Listener", "Remotes": { "Sender": { "CrisChannel": { "Frontier": { "Types": "Who" } } } } } }""",
+            "NotAnObject" => """{ "AppIdentity": { "FullName": "Test/$Listener", "Remotes": { "Sender": { "CrisChannel": { "Frontier": "AllExchangeable" } } } } }""",
+            "WrittenFilter" => """{ "AppIdentity": { "FullName": "Test/$Listener", "Remotes": { "Sender": { "CrisChannel": { "Frontier": { "Types": "AllExchangeable" }, "Filter": "AllExchangeable" } } } } }""",
             _ => $$"""
                 {
                   "AppIdentity": { "FullName": "Test/$Listener", "Defaults": { "CrisChannel": { "Frontier": { "Typo": [] } } },
-                                   "Remotes": { "Sender": { "CrisChannel": { "Frontier": "AllExchangeable" } } } }
+                                   "Remotes": { "Sender": { "CrisChannel": { "Frontier": { "Types": "AllExchangeable" } } } } }
                 }
                 """
         } );
@@ -236,6 +242,8 @@ public class FrontierTests
                 "Valid" => null,
                 "NoFrontier" => "The remote \"ckonf:Apps:Listener:AppIdentity:Remotes:Sender\" has the \"CrisChannel\" without a \"Frontier\"",
                 "UnknownName" => "references the unknown frontier 'Who'.",
+                "NotAnObject" => "'ckonf:Apps:Listener:AppIdentity:Remotes:Sender:CrisChannel:Frontier' must be",
+                "WrittenFilter" => "'ckonf:Apps:Listener:AppIdentity:Remotes:Sender:CrisChannel:Filter' is written by the build",
                 _ => "'ckonf:Apps:Listener:AppIdentity:Defaults:CrisChannel:Frontier'"
             };
             if( expected != null ) texts.ShouldContain( t => t.Contains( expected ) );
@@ -250,7 +258,7 @@ public class FrontierTests
             {
               "AppIdentity": {
                 "FullName": "Test/$Listener",
-                "Remotes": { "Sender": { "CrisChannel": { "Frontier": ["{{WhoAmI}}"] } } }
+                "Remotes": { "Sender": { "CrisChannel": { "Frontier": { "Types": ["{{WhoAmI}}"] } } } }
               }
             }
             """ ), null, typeof( AuthenticationInfo ) );
@@ -272,12 +280,12 @@ public class FrontierTests
     }
 
     [TestCase( null, "has the \"CrisChannel\" without a \"Frontier\": its channel is not created." )]
-    [TestCase( "Frontier:NotCompiled", "is not a frontier compiled by the build: its channel is not created." )]
-    public async Task a_remote_without_a_compiled_frontier_is_refused_at_run_time_Async( string? frontier, string message )
+    [TestCase( "Frontier:NotCompiled", "not a frontier compiled by the build, its channel is not created." )]
+    public async Task a_remote_without_a_compiled_frontier_is_refused_at_run_time_Async( string? filter, string message )
     {
         // The setup runs in the agent loop (its own monitor): the logs are collected from the GrandOutput.
         using var logs = GrandOutput.Default.ShouldNotBeNull().CreateMemoryCollector( 200 );
-        await Should.ThrowAsync<Exception>( () => RunningApplication.CreateAsync( TestHelper.Monitor, false, c => c["Defaults:CrisChannel:Frontier"] = frontier, null ) );
+        await Should.ThrowAsync<Exception>( () => RunningApplication.CreateAsync( TestHelper.Monitor, false, c => c["Defaults:CrisChannel:Filter"] = filter, null ) );
         var all = new System.Collections.Generic.List<string>();
         for( int i = 0; i < 50; ++i )
         {

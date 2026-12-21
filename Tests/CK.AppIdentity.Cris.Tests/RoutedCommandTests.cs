@@ -168,7 +168,7 @@ public partial class RoutedCommandTests
         // The destination lets its last hop (the sender) in with IWhoAmICommand only: the routed command (the protocol) is
         // accepted, its command is not.
         await using var b = await RunningApplication.CreateWithAppConfigurationAsync( TestHelper.Monitor, false, e => FrontierTests.SetApp( e, $$"""
-            { "AppIdentity": { "FullName": "Test/$Listener", "Remotes": { "Sender": { "CrisChannel": { "Frontier": ["{{FrontierTests.WhoAmI}}"] } } } } }
+            { "AppIdentity": { "FullName": "Test/$Listener", "Remotes": { "Sender": { "CrisChannel": { "Frontier": { "Types": ["{{FrontierTests.WhoAmI}}"] } } } } } }
             """ ), null, [.. _common, typeof( WhereRoutedHandler )] );
         await using var a = await RunningApplication.CreateAsync( TestHelper.Monitor, true, null, null, _common );
         (await a.CrisChannel.WaitForAcceptedCommandsAsync( _timeout )).ShouldBeTrue();

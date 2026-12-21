@@ -20,7 +20,8 @@ parties (`AppIdentityAppBuilderContributor.DeclaredParty.CompileViews`) that hav
 
 - every frontier written at a level of such a party (its `"CrisChannel"`, a "Defaults" above it, inside the App) parses
   and names "AllExchangeable", "None" or a named frontier of the App (`CrisFrontiers.CheckNames`);
-- a remote (or a remote template) has a frontier: there is no implicit frontier.
+- a remote (or a remote template) has a frontier: there is no implicit frontier;
+- no level writes a `"Filter"`: the build writes it (see below).
 
 So the errors show when the configurator saves. The types need the Poco type system: they are the engine's.
 
@@ -36,8 +37,9 @@ engine walks the parties that have the channel and their levels, as the App buil
   "Frontier:{the path of the section that holds its CrisChannel}" ("Frontier:AppIdentity:Remotes:Worker"); a path has
   ':' and a name has none, so they never collide. A frontier is compiled once, whatever the number of remotes that
   share it.
-- **the name of the filter is burnt in place of the frontier** (`CompiledConfigurationBuilder.Replace`): the run time
-  reads it at the same path, through the "Defaults" above a remote.
+- **the name of the filter is burnt next to the frontier**, in the `"Filter"` of its `"CrisChannel"`, and the frontier
+  is burnt absent (`CompiledConfigurationBuilder.Replace` and `Add`): the run time reads `CrisChannelConfiguration.Filter`,
+  through the "Defaults" above a remote.
 - **a remote without a frontier is an error.**
 - **a command named in the frontier of a remote that the party doesn't accept from it is a warning**: the App doesn't
   handle it, it is `[Private]`, or it is `[Internal]` and the remote is outside the System (a static remote whose domain

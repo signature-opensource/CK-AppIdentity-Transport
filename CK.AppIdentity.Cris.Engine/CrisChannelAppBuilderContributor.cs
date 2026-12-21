@@ -16,7 +16,8 @@ namespace CK.Setup;
 ///   <item>every frontier written at a level of a party that has the channel (its <c>"CrisChannel"</c>, a "Defaults"
 ///   above it) is valid (<see cref="CrisFrontier"/>) and names "AllExchangeable", "None" or a named frontier of the App
 ///   (<see cref="CrisAppBuilderContributor.GetFrontiers(AppConfiguration)"/>);</item>
-///   <item>a remote (or a remote template) that has the channel has a frontier: there is no implicit frontier.</item>
+///   <item>a remote (or a remote template) that has the channel has a frontier: there is no implicit frontier;</item>
+///   <item>no level writes a <c>"Filter"</c>: the build writes it (<see cref="CrisChannelConfiguration.Filter"/>).</item>
 /// </list>
 /// The types are checked by the engine (<see cref="CrisChannelEngineAttributeImpl"/>): they need the Poco type system of
 /// the App.
@@ -56,8 +57,14 @@ public sealed class CrisChannelAppBuilderContributor : IAppBuilderContributor
                 foreach( var s in v.Party.Features.GetSections( "CrisChannel", "Frontier" ) )
                 {
                     if( s == null || !IsInApp( appPath, s.Path ) || !checkedPaths.Add( s.Path ) ) continue;
-                    var frontier = CrisFrontier.TryParse( monitor, s );
+                    var frontier = CrisFrontier.TryRead( monitor, s );
                     success &= frontier != null && named.CheckNames( monitor, frontier );
+                }
+                foreach( var s in v.Party.Features.GetSections( "CrisChannel", "Filter" ) )
+                {
+                    if( s == null || !IsInApp( appPath, s.Path ) || !checkedPaths.Add( s.Path ) ) continue;
+                    monitor.Error( $"'{s.Path}' is written by the build (the name of the run time filter of the \"Frontier\"), never by the configuration: remove it." );
+                    success = false;
                 }
                 if( !v.Party.IsLocal && model.Frontier == null )
                 {

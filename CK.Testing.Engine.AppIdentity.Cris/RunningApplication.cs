@@ -250,8 +250,8 @@ public sealed class RunningApplication : IAsyncDisposable
             c["Defaults:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{Port}";
         }
         // The channel of a remote has a frontier (there is no implicit one): every exchangeable type, unless the
-        // configuration restricts it.
-        c["Defaults:CrisChannel:Frontier"] = "AllExchangeable";
+        // configuration restricts it. The run time reads the name of its filter, that the build writes.
+        c["Defaults:CrisChannel:Filter"] = "AllExchangeable";
         configuration?.Invoke( c );
         var startup = new SimpleServiceContainer();
         // The values burnt by the build win over the other sources, as in a host.

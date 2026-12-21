@@ -29,18 +29,20 @@ it. There is no implicit frontier: a configuration that has remotes writes one, 
 
 ```jsonc
 "AppIdentity": {
-  "Defaults": { "CrisChannel": { "Frontier": "AllExchangeable" } },
+  "Defaults": { "CrisChannel": { "Frontier": { "Types": [ "AllExchangeable" ] } } },
   "Remotes": {
-    "Worker": { "CrisChannel": { "Frontier": [ "Acme.IProcessOrderCommand, Acme", "*, Acme.Reports" ] } }
+    "Worker": { "CrisChannel": { "Frontier": { "Types": [ "Acme.IProcessOrderCommand, Acme", "*, Acme.Reports" ] } } }
   }
 }
 ```
 
-Its syntax (names, types, globs, exclusions) and the named frontiers are the ones of
+A frontier is always an object, `{ "Types": [...], "ExcludedTypes": [...] }`, taken whole from the nearest level that
+writes it. Its syntax (names, types, globs, exclusions) and the named frontiers are the ones of
 [CK.Cris](https://github.com/signature-opensource/CK-Cris-Abstractions/blob/stable/CK.Cris/README.md). It is a Compile value: only the
 build reads it. The engine of the channel ([CK.AppIdentity.Cris.Engine](../CK.AppIdentity.Cris.Engine/README.md))
-compiles it into a run time filter of the serialization and burns the name of the filter in its place: the run time
-reads a name and computes nothing (`CrisChannelFeature.FrontierName`). A remote declared at run time (a fleet's
+compiles it into a run time filter of the serialization and writes the name of the filter next to it, in the
+`"Filter"` of the same `"CrisChannel"` (never written by the configuration): the run time reads a name and computes
+nothing (`CrisChannelFeature.FrontierName`). A remote declared at run time (a fleet's
 instance, an enlisted party) has the frontier of its template or of the "Defaults" above it. A remote whose frontier is
 missing, or is not the name of a filter of the application, is refused: an error, no channel.
 
