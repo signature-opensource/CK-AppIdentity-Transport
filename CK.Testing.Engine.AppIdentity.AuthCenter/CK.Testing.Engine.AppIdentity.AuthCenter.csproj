@@ -7,9 +7,9 @@
     <ItemGroup>
         <PackageReference Include="CK.Cris.AspNet.Authentication" Version="5.0.0-0.configurator.3.ci.25" />
         <PackageReference Include="CK.Cris.AspNet.Engine" Version="5.0.0-0.configurator.3.ci.25" />
-        <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.1-0.configurator.3.ci.18" />
-        <PackageReference Include="CK.Testing.Engine" Version="37.0.1-0.configurator.3.ci.53" />
-        <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.1-0.configurator.3.ci.24" />
+        <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.1" />
+        <PackageReference Include="CK.Testing.Engine" Version="37.0.1" />
+        <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.1" />
     </ItemGroup>
 
     <ItemGroup>
