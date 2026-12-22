@@ -57,14 +57,13 @@ public class SingleApplicationTests
         engine.FirstBinPath.Assemblies.Add( "CK.Cris.Authentication.Basic" );
         engine.FirstBinPath.AddFakeLoginProviders();
         engine.FirstBinPath.Types.Add( typeof( INormalWhoAmIQCommand ),
-                                       typeof( NormalWhoAmIHandler ) );
-        // The HTTP front reads only the commands of the frontier of the client (its filter "Client:Client"). Only the type set
-        // is needed: "ck-gen" is generated without any TypeScript tooling.
-        engine.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptGeneratedOnlyTargetProjectPath( "SingleApplication" ),
-                                                                 typeof( BasicLoginCommand ),
-                                                                 typeof( IRefreshSessionCommand ),
-                                                                 typeof( ILogoutSessionCommand ),
-                                                                 typeof( INormalWhoAmIQCommand ) )
+                                       typeof( NormalWhoAmIHandler ),
+                                       typeof( BasicLoginCommand ),
+                                       typeof( IRefreshSessionCommand ),
+                                       typeof( ILogoutSessionCommand ) );
+        // The HTTP front reads only the commands of the frontier of the client (its filter "Client:Client"): all the
+        // exchangeable ones. Only the type set is needed: "ck-gen" is generated without any TypeScript tooling.
+        engine.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptGeneratedOnlyTargetProjectPath( "SingleApplication" ) )
                      .EnsureCrisFrontier();
         var map = (await engine.RunSuccessfullyAsync()).LoadMap();
         return await map.CreateRunningAuthCenterApplicationAsync();
