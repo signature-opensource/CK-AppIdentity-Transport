@@ -8,9 +8,9 @@
   <ItemGroup>
     <!-- The engines: the parties of each App (PartyConfigurationCheck, the App builder contributor), the Cris types and
          the frontier compiler, the run time filters of the serialization (PocoSerializationLayer). -->
-    <PackageReference Include="CK.AppIdentity.Engine" Version="4.0.2-0.configurator.0.ci.24" />
-    <PackageReference Include="CK.Cris.Engine" Version="3.0.2-0.configurator.0.ci.18" />
-    <PackageReference Include="CK.Poco.Exchange.Engine" Version="37.0.2-0.configurator.0.ci.16" />
+    <PackageReference Include="CK.AppIdentity.Engine" Version="4.0.2-0.configurator" />
+    <PackageReference Include="CK.Cris.Engine" Version="3.0.2-0.configurator" />
+    <PackageReference Include="CK.Poco.Exchange.Engine" Version="37.0.2-0.configurator" />
   </ItemGroup>
 
   <ItemGroup>
