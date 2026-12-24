@@ -22,6 +22,7 @@ parties find each other, authenticate each other with pinned keys, and exchange 
 | [CK.AppIdentity.AuthCenter](CK.AppIdentity.AuthCenter/README.md) | The "AuthCenter" feature core: the Authentication Center of each local party and the reading of its tokens. |
 | [CK.AppIdentity.Cris.AuthCenter](CK.AppIdentity.Cris.AuthCenter/README.md) | **Deprecated**: renamed CK.AppIdentity.AuthCenter. |
 | [CK.AppIdentity.AuthCenter.Local](CK.AppIdentity.AuthCenter.Local/README.md) | This application is the Authentication Center: settings, sessions, token signing, the session operations. |
+| [CK.AppIdentity.AuthCenter.CKonf](CK.AppIdentity.AuthCenter.CKonf/README.md) | The configurator's plugin of the Authentication Center: it draws the parties that are one. |
 | [CK.AppIdentity.AuthCenter.Remote](CK.AppIdentity.AuthCenter.Remote/README.md) | This application is a remote of an Authentication Center: its endpoints execute the session commands, the AuthCenter their operations. |
 | [CK.AppIdentity.AuthCenter.Oidc](CK.AppIdentity.AuthCenter.Oidc/README.md) | The OpenID Connect logins of a local Authentication Center. |
 | [CK.AppIdentity.AuthCenter.Passkey](CK.AppIdentity.AuthCenter.Passkey/README.md) | The passkey (WebAuthn) logins of a local Authentication Center. |

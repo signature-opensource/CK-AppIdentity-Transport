@@ -10,6 +10,7 @@
     <File Path="docs/CK-AppIdentity.pptx" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/CK.AppIdentity.AuthCenter.CKonf.Tests/CK.AppIdentity.AuthCenter.CKonf.Tests.csproj" />
     <Project Path="Tests/CK.AppIdentity.BlobChannel.Tests/CK.AppIdentity.BlobChannel.Tests.csproj" />
     <Project Path="Tests/CK.AppIdentity.CKey.Tests/CK.AppIdentity.CKey.Tests.csproj" />
     <Project Path="Tests/CK.AppIdentity.AuthCenter.Tests/CK.AppIdentity.AuthCenter.Tests.csproj" />
@@ -24,6 +25,7 @@
   <Project Path="CK.IO.AuthCenter/CK.IO.AuthCenter.csproj" />
   <Project Path="CK.AppIdentity.AuthCenter/CK.AppIdentity.AuthCenter.csproj" Id="40d06d04-c068-44e9-9025-efce9b0b6e96" />
   <Project Path="CK.AppIdentity.AuthCenter.Local/CK.AppIdentity.AuthCenter.Local.csproj" />
+  <Project Path="CK.AppIdentity.AuthCenter.CKonf/CK.AppIdentity.AuthCenter.CKonf.csproj" />
   <Project Path="CK.AppIdentity.AuthCenter.Remote/CK.AppIdentity.AuthCenter.Remote.csproj" />
   <Project Path="CK.AppIdentity.AuthCenter.Oidc/CK.AppIdentity.AuthCenter.Oidc.csproj" />
   <Project Path="CK.AppIdentity.AuthCenter.Passkey/CK.AppIdentity.AuthCenter.Passkey.csproj" />

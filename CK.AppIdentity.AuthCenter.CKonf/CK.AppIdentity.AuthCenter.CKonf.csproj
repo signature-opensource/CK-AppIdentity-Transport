@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The contract of the configurator's plugins (an assembly that references it is a CKonf assembly). -->
+    <PackageReference Include="CK.CKonf.Abstractions" Version="36.0.4-0.configurator.0.ci.22" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The "AuthCenter" feature of a local party: the analyzed model. -->
+    <ProjectReference Include="..\CK.AppIdentity.AuthCenter.Local\CK.AppIdentity.AuthCenter.Local.csproj" />
+  </ItemGroup>
+</Project>
