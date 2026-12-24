@@ -10,6 +10,7 @@ namespace CK.AppIdentity.AuthCenter.Passkey;
 /// </code>
 /// Without <see cref="RpId"/>, the passkey family has no scheme.
 /// </summary>
+[ConfigurationModel]
 public sealed class AuthCenterPasskeyOptionConfiguration : IConfigurationModel
 {
     /// <summary>

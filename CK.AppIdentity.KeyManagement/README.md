@@ -273,7 +273,7 @@ The settings are in the `"KeyManagement"` section of a party (`"KeyManagement": 
 its model, [`KeyManagementConfiguration`](KeyManagementConfiguration.cs): an unknown key or an invalid value fails the
 setup.
 
-On a local party (read from the `"KeyManagement"` section of its `"Local"` only: `[ConfigurationNoDefaults]`, a value in a
+On a local party (read from the `"KeyManagement"` section of its `"Local"` only: its model is `DefaultsMode.None`, a value in a
 `"Defaults"` is an error):
 
 | Key | Default | |

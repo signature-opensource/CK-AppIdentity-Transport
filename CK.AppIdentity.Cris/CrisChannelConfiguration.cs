@@ -7,6 +7,7 @@ namespace CK.AppIdentity.Cris;
 /// The configuration of the Cris channel of a remote (its <c>"CrisChannel"</c> section), read along its levels: the remote,
 /// then the "Defaults" above it.
 /// </summary>
+[ConfigurationModel]
 public sealed class CrisChannelConfiguration : IConfigurationModel
 {
     /// <summary>

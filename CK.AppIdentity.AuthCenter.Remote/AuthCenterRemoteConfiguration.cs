@@ -6,6 +6,7 @@ namespace CK.AppIdentity.AuthCenter;
 /// The configuration model of the Remote side of the "AuthCenter" feature: the <c>"AuthCenterRemote"</c> section of the
 /// link to the Authentication Center (see <see cref="RemoteAuthCenterFeatureDriver"/>).
 /// </summary>
+[ConfigurationModel]
 public sealed class AuthCenterRemoteConfiguration : IConfigurationModel
 {
     /// <summary>

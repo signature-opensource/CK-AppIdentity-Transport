@@ -176,6 +176,7 @@ public sealed partial class OidcSchemeOptions
 /// }
 /// </code>
 /// </summary>
+[ConfigurationModel]
 public sealed class AuthCenterOidcOptionConfiguration : IConfigurationModel
 {
     /// <summary>
@@ -196,6 +197,7 @@ public sealed class AuthCenterOidcOptionConfiguration : IConfigurationModel
 /// <summary>
 /// The configuration of an OpenID Connect scheme (see <see cref="OidcSchemeOptions"/>).
 /// </summary>
+[ConfigurationModel]
 public sealed class OidcSchemeConfiguration : IConfigurationModel
 {
     /// <summary>

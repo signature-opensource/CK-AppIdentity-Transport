@@ -55,6 +55,7 @@ public sealed class CngKeyStoreOption : IPartyComponentOption<KeyManagementFeatu
 /// <summary>
 /// The configuration model of the <see cref="CngKeyStoreOption"/>: every key is optional (the defaults of the option).
 /// </summary>
+[ConfigurationModel]
 public sealed class CngKeyStoreConfiguration : IConfigurationModel
 {
     /// <summary>

@@ -37,7 +37,7 @@ it. There is no implicit frontier: a configuration that has remotes writes one, 
 ```
 
 A frontier is always an object, `{ "Types": [...], "ExcludedTypes": [...] }`, taken whole from the nearest level that
-writes it. Its syntax (names, types, globs, exclusions) and the named frontiers are the ones of
+writes it (its model is `DefaultsMode.Nearest`). Its syntax (names, types, globs, exclusions) and the named frontiers are the ones of
 [CK.Cris](https://github.com/signature-opensource/CK-Cris-Abstractions/blob/stable/CK.Cris/README.md). It is a Compile value: only the
 build reads it. The engine of the channel ([CK.AppIdentity.Cris.Engine](../CK.AppIdentity.Cris.Engine/README.md))
 compiles it into a run time filter of the serialization and writes the name of the filter next to it, in the

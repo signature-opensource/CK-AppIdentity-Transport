@@ -113,6 +113,7 @@ public sealed class AuthCenterOptions
 /// The configuration of a local Authentication Center (the "AuthCenter" section of its "Local"): the lifetimes of its
 /// sessions, of their Critical level and of the tokens. The other keys of the section are its options.
 /// </summary>
+[ConfigurationModel]
 public sealed class AuthCenterConfiguration : IConfigurationModel
 {
     /// <summary>
