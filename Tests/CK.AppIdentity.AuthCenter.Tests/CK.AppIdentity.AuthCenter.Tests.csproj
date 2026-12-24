@@ -4,10 +4,10 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.20" />
-    <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.2-0.configurator.0.ci.20" />
-    <PackageReference Include="CK.Cris.Authentication.Weak" Version="3.0.2-0.configurator.0.ci.20" />
-    <PackageReference Include="CK.Cris.Authentication.Passkey" Version="3.0.2-0.configurator.0.ci.20" />
+    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.22" />
+    <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.2-0.configurator.0.ci.22" />
+    <PackageReference Include="CK.Cris.Authentication.Weak" Version="3.0.2-0.configurator.0.ci.22" />
+    <PackageReference Include="CK.Cris.Authentication.Passkey" Version="3.0.2-0.configurator.0.ci.22" />
     <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.2-0.configurator" />
     <PackageReference Include="CK.Testing.Engine" Version="37.0.2-0.configurator" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />

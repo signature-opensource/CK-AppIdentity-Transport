@@ -6,7 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="CK.Poco.Exc.Json" Version="37.0.2-0.configurator" />
-    <PackageReference Include="CK.Cris.BackgroundExecutor" Version="3.0.2-0.configurator.0.ci.20" />
+    <PackageReference Include="CK.Cris.BackgroundExecutor" Version="3.0.2-0.configurator.0.ci.22" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CK.AppIdentity.Cris.Tests" />
