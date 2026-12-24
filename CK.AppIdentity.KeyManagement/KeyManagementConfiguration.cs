@@ -8,7 +8,7 @@ namespace CK.AppIdentity.KeyManagement;
 /// The configuration of the "KeyManagement" feature (<see cref="KeyManagementFeatureDriver"/>).
 /// <list type="bullet">
 ///   <item>The keys of a local party (in its "Local") are its security settings: they are read on the party only, never
-///   from a "Defaults" above it (<see cref="ConfigurationNoDefaultsAttribute"/>: a value in a "Defaults" is an error).</item>
+///   from a "Defaults" above it (<see cref="DefaultsMode.None"/>: a value in a "Defaults" is an error).</item>
 ///   <item>The keys of a remote (<see cref="AutoTrustKey"/>, <see cref="MaxClockOffset"/>) are read along the levels: the
 ///   remote, then the "Defaults" above it.</item>
 /// </list>
