@@ -36,10 +36,23 @@ public sealed class CrisChannelConfiguration : IConfigurationModel
     public CrisFrontierConfiguration? Frontier { get; init; }
 
     /// <summary>
-    /// Gets the name of the run time filter of the <see cref="Frontier"/>, where the frontier is written (the remote's
-    /// "CrisChannel" or a "Defaults" above it): "AllExchangeable", "None", "Frontier:{Name}" for a named frontier,
-    /// "Frontier:{Path}" for a frontier written inline. Written by the build, never by the configuration.
+    /// Gets the name of the serialization filter that the <see cref="Frontier"/> is compiled into: the build writes it next
+    /// to the frontier (in the remote's "CrisChannel" or in the "Defaults" that has it), never the configuration.
+    /// <para>
+    /// Why: the run time doesn't compute a frontier. The channel reads this name to find the filter in the generated code,
+    /// and what the remote sends is read with it.
+    /// </para>
+    /// <para>
+    /// The names:
+    /// <list type="bullet">
+    ///   <item><term>"AllExchangeable"</term><description>every exchangeable type;</description></item>
+    ///   <item><term>"None"</term><description>no command;</description></item>
+    ///   <item><term>"Frontier:{Name}"</term><description>a named frontier of the App;</description></item>
+    ///   <item><term>"Frontier:{Path}"</term><description>a frontier written inline, at this path.</description></item>
+    /// </list>
+    /// </para>
     /// </summary>
     [Compile]
+    [ConfigurationBuildOutput]
     public string? Filter { get; init; }
 }

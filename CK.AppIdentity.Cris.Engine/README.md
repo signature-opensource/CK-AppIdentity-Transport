@@ -21,7 +21,7 @@ parties (`AppIdentityAppBuilderContributor.DeclaredParty.CompileViews`) that hav
 - every frontier written at a level of such a party (its `"CrisChannel"`, a "Defaults" above it, inside the App) parses
   and names "AllExchangeable", "None" or a named frontier of the App (`CrisFrontiers.CheckNames`);
 - a remote (or a remote template) has a frontier: there is no implicit frontier;
-- no level writes a `"Filter"`: the build writes it (see below).
+- no level writes a `"Filter"`: the build writes it (a `[ConfigurationBuildOutput]`, that the reader refuses; see below).
 
 So the errors show when the configurator saves. The types need the Poco type system: they are the engine's.
 
