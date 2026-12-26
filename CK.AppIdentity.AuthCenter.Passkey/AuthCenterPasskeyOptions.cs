@@ -11,11 +11,12 @@ namespace CK.AppIdentity.AuthCenter.Passkey;
 /// </summary>
 public sealed class AuthCenterPasskeyOptions
 {
-    AuthCenterPasskeyOptions( string rpId, string rpName, TimeSpan timeout )
+    AuthCenterPasskeyOptions( string rpId, string rpName, TimeSpan timeout, TimeSpan criticalLifetime )
     {
         RpId = rpId;
         RpName = rpName;
         Timeout = timeout;
+        CriticalLifetime = criticalLifetime;
     }
 
     /// <summary>
@@ -33,6 +34,11 @@ public sealed class AuthCenterPasskeyOptions
     /// Gets the time given to the user to answer the authenticator: the lifetime of a ceremony. Defaults to 5 minutes.
     /// </summary>
     public TimeSpan Timeout { get; }
+
+    /// <summary>
+    /// Gets the lifetime of the Critical level after a login with a passkey (0: never Critical). Defaults to 5 minutes.
+    /// </summary>
+    public TimeSpan CriticalLifetime { get; }
 
     /// <summary>
     /// Normalizes an origin: "scheme://host[:port]", lower case, without the default port. Null when it is not an
@@ -70,6 +76,6 @@ public sealed class AuthCenterPasskeyOptions
     internal static AuthCenterPasskeyOptions From( AuthCenterPasskeyOptionConfiguration configuration )
     {
         Throw.DebugAssert( configuration.NormalizedRpId != null && configuration.EffectiveRpName != null );
-        return new AuthCenterPasskeyOptions( configuration.NormalizedRpId, configuration.EffectiveRpName, configuration.Timeout );
+        return new AuthCenterPasskeyOptions( configuration.NormalizedRpId, configuration.EffectiveRpName, configuration.Timeout, configuration.CriticalLifetime );
     }
 }

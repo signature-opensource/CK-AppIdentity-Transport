@@ -31,12 +31,7 @@ public class SessionCommandsTests
     [Test]
     public async Task refresh_rotates_the_secrets_and_a_replayed_secret_revokes_the_session_Async()
     {
-        // Without the grace window (the previous secrets are then a reuse at once): see RefreshGraceTests for the window.
-        await using var app = await AuthCenterApp.StartAsync( c =>
-        {
-            AuthCenterApp.LocalAuthCenter( c );
-            c["Local:AuthCenter:RefreshGraceWindow"] = "0";
-        } );
+        await using var app = await AuthCenterApp.StartAsync();
         (await app.LoginAsync( "Albert" )).Info.UnsafeActor.Level.ShouldBe( AuthLevel.Critical );
         var firstCookies = app.Caller.Cookies.ShouldNotBeNull();
         var firstEnd = (await ReadSessionAsync( app )).ShouldNotBeNull().Expires;
@@ -55,7 +50,8 @@ public class SessionCommandsTests
         refreshed.Expires.ShouldBeGreaterThan( firstEnd, "The session slides." );
         app.Caller.Issued[^1].RefreshExpires.ShouldBe( refreshed.Expires );
 
-        // The first secrets are presented again: they have been stolen (or copied). The session is revoked.
+        // The first secrets are presented again, after their grace window (see RefreshGraceTests): they have been stolen (or copied). The session is revoked.
+        app.Clock.Advance( AuthCenterSession.RefreshGraceWindow );
         app.Caller.Cookies = firstCookies;
         var replay = await RefreshAsync( app );
         replay.Success.ShouldBeFalse();
@@ -194,7 +190,30 @@ public class SessionCommandsTests
     {
         await using var app = await AuthCenterApp.StartAsync();
         var schemes = (IList<ILoginSchemeInfo>)(await app.ExecuteAsync( p => p.Create<IGetLoginSchemesQCommand>() )).ShouldNotBeNull();
-        schemes.Select( s => (s.Name, s.CriticalLifetime) ).ShouldBe( [("Weak", TimeSpan.Zero)] );
+        schemes.Select( s => (s.Name, s.CriticalLifetime) ).ShouldBe( [("Basic", TimeSpan.FromMinutes( 5 )), ("Weak", TimeSpan.Zero)] );
+    }
+
+    [Test]
+    public async Task a_scheme_has_its_own_Critical_lifetime_Async()
+    {
+        await using var app = await AuthCenterApp.StartAsync( c =>
+        {
+            c["FullName"] = "D/$App";
+            // The "Defaults" enable the option, the party gives its setting.
+            c["Defaults:AuthCenter:Password"] = "true";
+            c["Local:AuthCenter:Password:CriticalLifetime"] = "00:01:00";
+            c["Tenants:Acme:FullName"] = "Acme/$Acme";
+            c["Tenants:Acme:Local:AuthCenter:Password:CriticalLifetime"] = "0";
+        } );
+        var schemes = (IList<ILoginSchemeInfo>)(await app.ExecuteAsync( p => p.Create<IGetLoginSchemesQCommand>() )).ShouldNotBeNull();
+        schemes.Select( s => (s.Name, s.CriticalLifetime) ).ShouldBe( [("Basic", TimeSpan.FromMinutes( 1 ))] );
+        var info = (await app.LoginAsync( "Albert" )).Info;
+        info.UnsafeActor.Level.ShouldBe( AuthLevel.Critical );
+        var session = (await ReadSessionAsync( app )).ShouldNotBeNull();
+        app.Caller.Current.CriticalExpires.ShouldNotBeNull().ShouldBe( session.Expires - app.LocalCenter.Options.SessionLifetime + TimeSpan.FromMinutes( 1 ), TimeSpan.FromSeconds( 1 ) );
+        // The tenant is another Authentication Center: its password never elevates.
+        app.Identity.TenantDomains.Single().GetRequiredFeature<LocalAuthCenter>()
+                    .FindSchemeFamily( "Basic" ).ShouldNotBeNull().GetCriticalLifetime( "Basic" ).ShouldBe( TimeSpan.Zero );
     }
 
     [Test]
@@ -206,11 +225,11 @@ public class SessionCommandsTests
         {
             AuthCenterApp.LocalAuthCenter( c );
             c["Local:AuthCenter:Weak"] = "false";
-        } );
+        }, withBasicProvider: false );
         app.LocalCenter.SchemeFamilies.ShouldNotContain( f => f.ProviderName == "Weak" );
         var schemes = (IList<ILoginSchemeInfo>)(await app.ExecuteAsync( p => p.Create<IGetLoginSchemesQCommand>() )).ShouldNotBeNull();
         schemes.ShouldBeEmpty();
-        var login = await app.LoginAsync( "Albert" );
+        var login = await app.LoginAsync( "Operator" );
         login.Success.ShouldBeFalse();
         // The "Password" family is there, but without its provider the "Basic" scheme is not available.
         app.LocalCenter.FindSchemeFamily( "Basic" ).ShouldNotBeNull();

@@ -91,6 +91,9 @@ public sealed class AuthCenterOidc : IAuthCenterRemoteScheme
     /// <inheritdoc />
     public bool AllowsAccountCreation( string scheme ) => FindScheme( scheme )?.AllowAccountCreation is true;
 
+    /// <inheritdoc />
+    public TimeSpan GetCriticalLifetime( string scheme ) => FindScheme( scheme )?.CriticalLifetime ?? TimeSpan.Zero;
+
     /// <summary>
     /// The claims that are never kept: the protocol claims (Microsoft's defaults) and "sub" (the identity itself).
     /// </summary>

@@ -1,3 +1,5 @@
+using CK.Core;
+using System;
 using System.Collections.Generic;
 
 namespace CK.AppIdentity.AuthCenter;
@@ -7,8 +9,8 @@ namespace CK.AppIdentity.AuthCenter;
 /// local party of its Authentication Center (<see cref="IParty.AddFeature(object)"/>): one instance per local
 /// Authentication Center, added by the family's package (its own feature driver).
 /// <para>
-/// The core of the Authentication Center knows no family: it lists their schemes, asks them whether an unregistered
-/// identity may create an account and, for the remote ones (<see cref="IAuthCenterRemoteScheme"/>), dispatches the
+/// The core of the Authentication Center knows no family: it lists their schemes, asks them how long the Critical level
+/// lasts, whether an unregistered identity may create an account and, for the remote ones (<see cref="IAuthCenterRemoteScheme"/>), dispatches the
 /// generic remote login commands to them.
 /// </para>
 /// </summary>
@@ -33,4 +35,18 @@ public interface IAuthCenterScheme
     /// <param name="scheme">One of the <see cref="Schemes"/>.</param>
     /// <returns>True if the account creation is allowed for the scheme.</returns>
     bool AllowsAccountCreation( string scheme );
+
+    /// <summary>
+    /// Gets the lifetime of the <see cref="AuthLevel.Critical"/> level after a login with a scheme of this family (the
+    /// <see cref="AuthenticationInfo.CriticalExpires"/>): a setting of the scheme. <see cref="TimeSpan.Zero"/> when the
+    /// scheme never elevates to the Critical level. A lifetime above the <see cref="AuthCenterOptions.SessionLifetime"/> is
+    /// an error: the application doesn't start.
+    /// <para>
+    /// The Critical level starts with the actual authentication of the user: a login whose authentication is older than
+    /// this lifetime (a remote provider that didn't authenticate the user again) is at the <see cref="AuthLevel.Normal"/> level.
+    /// </para>
+    /// </summary>
+    /// <param name="scheme">One of the <see cref="Schemes"/>.</param>
+    /// <returns>The lifetime of the Critical level, <see cref="TimeSpan.Zero"/> when the scheme cannot elevate.</returns>
+    TimeSpan GetCriticalLifetime( string scheme );
 }

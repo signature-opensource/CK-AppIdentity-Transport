@@ -6,7 +6,8 @@ using CK.Core;
 using CK.Cris;
 using CK.IO.AuthCenter;
 using CK.IO.Authentication;
-using CK.IO.Authentication.Weak;
+using CK.IO.Authentication.Basic;
+using CK.Testing;
 using CK.Testing.Engine.AppIdentity.Cris;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
@@ -102,7 +103,7 @@ public class AnchoredAuthCenterTests
                 c["Remotes:Center:AuthCenterRemote"] = "true";
                 c["Remotes:A:KeyManagement:AutoTrustKey"] = "Once";
                 c["Remotes:A:Transport:ListeningAddress:tcp"] = $"127.0.0.1:{HopPort}";
-            }, RemoteAuthCenterTests.RemoteServices, [.. RemoteAuthCenterTests._common, .. RemoteAuthCenterTests._remoteTypes, .. _routing] );
+            }, RemoteAuthCenterTests.RemoteServices, [.. RemoteAuthCenterTests._common, .. RemoteAuthCenterTests._remoteTypes, typeof( AuthCenterFieldEncryptor ), .. _routing] );
             var a = await RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, withRemote: false, c =>
             {
                 c["FullName"] = "Test/$A";
@@ -138,7 +139,7 @@ public class AnchoredAuthCenterTests
         aCenter.AuthCenterFullName.ShouldBe( c.CenterName );
         a.GetRequiredFeature<IAuthCenterProofChecker>().ShouldBeOfType<AnchoredAuthCenter>();
 
-        (await c.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( l => l.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await c.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( l => { l.UserName = "Albert"; l.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var token = c.Browser.Token.ShouldNotBeNull();
         var binding = c.Browser.Cookies.ShouldNotBeNull().BindingSecretHash;
 
@@ -214,7 +215,7 @@ public class AnchoredAuthCenterTests
     public async Task with_a_wrong_anchor_the_tokens_of_the_center_are_refused_Async()
     {
         await using var c = await StartAsync( cp => $"{cp.Seq}:{new string( '0', 64 )}" );
-        (await c.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( l => l.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await c.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( l => { l.UserName = "Albert"; l.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var token = c.Browser.Token.ShouldNotBeNull();
         // The key of the center doesn't match the anchor: A doesn't trust it (no channel), its tokens are refused.
         (await c.A.ApplicationIdentityService.GetRequiredFeature<CrisAuthCenter>().ReadTokenAsync( TestHelper.Monitor, token, DateTime.UtcNow )).ShouldBeNull();

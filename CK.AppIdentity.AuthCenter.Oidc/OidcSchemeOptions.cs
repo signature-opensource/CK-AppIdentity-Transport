@@ -27,7 +27,8 @@ public sealed partial class OidcSchemeOptions
                        string scopes,
                        bool getClaimsFromUserInfoEndpoint,
                        ImmutableArray<string> excludedClaims,
-                       bool allowAccountCreation )
+                       bool allowAccountCreation,
+                       TimeSpan criticalLifetime )
     {
         Suffix = suffix;
         Authority = authority;
@@ -39,6 +40,7 @@ public sealed partial class OidcSchemeOptions
         GetClaimsFromUserInfoEndpoint = getClaimsFromUserInfoEndpoint;
         ExcludedClaims = excludedClaims;
         AllowAccountCreation = allowAccountCreation;
+        CriticalLifetime = criticalLifetime;
     }
 
     /// <summary>
@@ -128,6 +130,12 @@ public sealed partial class OidcSchemeOptions
     /// </summary>
     public bool AllowAccountCreation { get; }
 
+    /// <summary>
+    /// Gets the lifetime of the Critical level after the authentication of the user at the provider (0: never Critical, for a
+    /// provider that the deployment doesn't trust enough). Defaults to 5 minutes.
+    /// </summary>
+    public TimeSpan CriticalLifetime { get; }
+
     [GeneratedRegex( "^[A-Za-z0-9]+$" )]
     private static partial Regex SuffixRegex();
 
@@ -153,7 +161,8 @@ public sealed partial class OidcSchemeOptions
                                       string.Join( ' ', scopes ),
                                       c.GetClaimsFromUserInfoEndpoint,
                                       c.ExcludedClaims.ToImmutableArray(),
-                                      c.AllowAccountCreation );
+                                      c.AllowAccountCreation,
+                                      c.CriticalLifetime );
     }
 
     /// <summary>
@@ -247,6 +256,13 @@ public sealed class OidcSchemeConfiguration : IConfigurationModel
     /// </summary>
     public bool AllowAccountCreation { get; init; }
 
+    /// <summary>
+    /// Gets the lifetime of the Critical level after the authentication of the user at the provider: 0 when the scheme never
+    /// elevates to the Critical level (a provider that the deployment doesn't trust enough). Defaults to 5 minutes, at most
+    /// the session lifetime of the AuthCenter.
+    /// </summary>
+    public TimeSpan CriticalLifetime { get; init; } = TimeSpan.FromMinutes( 5 );
+
     /// <inheritdoc />
     public void Validate( IConfigurationValidationContext context )
     {
@@ -262,6 +278,10 @@ public sealed class OidcSchemeConfiguration : IConfigurationModel
             && TokenEndpointAuthMethod != OidcSchemeOptions.ClientSecretPost )
         {
             context.Error( $"'{context.Path}:TokenEndpointAuthMethod' must be '{OidcSchemeOptions.ClientSecretBasic}' or '{OidcSchemeOptions.ClientSecretPost}' (or absent: it is chosen from the discovery document)." );
+        }
+        if( CriticalLifetime < TimeSpan.Zero )
+        {
+            context.Error( $"'{context.Path}:{nameof( CriticalLifetime )}' = '{CriticalLifetime}': a time span is expected (0 when the scheme never elevates to the Critical level)." );
         }
     }
 }

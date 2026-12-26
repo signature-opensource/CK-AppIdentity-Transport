@@ -23,7 +23,8 @@ An application that doesn't use OpenID Connect doesn't reference this package (n
           "Scopes": "openid email",                   // "openid" is always included.
           "GetClaimsFromUserInfoEndpoint": false,     // Optional: true completes the claims with the UserInfo endpoint.
           "ExcludedClaims": [ "groups" ],             // Optional: exact names of claims not to keep.
-          "AllowAccountCreation": false               // Optional: true lets an unbound identity create an account.
+          "AllowAccountCreation": false,              // Optional: true lets an unbound identity create an account.
+          "CriticalLifetime": "00:05:00"              // Optional: how long a login is Critical (0: never).
         }
       }
     }

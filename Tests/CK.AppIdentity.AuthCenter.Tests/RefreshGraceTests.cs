@@ -12,7 +12,7 @@ namespace CK.AppIdentity.AuthCenter.Tests;
 
 /// <summary>
 /// The previous secrets of a session are accepted once, in the grace window after a rotation: the answer of the
-/// rotation may have been lost (<see cref="AuthCenterOptions.RefreshGraceWindow"/>).
+/// rotation may have been lost (<see cref="AuthCenterSession.RefreshGraceWindow"/>).
 /// </summary>
 [TestFixture]
 public class RefreshGraceTests
@@ -35,20 +35,13 @@ public class RefreshGraceTests
     }
 
     [Test]
-    public async Task the_grace_window_is_1_minute_by_default_Async()
-    {
-        await using var app = await AuthCenterApp.StartAsync();
-        app.LocalCenter.Options.RefreshGraceWindow.ShouldBe( TimeSpan.FromMinutes( 1 ) );
-        AuthCenterOptions.MaxRefreshGraceWindow.ShouldBe( TimeSpan.FromMinutes( 5 ) );
-    }
-
-    [Test]
     public async Task a_lost_refresh_answer_is_recovered_with_the_previous_secrets_Async()
     {
         await using var app = await AuthCenterApp.StartAsync();
         var (c0, c1) = await LoginAndRefreshAsync( app );
 
-        // The answer of the refresh is lost: the caller still has the login's secrets.
+        // The answer of the refresh is lost: the caller still has the login's secrets, and retries in the minute.
+        app.Clock.Advance( TimeSpan.FromSeconds( 45 ) );
         app.Caller.Cookies = c0;
         (await RefreshAsync( app )).Success.ShouldBeTrue( "The previous secrets are accepted once." );
         var c2 = app.Caller.Cookies.ShouldNotBeNull();
@@ -83,13 +76,9 @@ public class RefreshGraceTests
     [Test]
     public async Task outside_the_grace_window_the_previous_secrets_revoke_the_session_Async()
     {
-        await using var app = await AuthCenterApp.StartAsync( c =>
-        {
-            AuthCenterApp.LocalAuthCenter( c );
-            c["Local:AuthCenter:RefreshGraceWindow"] = "00:00:00.300";
-        } );
+        await using var app = await AuthCenterApp.StartAsync();
         var (c0, c1) = await LoginAndRefreshAsync( app );
-        await Task.Delay( 400 );
+        app.Clock.Advance( AuthCenterSession.RefreshGraceWindow );
         app.Caller.Cookies = c0;
         (await RefreshAsync( app )).Success.ShouldBeFalse();
         (await ReadSessionAsync( app, c1.SessionKey )).ShouldBeNull( "The session is revoked." );

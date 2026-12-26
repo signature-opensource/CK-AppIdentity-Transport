@@ -6,7 +6,7 @@ namespace CK.AppIdentity.AuthCenter.Passkey;
 /// <summary>
 /// The configuration of the "Passkey" option of the Authentication Center (its "AuthCenter:Passkey" section):
 /// <code>
-/// "AuthCenter": { "Passkey": { "RpId": "example.com", "RpName": "Example", "Timeout": "00:05:00" } }
+/// "AuthCenter": { "Passkey": { "RpId": "example.com", "RpName": "Example", "Timeout": "00:05:00", "CriticalLifetime": "00:05:00" } }
 /// </code>
 /// Without <see cref="RpId"/>, the passkey family has no scheme.
 /// </summary>
@@ -28,6 +28,12 @@ public sealed class AuthCenterPasskeyOptionConfiguration : IConfigurationModel
     /// Gets the time given to the user to answer the authenticator: the lifetime of a ceremony (at most 10 minutes).
     /// </summary>
     public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes( 5 );
+
+    /// <summary>
+    /// Gets the lifetime of the Critical level after a login with a passkey: 0 when it never elevates to the Critical level.
+    /// Defaults to 5 minutes, at most the session lifetime of the AuthCenter.
+    /// </summary>
+    public TimeSpan CriticalLifetime { get; init; } = TimeSpan.FromMinutes( 5 );
 
     /// <summary>
     /// Gets the normalized <see cref="RpId"/> (trimmed, lower case): a derived member, not a key.
@@ -54,6 +60,10 @@ public sealed class AuthCenterPasskeyOptionConfiguration : IConfigurationModel
         if( Timeout <= TimeSpan.Zero || Timeout > TimeSpan.FromMinutes( 10 ) )
         {
             context.Error( $"'{context.Path}:Timeout' = '{Timeout}': a positive time span of at most 10 minutes is expected." );
+        }
+        if( CriticalLifetime < TimeSpan.Zero )
+        {
+            context.Error( $"'{context.Path}:{nameof( CriticalLifetime )}' = '{CriticalLifetime}': a time span is expected (0 when the scheme never elevates to the Critical level)." );
         }
     }
 }

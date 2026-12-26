@@ -28,21 +28,30 @@ its own settings: an `"AuthCenter"` key on a remote is a configuration error.
 
 The configuration model of the feature, `AuthCenterConfiguration` (static): the `"AuthCenter"` section of the local
 party, key by key with the `"Defaults"` above it. Its other keys are its options; any other key is an error (the model is
-closed). The checks: positive lifetimes, `CriticalLifetimes` at least 0, the `RefreshGraceWindow` between 0 and 5 minutes,
-and no lifetime above the `SessionLifetime`.
+closed). The checks: positive lifetimes, and the `TokenLifetime` not above the `SessionLifetime`.
 
 | Key | Default | |
 |---|---|---|
 | `SessionLifetime` | 1 day | The `Expires` of a login. The session slides: each refresh moves its end `SessionLifetime` later. |
-| `CriticalLifetime` | 5 minutes | The `CriticalExpires` of a login at `Critical` level, after the authentication of the user. |
-| `CriticalLifetimes:<scheme>` | `CriticalLifetime` | The same, for one scheme (at most the session's). `00:00:00`: the scheme never elevates to `Critical`. |
 | `TokenLifetime` | 10 minutes | The lifetime of a token (at most the session's). |
-| `RefreshGraceWindow` | 1 minute | How long the previous secrets of a session are accepted, once, after a rotation (0 disables it, at most 5 minutes). See "Sessions". |
+
+**The lifetime of the `Critical` level is a setting of each scheme**, in the section of its option: `Password:CriticalLifetime`,
+`Passkey:CriticalLifetime`, `Oidc:Schemes:<name>:CriticalLifetime`. It is 5 minutes by default, `00:00:00` when the scheme
+never elevates to `Critical`, and at most the `SessionLifetime` (otherwise the application doesn't start). A weak login is
+never `Critical`: "Weak" has no such setting.
+
+```jsonc
+"AuthCenter": {
+  "SessionLifetime": "12:00:00",
+  "Password": { "CriticalLifetime": "00:02:00" },    // "Password": true keeps the 5 minutes.
+  "Weak": true
+}
+```
 
 ### The Critical level is a fresh proof
 
 A login is at the `Critical` level when its provider says so (a user, not a weak actor) **and** the authentication of the
-user is recent: the `Critical` level lasts the scheme's critical lifetime after the actual authentication, not after the
+user is recent: the `Critical` level lasts the scheme's `CriticalLifetime` after the actual authentication, not after the
 login. The direct schemes (Basic, Passkey) verify the credentials: the authentication is now. A remote scheme gives the
 time of the authentication at its provider (`RemoteLoginCompletion.AuthenticationTime`: the `auth_time` of an OpenID
 Connect identity token): a single sign-on login with an old provider session, or a provider that doesn't tell this time,
@@ -67,7 +76,7 @@ tokens of the session.
 presented through the session party that matches neither the current secrets nor (below) the previous ones **revokes
 the session**: two parties hold the same cookies.
 
-**The grace window** (`RefreshGraceWindow`): the answer of a rotation can be lost (a dropped connection, a remote's dispatch
+**The grace window** (1 minute, `AuthCenterSession.RefreshGraceWindow`): the answer of a rotation can be lost (a dropped connection, a remote's dispatch
 that timed out while the Authentication Center completed). The caller then still has the previous secrets. They are
 accepted **once**, within the window after the rotation, by the operations that rotate again (refresh, impersonation, end
 of impersonation) and by the logout; the rotation then clears them. An operation that doesn't rotate (the Critical-session
@@ -153,6 +162,8 @@ handle their own commands, and so is `AuthCenterResults`, from the core
 - **The account creation is the family's decision** (`AllowsAccountCreation`): the opener calls the optional
   `IAutoCreateAccountService` only for a scheme whose family allows it. No family does by default (Basic, Weak and
   Passkey never do).
+- **The lifetime of the `Critical` level is the family's** (`GetCriticalLifetime`): a setting of each of its schemes, 0 when
+  the scheme never elevates. Above the `SessionLifetime`, the setup of the party fails.
 
 ## Remote logins ([`AuthCenterOperationHandlers`](AuthCenterOperationHandlers.cs), [`IAuthCenterRemoteScheme`](IAuthCenterRemoteScheme.cs))
 

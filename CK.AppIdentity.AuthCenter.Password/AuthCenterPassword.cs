@@ -1,4 +1,5 @@
 using CK.Core;
+using System;
 using System.Collections.Generic;
 
 namespace CK.AppIdentity.AuthCenter.Password;
@@ -10,6 +11,10 @@ namespace CK.AppIdentity.AuthCenter.Password;
 /// </summary>
 public sealed class AuthCenterPassword : IAuthCenterScheme
 {
+    readonly TimeSpan _criticalLifetime;
+
+    internal AuthCenterPassword( TimeSpan criticalLifetime ) => _criticalLifetime = criticalLifetime;
+
     /// <inheritdoc />
     public string ProviderName => AuthCenterPasswordOption.Scheme;
 
@@ -18,4 +23,7 @@ public sealed class AuthCenterPassword : IAuthCenterScheme
 
     /// <inheritdoc />
     public bool AllowsAccountCreation( string scheme ) => false;
+
+    /// <inheritdoc />
+    public TimeSpan GetCriticalLifetime( string scheme ) => _criticalLifetime;
 }

@@ -328,7 +328,7 @@ public class OidcTests
     public async Task a_scheme_with_a_zero_Critical_lifetime_never_elevates_Async()
     {
         using var idp = new FakeIdentityProvider();
-        await using var app = await AuthCenterApp.StartAsync( Configuration( idp, c => c["Local:AuthCenter:CriticalLifetimes:Oidc.Test"] = "00:00:00" ) );
+        await using var app = await AuthCenterApp.StartAsync( Configuration( idp, c => c["Local:AuthCenter:Oidc:Schemes:Test:CriticalLifetime"] = "00:00:00" ) );
         var schemes = ((IList<ILoginSchemeInfo>)(await app.ExecuteAsync( p => p.Create<IGetLoginSchemesQCommand>() )).ShouldNotBeNull())
                         .ToDictionary( s => s.Name, s => s.CriticalLifetime );
         schemes["Oidc.Test"].ShouldBe( TimeSpan.Zero );
@@ -340,6 +340,8 @@ public class OidcTests
     [TestCase( "Authority", "http://idp.example.com", "Authority' must be an absolute https URL" )]
     [TestCase( "ClientSecret", "", "ClientSecret' is required." )]
     [TestCase( "TokenEndpointAuthMethod", "private_key_jwt", "TokenEndpointAuthMethod' must be" )]
+    [TestCase( "CriticalLifetime", "-00:01:00", "0 when the scheme never elevates to the Critical level" )]
+    [TestCase( "CriticalLifetime", "2.00:00:00", "the CriticalLifetime of the 'Oidc.Test' scheme (2.00:00:00) cannot exceed the SessionLifetime" )]
     public async Task invalid_oidc_configurations_are_errors_Async( string key, string value, string message )
     {
         using var idp = new FakeIdentityProvider();

@@ -103,11 +103,23 @@ public sealed class LocalAuthCenterFeatureDriver : ApplicationIdentityFeatureDri
             if( IsAllowedFeature( r ) ) r.AddFeature( center );
         }
         local.AddFeature( new LocalAuthCenter( monitor, center, options ) );
-        // The scheme families of its options.
+        // The scheme families of its options. The Critical level of a session cannot outlive it.
+        bool success = true;
         foreach( var family in GetOptions( local ).OfType<IAuthCenterSchemeFamilyOption>() )
         {
-            local.AddFeature( family.CreateFamily( monitor, local ) );
+            var f = family.CreateFamily( monitor, local );
+            foreach( var scheme in f.Schemes )
+            {
+                var lifetime = f.GetCriticalLifetime( scheme );
+                if( lifetime > options.SessionLifetime )
+                {
+                    monitor.Error( $"'{local}': the CriticalLifetime of the '{scheme}' scheme ({lifetime}) cannot exceed the SessionLifetime of the AuthCenter ({options.SessionLifetime})." );
+                    success = false;
+                }
+            }
+            local.AddFeature( f );
         }
+        if( !success ) return false;
         await AuthCenterSystemList.PlugAsync( monitor, center, null ).ConfigureAwait( false );
         return true;
 

@@ -5,7 +5,8 @@ using CK.AppIdentity.KeyManagement;
 using CK.Core;
 using CK.IO.AppIdentity.Enlistment;
 using CK.IO.AuthCenter;
-using CK.IO.Authentication.Weak;
+using CK.IO.Authentication.Basic;
+using CK.Testing;
 using CK.IO.Authentication;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
@@ -37,7 +38,7 @@ public class ApprovalCountersignatureTests
     public async Task the_AuthCenter_countersigns_the_approval_of_the_operator_and_the_holder_requires_it_Async()
     {
         await using var p = await RemoteAuthCenterTests.StartAsync( extraTypes: _types );
-        (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var host = p.Remote.ApplicationIdentityService;
         int operatorId = p.Browser.Current.Actor.ActorId;
         IPartyApprovalStatement Statement( int op, DateTime? time = null ) => p.Remote.PocoDirectory.Create<IPartyApprovalStatement>( s =>

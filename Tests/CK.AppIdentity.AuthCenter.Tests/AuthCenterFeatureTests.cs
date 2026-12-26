@@ -39,6 +39,10 @@ public class AuthCenterFeatureTests
         {
             services.AddSingleton<LocalAuthCenterFeatureDriver>();
             services.AddSingleton<IApplicationIdentityFeatureDriver>( sp => sp.GetRequiredService<LocalAuthCenterFeatureDriver>() );
+            // The scheme families are options of the AuthCenter.
+            services.AddPartyComponentOptions( withOidc
+                                                ? [typeof( Password.AuthCenterPasswordOption ), typeof( Oidc.AuthCenterOidcOption )]
+                                                : [typeof( Password.AuthCenterPasswordOption )] );
         }
         if( remote )
         {
@@ -47,9 +51,7 @@ public class AuthCenterFeatureTests
         }
         if( withOidc )
         {
-            // The OpenID Connect scheme family is an option of the AuthCenter.
             services.AddSingleton<Oidc.AuthCenterOidcHttpClient>();
-            services.AddPartyComponentOptions( typeof( Oidc.AuthCenterOidcOption ) );
             if( loginProvider != null ) services.AddSingleton( loginProvider );
         }
         services.AddPartyComponentDirectory();
@@ -286,15 +288,25 @@ public class AuthCenterFeatureTests
         await StartMustFailAsync( "0 when the scheme never elevates to the Critical level", c =>
         {
             c["FullName"] = "D/$App";
-            c["Defaults:AuthCenter"] = "true";
-            c["Local:AuthCenter:CriticalLifetimes:Basic"] = "-00:01:00";
+            c["Local:AuthCenter:Password:CriticalLifetime"] = "-00:01:00";
         }, local: true );
-        await StartMustFailAsync( "cannot exceed the SessionLifetime", c =>
+        await StartMustFailAsync( "the CriticalLifetime of the 'Basic' scheme (02:00:00) cannot exceed the SessionLifetime of the AuthCenter (01:00:00)", c =>
         {
             c["FullName"] = "D/$App";
-            c["Defaults:AuthCenter"] = "true";
             c["Local:AuthCenter:SessionLifetime"] = "01:00:00";
-            c["Local:AuthCenter:CriticalLifetimes:Basic"] = "02:00:00";
+            c["Local:AuthCenter:Password:CriticalLifetime"] = "02:00:00";
+        }, local: true );
+        await StartMustFailAsync( "the TokenLifetime (02:00:00) cannot exceed the SessionLifetime (01:00:00)", c =>
+        {
+            c["FullName"] = "D/$App";
+            c["Local:AuthCenter:SessionLifetime"] = "01:00:00";
+            c["Local:AuthCenter:TokenLifetime"] = "02:00:00";
+        }, local: true );
+        // The lifetime of the Critical level is a setting of each scheme, not of the AuthCenter.
+        await StartMustFailAsync( "CriticalLifetime", c =>
+        {
+            c["FullName"] = "D/$App";
+            c["Local:AuthCenter:CriticalLifetime"] = "00:05:00";
         }, local: true );
     }
 

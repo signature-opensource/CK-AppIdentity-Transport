@@ -61,7 +61,7 @@ public sealed class AuthCenterSessionService
     }
 
     // Finds the local AuthCenter and the session of the presented proof.
-    // The previous secrets of the session (in their grace window, see AuthCenterOptions.RefreshGraceWindow) are accepted
+    // The previous secrets of the session (in their grace window, see AuthCenterSession.RefreshGraceWindow) are accepted
     // when acceptPrevious is true: by the operations that rotate the secrets again (or end the session). Otherwise they
     // are refused without revoking the session: not a theft signal in the window, but not a usable proof either.
     async ValueTask<(Current? Current, string? Error, string? ResName)> GetCurrentAsync( IActivityMonitor monitor, bool revokeOnMismatch, bool acceptPrevious )
@@ -84,7 +84,7 @@ public sealed class AuthCenterSessionService
         var callerParty = _current.CallerPartyFullName ?? center.Party.FullName.Path;
         if( callerParty != session.SessionParty )
         {
-            if( revokeOnMismatch && (session.Matches( proof ) || session.MatchesPrevious( proof, center.Center.UtcNow, center.Options.RefreshGraceWindow )) )
+            if( revokeOnMismatch && (session.Matches( proof ) || session.MatchesPrevious( proof, center.Center.UtcNow )) )
             {
                 monitor.Warn( ActivityMonitor.Tags.SecurityCritical, $"The session of actor #{actualActorId}, opened by '{session.SessionParty}', is presented by '{callerParty}': the session is revoked." );
                 store.TryDelete( monitor, actualActorId, sessionId );
@@ -96,7 +96,7 @@ public sealed class AuthCenterSessionService
             return (null, "Invalid session.", "Authentication.InvalidSession");
         }
         bool fromPrevious = false;
-        if( !session.Matches( proof ) && session.MatchesPrevious( proof, center.Center.UtcNow, center.Options.RefreshGraceWindow ) )
+        if( !session.Matches( proof ) && session.MatchesPrevious( proof, center.Center.UtcNow ) )
         {
             if( !acceptPrevious ) return (null, "Invalid session.", "Authentication.InvalidSession");
             monitor.Info( ActivityMonitor.Tags.SecurityCritical, $"The previous secrets of the session of actor #{actualActorId} are used (the answer of its last rotation may have been lost): accepted once." );

@@ -74,7 +74,7 @@ public sealed class AuthCenterSessionIssuer
     /// <param name="userData">The user data of the login, null to use the command's ones.</param>
     /// <param name="authenticationTime">
     /// The time of the actual authentication of the user, when it is not now: the Critical level starts at this time (see
-    /// <see cref="AuthCenterOptions.GetCriticalLifetime(string)"/>). Null when this login verifies the credentials (Basic,
+    /// <see cref="IAuthCenterScheme.GetCriticalLifetime(string)"/>). Null when this login verifies the credentials (Basic,
     /// Passkey...). A remote login gives the time of the authentication at the provider, <see cref="DateTime.MinValue"/>
     /// when it is unknown (the login cannot reach the Critical level).
     /// </param>
@@ -124,7 +124,7 @@ public sealed class AuthCenterSessionIssuer
         {
             return Failure( monitor, command, r?.FailureReason ?? "Login failed.", "Authentication.LoginFailed" );
         }
-        return await OpenAsync( monitor, command, center, scheme, r.Actor!, rememberMe, authenticationTime ).ConfigureAwait( false );
+        return await OpenAsync( monitor, command, center, scheme, family.GetCriticalLifetime( scheme ), r.Actor!, rememberMe, authenticationTime ).ConfigureAwait( false );
     }
 
     async ValueTask<ActorLoginResult?> LoginAsync( IActivityMonitor monitor, ILoginProvider provider, LoginContext context, bool allowsAccountCreation )
@@ -161,15 +161,14 @@ public sealed class AuthCenterSessionIssuer
                                               ICrisPoco command,
                                               LocalAuthCenter center,
                                               string scheme,
+                                              TimeSpan criticalLifetime,
                                               ActorInfo actor,
                                               bool rememberMe,
                                               DateTime? authenticationTime )
     {
-        var options = center.Options;
         var utcNow = center.Center.UtcNow;
-        var expires = utcNow + options.SessionLifetime;
+        var expires = utcNow + center.Options.SessionLifetime;
         DateTime? criticalExpires = null;
-        var criticalLifetime = options.GetCriticalLifetime( scheme );
         if( actor.Level == AuthLevel.Critical && criticalLifetime > TimeSpan.Zero )
         {
             // The Critical level starts with the actual authentication of the user (a provider's clock may be ahead).

@@ -68,6 +68,24 @@ public partial class RemoteAuthCenterTests
         public string Handle( IEchoCommand c, CurrentLocalParty party ) => $"Echo from {party.LocalParty.FullName}";
     }
 
+    /// <summary>
+    /// A passwordless scheme that reaches the Critical level: the fake "Weak" provider logs any actor in. The scheme family of
+    /// the "Weak" option never elevates.
+    /// </summary>
+    [PartyFeatureOption( "CriticalWeak" )]
+    public sealed class CriticalWeakOption : IPartyComponentOption<LocalAuthCenterFeatureDriver>, IAuthCenterSchemeFamilyOption
+    {
+        public IAuthCenterScheme CreateFamily( IActivityMonitor monitor, ILocalParty local ) => new Family();
+
+        sealed class Family : IAuthCenterScheme
+        {
+            public string ProviderName => ActorInfo.WeakScheme;
+            public IEnumerable<string> Schemes => [ActorInfo.WeakScheme];
+            public bool AllowsAccountCreation( string scheme ) => false;
+            public TimeSpan GetCriticalLifetime( string scheme ) => TimeSpan.FromMinutes( 5 );
+        }
+    }
+
     public sealed class CenterHandlers : ISingletonAutoService
     {
         [CommandHandler]
@@ -139,6 +157,7 @@ public partial class RemoteAuthCenterTests
     internal static readonly Type[] _centerTypes = [typeof( LocalAuthCenterFeatureDriver ),
                                            typeof( Password.AuthCenterPasswordOption ),
                                            typeof( Weak.AuthCenterWeakOption ),
+                                           typeof( CriticalWeakOption ),
                                            typeof( RemoteAuthCenterFeatureDriver ),
                                            typeof( AuthCenterOperationHandlers ),
                                            typeof( AuthCenterCommandHandlers ),
@@ -304,7 +323,7 @@ public partial class RemoteAuthCenterTests
     public async Task a_command_handled_by_the_AuthCenter_carries_the_identity_vouched_for_or_proved_Async()
     {
         await using var p = await StartAsync();
-        (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var albert = p.Browser.Current.UnsafeActor.ActorId;
         var remoteId = p.RemoteFullNameAtTheCenter;
 
@@ -322,7 +341,7 @@ public partial class RemoteAuthCenterTests
     public async Task a_remote_of_the_AuthCenter_verifies_a_relayed_proof_by_asking_it_Async()
     {
         await using var p = await StartAsync();
-        (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var token = p.Browser.Token.ShouldNotBeNull();
         var binding = p.Browser.Cookies.ShouldNotBeNull().BindingSecretHash;
 
@@ -345,7 +364,7 @@ public partial class RemoteAuthCenterTests
     public async Task a_proof_that_does_not_verify_is_evidence_against_its_sender_Async()
     {
         await using var p = await StartAsync();
-        (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var token = p.Browser.Token.ShouldNotBeNull();
         var binding = p.Browser.Cookies.ShouldNotBeNull().BindingSecretHash;
         // On the AuthCenter, the proofs sent by its remote.
@@ -376,7 +395,7 @@ public partial class RemoteAuthCenterTests
     public async Task only_the_party_that_opened_the_session_presents_its_proof_at_the_Critical_level_Async()
     {
         await using var p = await StartAsync();
-        (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var token = p.Browser.Token.ShouldNotBeNull();
         var binding = p.Browser.Cookies.ShouldNotBeNull().BindingSecretHash;
         // The session has been opened through the remote: it is the session party.
@@ -451,7 +470,7 @@ public partial class RemoteAuthCenterTests
     public async Task a_command_dispatched_from_a_channel_scope_carries_no_proof_Async()
     {
         await using var p = await StartAsync();
-        (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         // The relay is received by the AuthCenter on its channel: its handler dispatches the echo to the remote from the
         // channel scope, where no endpoint presents a token.
         (await p.RequestAsync( pocos => pocos.Create<IRelayCommand>() )).ShouldBe( $"Echo from {p.Remote.ApplicationIdentityService.FullName}" );
@@ -461,7 +480,7 @@ public partial class RemoteAuthCenterTests
     public async Task the_proof_of_a_routed_command_needs_the_seal_of_the_session_party_Async()
     {
         await using var p = await StartAsync();
-        (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var token = p.Browser.Token.ShouldNotBeNull();
         var binding = p.Browser.Cookies.ShouldNotBeNull().BindingSecretHash;
         // The remote opened the session: it is the session party, the origin of the routes.
@@ -555,7 +574,7 @@ public partial class RemoteAuthCenterTests
     public async Task a_remote_of_the_AuthCenter_has_the_seal_of_a_routed_proof_verified_by_the_AuthCenter_Async()
     {
         await using var p = await StartAsync();
-        (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var token = p.Browser.Token.ShouldNotBeNull();
         var binding = p.Browser.Cookies.ShouldNotBeNull().BindingSecretHash;
         // The destination is the remote: it can't verify the seal itself, the AuthCenter does (the remote asks it).
@@ -583,7 +602,7 @@ public partial class RemoteAuthCenterTests
     public async Task a_routed_proof_is_relayed_only_when_it_verifies_Async()
     {
         await using var p = await StartAsync();
-        (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var token = p.Browser.Token.ShouldNotBeNull();
         var binding = p.Browser.Cookies.ShouldNotBeNull().BindingSecretHash;
         // The remote forwards: it reads the proof with the AuthCenter's keys (no round trip).
@@ -622,7 +641,7 @@ public partial class RemoteAuthCenterTests
         var p = await StartAsync();
         try
         {
-            (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+            (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
             var token = p.Browser.Token.ShouldNotBeNull();
             var binding = p.Browser.Cookies.ShouldNotBeNull().BindingSecretHash;
             var checker = p.Remote.ApplicationIdentityService.GetRequiredFeature<IAuthCenterProofChecker>();
@@ -639,7 +658,7 @@ public partial class RemoteAuthCenterTests
     public async Task the_impersonation_is_a_Critical_operation_that_needs_the_user_proof_Async()
     {
         await using var p = await StartAsync();
-        (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var r = (await p.RequestAsync( pocos => pocos.Create<IImpersonateCommand>( c =>
         {
             c.ActorId = p.Browser.Current.UnsafeActor.ActorId;
@@ -653,8 +672,13 @@ public partial class RemoteAuthCenterTests
     [Test]
     public async Task a_remote_refused_as_caller_party_still_presents_the_proof_of_its_users_Async()
     {
-        await using var p = await StartAsync( remoteIsAllowed: false );
-        // The login is an anonymous operation: any party inside the System may ask for it.
+        await using var p = await StartAsync( remoteIsAllowed: false, centerSettings: c =>
+        {
+            c["Defaults:AuthCenter:Weak"] = "false";
+            c["Defaults:AuthCenter:CriticalWeak"] = "true";
+        } );
+        // The login is an anonymous operation: any party inside the System may ask for it (without a password: only a remote
+        // of the AuthCenter can encrypt it).
         (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var albert = p.Browser.Current.UnsafeActor.ActorId;
         // The AuthCenter's policy refuses this remote as a caller party: without a proof, nothing is vouched for.
@@ -702,7 +726,7 @@ public partial class RemoteAuthCenterTests
 
         // Albert logs in (Critical) and registers a passkey: the registration operations are Critical, they reach the
         // AuthCenter with the user's proof and the remote's origin.
-        (await p.RequestAsync( pocos => pocos.Create<IWeakLoginCommand>( c => c.WeakActorName = "Albert" ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
+        (await p.RequestAsync( pocos => pocos.Create<IBasicLoginCommand>( c => { c.UserName = "Albert"; c.Password = FakeActorDatabase.BasicPassword; } ) )).ShouldBeAssignableTo<ISessionResult>()!.Success.ShouldBeTrue();
         var albert = p.Browser.Current.UnsafeActor.ActorId;
         var options = (await p.RequestAsync( pocos => pocos.Create<IStartPasskeyRegistrationCommand>( c => c.ActorId = albert ) )).ShouldBeOfType<string>();
         var registered = (await p.RequestAsync( pocos => pocos.Create<IPasskeyRegistrationCommand>( c =>

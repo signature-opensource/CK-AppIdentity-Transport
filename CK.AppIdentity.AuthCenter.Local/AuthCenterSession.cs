@@ -109,18 +109,25 @@ public sealed record AuthCenterSession( string SessionId,
     }
 
     /// <summary>
+    /// The time during which the previous secrets of a session are still accepted, once, after a rotation (a refresh, an
+    /// impersonation): 1 minute. When the answer of a rotation is lost (a dropped connection, a remote's dispatch that timed
+    /// out while the Authentication Center completed), the caller retries with its previous secrets instead of having its
+    /// session revoked: this covers the dispatch timeout (30 seconds) and the client's first retries.
+    /// </summary>
+    public static readonly TimeSpan RefreshGraceWindow = TimeSpan.FromMinutes( 1 );
+
+    /// <summary>
     /// Checks that a presented proof matches the previous secrets of this session (the ones replaced by the last
-    /// rotation), still in their grace window and not used yet: the answer of the rotation may have been lost.
+    /// rotation), still in their <see cref="RefreshGraceWindow"/> and not used yet: the answer of the rotation may have been lost.
     /// </summary>
     /// <param name="proof">The presented proof.</param>
     /// <param name="utcNow">The current time.</param>
-    /// <param name="graceWindow">The <see cref="AuthCenterOptions.RefreshGraceWindow"/>.</param>
     /// <returns>True if the proof matches the previous secrets in their grace window.</returns>
-    public bool MatchesPrevious( CK.Auth.AuthenticationSessionProof proof, DateTime utcNow, TimeSpan graceWindow )
+    public bool MatchesPrevious( CK.Auth.AuthenticationSessionProof proof, DateTime utcNow )
     {
         return PreviousRefreshSecretHash != null
                && PreviousBindingSecretHash != null
-               && utcNow < RotatedAt + graceWindow
+               && utcNow < RotatedAt + RefreshGraceWindow
                && proof.SessionKey == SessionKey
                && FixedTimeEquals( proof.RefreshSecretHash, PreviousRefreshSecretHash )
                && FixedTimeEquals( proof.BindingSecretHash, PreviousBindingSecretHash );

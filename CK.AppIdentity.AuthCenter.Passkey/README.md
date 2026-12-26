@@ -17,7 +17,8 @@ An application that doesn't use passkeys doesn't reference this package (nor Fid
     "Passkey": {
       "RpId": "example.com",                          // The relying party: a passkey is bound to it (never change it).
       "RpName": "Example",                            // Optional: defaults to the RpId.
-      "Timeout": "00:05:00"                           // Optional: the lifetime of a ceremony (at most 10 minutes).
+      "Timeout": "00:05:00",                          // Optional: the lifetime of a ceremony (at most 10 minutes).
+      "CriticalLifetime": "00:05:00"                  // Optional: how long a login is Critical (0: never).
     }
   }
 }
@@ -38,7 +39,7 @@ Authentication Center (tenants included). The "Passkey" scheme is available (lis
   sends its checked origin with the operation), and the origin signed by the browser must be this one: a phishing page signs its own origin and is
   refused. The relying party hash must be the `RpId`'s.
 - **User verification required** (PIN, biometrics), at registration and at login: `userVerification: "required"` is
-  asked, and the UV flag is checked. A passkey login gives the Critical level, like any login.
+  asked, and the UV flag is checked. A passkey login gives the Critical level, for its `CriticalLifetime`.
 - **Usernameless login:** `IStartPasskeyLoginCommand` has no parameter and the options list no credential: starting a
   login reveals nothing about the accounts. The response must carry the user handle of the passkey's owner.
 - **Ceremonies:** in memory, one use, under their challenge, for the `Timeout`, at most 10,000 logins (starting a login

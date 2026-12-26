@@ -3,6 +3,7 @@ using CK.Auth;
 using CK.Core;
 using CK.Cris;
 using CK.IO.Authentication;
+using CK.IO.Authentication.Basic;
 using CK.IO.Authentication.Passkey;
 using CK.IO.Authentication.Weak;
 using CK.Testing;
@@ -163,12 +164,27 @@ public sealed class AuthCenterApp : IAsyncDisposable
     }
 
     /// <summary>
+    /// The clock of the application: the actual time, that a test can move forward.
+    /// </summary>
+    public sealed class TestClock : ApplicationIdentityService.ISystemClock
+    {
+        TimeSpan _offset;
+
+        public DateTime UtcNow => DateTime.UtcNow + _offset;
+
+        public int HeartBeatPeriod => 1000;
+
+        public void Advance( TimeSpan time ) => _offset += time;
+    }
+
+    /// <summary>
     /// A fake hash: the bytes of a readable text.
     /// </summary>
     public static byte[] Hash( string text ) => System.Text.Encoding.UTF8.GetBytes( text );
 
     public required AutomaticServices Services { get; init; }
     public required ApplicationIdentityService Identity { get; init; }
+    public required TestClock Clock { get; init; }
     public Browser Caller => Services.Services.GetRequiredService<Browser>();
     public CrisAuthCenter Center => Identity.GetRequiredFeature<CrisAuthCenter>();
     public LocalAuthCenter LocalCenter => Identity.GetRequiredFeature<LocalAuthCenter>();
@@ -191,7 +207,8 @@ public sealed class AuthCenterApp : IAsyncDisposable
                                                         bool recordLogins = false,
                                                         bool withOidc = true,
                                                         bool createAccounts = false,
-                                                        bool withPasskeys = false )
+                                                        bool withPasskeys = false,
+                                                        bool withBasicProvider = true )
     {
         var engine = TestHelper.CreateDefaultEngineConfiguration();
         engine.FirstBinPath.Types.Add( typeof( ApplicationIdentityService ),
@@ -231,6 +248,7 @@ public sealed class AuthCenterApp : IAsyncDisposable
                                        typeof( FakeActorDatabase ),
                                        typeof( FakeWeakLoginProvider ),
                                        typeof( WeakLoginHandler ),
+                                       typeof( BasicLoginHandler ),
                                        typeof( FakeOidcLoginProvider ),
                                        typeof( FakeAutoBindingAccountService ),
                                        // The handling validators (UserMessageCollector) need the current culture.
@@ -244,6 +262,7 @@ public sealed class AuthCenterApp : IAsyncDisposable
                                        typeof( CrisDirectory ),
                                        typeof( ICrisResultError ),
                                        typeof( IWeakLoginCommand ),
+                                       typeof( IBasicLoginCommand ),
                                        typeof( IRefreshSessionCommand ),
                                        typeof( ILogoutSessionCommand ),
                                        typeof( IImpersonateCommand ),
@@ -253,6 +272,7 @@ public sealed class AuthCenterApp : IAsyncDisposable
                                        typeof( ISessionResult ),
                                        typeof( IAuthenticationInfoPoco ),
                                        typeof( IActorInfoPoco ) );
+        if( withBasicProvider ) engine.FirstBinPath.Types.Add( typeof( FakeBasicLoginProvider ) );
         if( allowImpersonation ) engine.FirstBinPath.Types.Add( typeof( AllowImpersonation ) );
         if( recordLogins ) engine.FirstBinPath.Types.Add( typeof( RecordingLoginValidator ) );
         if( createAccounts ) engine.FirstBinPath.Types.Add( typeof( FakeAutoCreateAccount ) );
@@ -282,10 +302,12 @@ public sealed class AuthCenterApp : IAsyncDisposable
         (configuration ?? LocalAuthCenter)( c );
         var startup = new SimpleServiceContainer();
         startup.Add( typeof( IConfiguration ), new ConfigurationBuilder().AddInMemoryCollection( c.AsEnumerable() ).Build() );
+        var clock = new TestClock();
         var services = r.LoadMap().CreateAutomaticServices( startupServices: startup, configureServices: services =>
         {
             services.AddSingleton<IDataProtectionProvider>( FakeProtector.Fake );
             services.AddSingleton<Browser>();
+            services.AddSingleton<ApplicationIdentityService.ISystemClock>( clock );
             services.AddScoped<IAuthenticationSessionEndpoint, FakeEndpoint>();
             // A direct reception (like the HTTP middleware): the caller party is the local party.
             services.AddScoped( sp =>
@@ -299,7 +321,7 @@ public sealed class AuthCenterApp : IAsyncDisposable
         var identity = services.Services.GetRequiredService<ApplicationIdentityService>();
         _ = ((IHostedService)identity).StartAsync( default );
         await identity.InitializationTask;
-        return new AuthCenterApp { Services = services, Identity = identity };
+        return new AuthCenterApp { Services = services, Identity = identity, Clock = clock };
     }
 
     /// <summary>
@@ -319,11 +341,16 @@ public sealed class AuthCenterApp : IAsyncDisposable
         // Like a front: the token becomes the current authentication.
         if( r.Token != null )
         {
-            Caller.Current = (await Center.ReadTokenAsync( TestHelper.Monitor, r.Token, DateTime.UtcNow )).ShouldNotBeNull().Info;
+            Caller.Current = (await Center.ReadTokenAsync( TestHelper.Monitor, r.Token, Clock.UtcNow )).ShouldNotBeNull().Info;
             Caller.Token = r.Token;
         }
         return r;
     }
 
-    public Task<ISessionResult> LoginAsync( string name ) => ExecuteSessionAsync( p => p.Create<IWeakLoginCommand>( c => c.WeakActorName = name ) );
+    /// <summary>
+    /// Logs in with the scheme of the actor: "Weak" for the weak actor "Operator", "Basic" for the others.
+    /// </summary>
+    public Task<ISessionResult> LoginAsync( string name ) => ExecuteSessionAsync( p => name == "Operator"
+                                                                ? p.Create<IWeakLoginCommand>( c => c.WeakActorName = name )
+                                                                : p.Create<IBasicLoginCommand>( c => { c.UserName = name; c.Password = FakeActorDatabase.BasicPassword; } ) );
 }

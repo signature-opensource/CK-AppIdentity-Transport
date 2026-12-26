@@ -267,14 +267,15 @@ public class PasskeyTests
         m!.NormalizedRpId.ShouldBeNull();
 
         c = Collector();
-        ConfigurationModelReader.TryRead<AuthCenterPasskeyOptionConfiguration>( Section( """{ "RpId": "https://example.com:443", "Timeout": "00:20:00" }""" ), "Local:AuthCenter:Passkey", c, out m )
+        ConfigurationModelReader.TryRead<AuthCenterPasskeyOptionConfiguration>( Section( """{ "RpId": "https://example.com:443", "Timeout": "00:20:00", "CriticalLifetime": "-00:01:00" }""" ), "Local:AuthCenter:Passkey", c, out m )
                                 .ShouldBeFalse();
         var errors = c.UserMessages.Where( x => x.Level == UserMessageLevel.Error ).Select( x => x.Text ).ToArray();
-        errors.Length.ShouldBe( 2 );
+        errors.Length.ShouldBe( 3 );
         errors.ShouldContain( e => e.Contains( "Local:AuthCenter:Passkey:RpId" ) );
         errors.ShouldContain( e => e.Contains( "Local:AuthCenter:Passkey:Timeout" ) );
+        errors.ShouldContain( e => e.Contains( "Local:AuthCenter:Passkey:CriticalLifetime" ) );
 
-        ConfigurationModelDescription.Get( typeof( AuthCenterPasskeyOptionConfiguration ) ).Properties.Select( p => p.Name ).ShouldBe( ["RpId", "RpName", "Timeout"] );
+        ConfigurationModelDescription.Get( typeof( AuthCenterPasskeyOptionConfiguration ) ).Properties.Select( p => p.Name ).ShouldBe( ["RpId", "RpName", "Timeout", "CriticalLifetime"] );
     }
 
     [Test]

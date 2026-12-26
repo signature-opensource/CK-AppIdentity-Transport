@@ -1,4 +1,5 @@
 using CK.Core;
+using System;
 using System.Collections.Generic;
 
 namespace CK.AppIdentity.AuthCenter.Weak;
@@ -18,4 +19,11 @@ public sealed class AuthCenterWeak : IAuthCenterScheme
 
     /// <inheritdoc />
     public bool AllowsAccountCreation( string scheme ) => false;
+
+    /// <summary>
+    /// Always zero: a weak actor never reaches the Critical level.
+    /// </summary>
+    /// <param name="scheme">The "Weak" scheme.</param>
+    /// <returns><see cref="TimeSpan.Zero"/>.</returns>
+    public TimeSpan GetCriticalLifetime( string scheme ) => TimeSpan.Zero;
 }

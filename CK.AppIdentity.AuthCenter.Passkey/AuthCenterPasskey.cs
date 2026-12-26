@@ -75,6 +75,9 @@ public sealed class AuthCenterPasskey : IAuthCenterScheme
     /// <inheritdoc />
     public bool AllowsAccountCreation( string scheme ) => false;
 
+    /// <inheritdoc />
+    public TimeSpan GetCriticalLifetime( string scheme ) => _options?.CriticalLifetime ?? TimeSpan.Zero;
+
     /// <summary>
     /// Creates the Fido2NetLib verifier for a ceremony of an origin: the relying party of the options, and this origin
     /// only (the signed origin must be the one of the endpoint that serves the ceremony).
