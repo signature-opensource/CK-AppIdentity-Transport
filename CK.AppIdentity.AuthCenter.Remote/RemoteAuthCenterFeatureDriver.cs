@@ -26,11 +26,16 @@ namespace CK.AppIdentity.AuthCenter;
 ///   statements). A trust anchor alone never selects this mode.
 ///   </item>
 /// </list>
+/// Both modes send commands on the Cris channel of the link (the routed commands too): this feature requires it, a remote
+/// that declares "AuthCenterRemote" and turns its "CrisChannel" off is an error.
 /// </para>
 /// </summary>
 [PartyFeature( AuthCenterFeature.Name, Side = FeatureSide.Remote )]
+[Requires<CrisChannelFeatureDriver>]
 public sealed class RemoteAuthCenterFeatureDriver : ApplicationIdentityFeatureDriver<AuthCenterRemoteConfiguration>
 {
+    readonly AnchoredKeyDirectory _directory;
+    readonly PartyRoutedCommandSender _sender;
     readonly IServiceProvider _services;
 
     /// <summary>
@@ -40,14 +45,20 @@ public sealed class RemoteAuthCenterFeatureDriver : ApplicationIdentityFeatureDr
     /// <param name="keys">
     /// The key management: the keys of the Authentication Center verify its tokens (it must be set up before this driver).
     /// </param>
+    /// <param name="directory">The key directory: the keys of an anchored Authentication Center.</param>
+    /// <param name="sender">The sender of what is asked to an anchored Authentication Center.</param>
     /// <param name="services">
-    /// The root services. An anchored Authentication Center needs the <see cref="AnchoredKeyDirectory"/>
-    /// and the <see cref="PartyRoutedCommandSender"/> of CK.AppIdentity.Cris (resolved then), and its
-    /// <see cref="AnchoredAuthCenter"/> sends its queries from its own scope.
+    /// The root services: the <see cref="AnchoredAuthCenter"/> sends its queries from its own scope.
     /// </param>
-    public RemoteAuthCenterFeatureDriver( ApplicationIdentityService s, KeyManagementFeatureDriver keys, IServiceProvider services )
+    public RemoteAuthCenterFeatureDriver( ApplicationIdentityService s,
+                                          KeyManagementFeatureDriver keys,
+                                          AnchoredKeyDirectory directory,
+                                          PartyRoutedCommandSender sender,
+                                          IServiceProvider services )
         : base( s )
     {
+        _directory = directory;
+        _sender = sender;
         _services = services;
     }
 
@@ -138,16 +149,9 @@ public sealed class RemoteAuthCenterFeatureDriver : ApplicationIdentityFeatureDr
 
     async Task<bool> AttachAnchoredAsync( IActivityMonitor monitor, IRemoteParty authCenter )
     {
-        var directory = (AnchoredKeyDirectory?)_services.GetService( typeof( AnchoredKeyDirectory ) );
-        var sender = (PartyRoutedCommandSender?)_services.GetService( typeof( PartyRoutedCommandSender ) );
-        if( directory == null || sender == null )
-        {
-            monitor.Error( $"'{authCenter}' is the anchored AuthCenter of '{authCenter.Owner}' (\"AuthCenterRemote:Anchored\"): the AnchoredKeyDirectory and the PartyRoutedCommandSender of CK.AppIdentity.Cris are required." );
-            return false;
-        }
-        var center = CrisAuthCenter.TryCreateAnchored( monitor, authCenter, directory );
+        var center = CrisAuthCenter.TryCreateAnchored( monitor, authCenter, _directory );
         if( center == null ) return false;
-        var anchored = new AnchoredAuthCenter( center, sender, _services );
+        var anchored = new AnchoredAuthCenter( center, _sender, _services );
         authCenter.Owner.AddFeature( anchored );
         await AuthCenterSystemList.PlugAsync( monitor,
                                               center,

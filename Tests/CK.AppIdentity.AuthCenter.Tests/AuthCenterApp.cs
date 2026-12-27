@@ -220,7 +220,6 @@ public sealed class AuthCenterApp : IAsyncDisposable
                                        typeof( KeyManagementFeatureDriver ),
                                        typeof( DefaultCoreKeyStore ),
                                        typeof( LocalAuthCenterFeatureDriver ),
-                                       typeof( RemoteAuthCenterFeatureDriver ),
                                        // The scheme families of the "Basic" and "Weak" schemes (their providers are fakes).
                                        typeof( Password.AuthCenterPasswordOption ),
                                        typeof( Weak.AuthCenterWeakOption ),

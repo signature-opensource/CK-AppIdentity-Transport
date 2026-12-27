@@ -9,6 +9,7 @@ using CK.IO.Authentication;
 using CK.IO.Authentication.Basic;
 using CK.IO.Authentication.Passkey;
 using CK.IO.Authentication.Weak;
+using CK.Monitoring;
 using CK.Testing.Engine.AppIdentity.Cris;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
@@ -145,6 +146,8 @@ public partial class RemoteAuthCenterTests
 
     // The remote: the endpoint side of the session commands, no login provider.
     internal static readonly Type[] _remoteTypes = [typeof( RemoteAuthCenterFeatureDriver ),
+                                           typeof( AnchoredKeyDirectory ),
+                                           typeof( PartyRoutedCommandSender ),
                                            typeof( AuthCenterProofContributor ),
                                            typeof( IAuthenticationSessionOpener ),
                                            typeof( AuthenticationSessionEndpointService ),
@@ -159,6 +162,8 @@ public partial class RemoteAuthCenterTests
                                            typeof( Weak.AuthCenterWeakOption ),
                                            typeof( CriticalWeakOption ),
                                            typeof( RemoteAuthCenterFeatureDriver ),
+                                           typeof( AnchoredKeyDirectory ),
+                                           typeof( PartyRoutedCommandSender ),
                                            typeof( AuthCenterOperationHandlers ),
                                            typeof( AuthCenterCommandHandlers ),
                                            typeof( AuthCenterCallerPartyService ),
@@ -295,6 +300,22 @@ public partial class RemoteAuthCenterTests
     }
 
     static string Refusal( object? result ) => result.ShouldBeAssignableTo<ICrisResultError>()!.Errors.First().ResName;
+
+    // Both modes send their commands on the channel of the link.
+    [TestCase( false )]
+    [TestCase( true )]
+    public async Task a_link_to_the_AuthCenter_requires_its_channel_Async( bool anchored )
+    {
+        using var logs = GrandOutput.Default.ShouldNotBeNull().CreateMemoryCollector( 200 );
+        await Should.ThrowAsync<Exception>( () => RunningApplication.CreateAsync( TestHelper.Monitor, isSender: true, c =>
+        {
+            AuthCenterFeatureTests.Strict( c );
+            if( anchored ) c["Remotes:Listener:AuthCenterRemote:Anchored"] = "true";
+            else c["Remotes:Listener:AuthCenterRemote"] = "true";
+            c["Remotes:Listener:CrisChannel"] = "false";
+        }, RemoteServices, [.. _common, .. _remoteTypes] ) );
+        await AuthCenterFeatureTests.ShouldLogAsync( logs, "'RemoteAuthCenterFeatureDriver' of 'Test/$Listener/#Dev' requires 'CrisChannelFeatureDriver' that 'Test/$Listener/#Dev' doesn't have." );
+    }
 
     [Test]
     public async Task the_session_commands_are_executed_by_the_remote_endpoint_Async()

@@ -25,7 +25,9 @@ The Authentication Center must announce it (the roles of its description): a `"C
 The link to the Authentication Center says how it is used. Its model is
 [`AuthCenterRemoteConfiguration`](AuthCenterRemoteConfiguration.cs): `"AuthCenterRemote": true` uses it on its channel
 (a `RemoteAuthCenter`: it is asked about the session of every proof), `"AuthCenterRemote": { "Anchored": true }` uses it
-anchored, for a party that has no channel to it or that it doesn't trust yet (a party that waits for its enlistment).
+anchored, for a party that it doesn't trust yet (a party that waits for its enlistment).
+Both modes send commands on the Cris channel of this link: the feature requires the "CrisChannel" one, `"CrisChannel": false`
+on this remote is an error.
 The Authentication Center must then have a trust anchor (`"Local:KeyManagement:TrustAnchors"`, see
 [CK.AppIdentity.KeyManagement](../CK.AppIdentity.KeyManagement/README.md)), otherwise the setup fails. A trust anchor
 alone never selects this mode: an anchor is the strongest way to pin any remote, and a party connected to its
@@ -43,13 +45,13 @@ Authentication Center keeps asking it about the sessions.
 
 The local party gets a `CrisAuthCenter` whose `AuthCenter` is null and an `AnchoredAuthCenter` (the
 `IAuthCenterProofChecker` and the `IPartyEncryptionKeyDirectory`). Everything it needs from the Authentication Center
-is sent to it (a routed command on its link: `PartyRoutedCommandSender.SendToAsync`), verified with its keys (the driver then needs the
-`AnchoredKeyDirectory` and the `PartyRoutedCommandSender` of CK.AppIdentity.Cris, resolved from the root services):
+is sent to it (a routed command on the channel of its link: `PartyRoutedCommandSender.SendToAsync`) and verified with its
+keys:
 
 - **The keys:** its key events, fetched by the key directory of CK.AppIdentity.Cris (`AnchoredKeyDirectory`) and
   verified from the anchor: the tokens are read here.
 - **A user's proof received directly** is read here (the token and its binding): its session is not asked. A logout or a
-  revocation takes effect at the end of the critical window (the liveness lag accepted without a channel).
+  revocation takes effect at the end of the critical window (the liveness lag of this mode).
 - **A user's proof received with a routed command** is verified by the Authentication Center
   (`IVerifyRoutedProofQCommand`, the proof encrypted for it: a hop never holds it): only it has the keys of the session
   party that sealed the command. It also checks the session at once. Its answer is a statement it signs

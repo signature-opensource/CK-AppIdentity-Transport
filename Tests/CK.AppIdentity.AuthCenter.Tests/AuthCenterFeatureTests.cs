@@ -1,4 +1,6 @@
+using CK.AppIdentity.Cris;
 using CK.AppIdentity.KeyManagement;
+using CK.AppIdentity.TransportLayer;
 using CK.Core;
 using CK.Testing;
 using CK.Monitoring;
@@ -46,7 +48,12 @@ public class AuthCenterFeatureTests
         }
         if( remote )
         {
-            services.AddSingleton<RemoteAuthCenterFeatureDriver>();
+            // The Poco directory is generated: no anchored AuthCenter here (see AnchoredAuthCenterTests).
+            services.AddSingleton( sp => new RemoteAuthCenterFeatureDriver( sp.GetRequiredService<ApplicationIdentityService>(),
+                                                                            sp.GetRequiredService<KeyManagementFeatureDriver>(),
+                                                                            directory: null!,
+                                                                            sender: null!,
+                                                                            sp ) );
             services.AddSingleton<IApplicationIdentityFeatureDriver>( sp => sp.GetRequiredService<RemoteAuthCenterFeatureDriver>() );
         }
         if( withOidc )
@@ -54,7 +61,7 @@ public class AuthCenterFeatureTests
             services.AddSingleton<Oidc.AuthCenterOidcHttpClient>();
             if( loginProvider != null ) services.AddSingleton( loginProvider );
         }
-        services.AddPartyComponentDirectory();
+        services.AddSingleton( CreateDirectoryWithoutChannel( services ) );
         var s = services.BuildServiceProvider().GetRequiredService<ApplicationIdentityService>();
         _ = ((IHostedService)s).StartAsync( default );
         try
@@ -67,6 +74,26 @@ public class AuthCenterFeatureTests
             throw;
         }
         return s;
+    }
+
+    // The AuthCenterRemote feature requires the channel, that needs the generated code: these tests have none, the
+    // requirement is removed (it is tested by RemoteAuthCenterTests).
+    static PartyComponentDirectory CreateDirectoryWithoutChannel( IServiceCollection services )
+    {
+        var drivers = services.Select( d => d.ServiceType ).Where( t => t.IsClass && !t.IsAbstract && typeof( ApplicationIdentityFeatureDriver ).IsAssignableFrom( t ) );
+        Type[] channel = [typeof( CrisChannelFeatureDriver ), typeof( TransportFeatureDriver )];
+        var d = AppIdentityTestHelper.CreateComponentDirectory( drivers.Concat( channel ) );
+        return PartyComponentDirectory.Create( d.Components.Where( c => !channel.Contains( c.ComponentType ) )
+                                                           .Select( c => new PartyComponentInfo( c.ComponentType,
+                                                                                                 c.Requires.Where( r => r != typeof( CrisChannelFeatureDriver ) ).ToArray(),
+                                                                                                 c.Abstractions,
+                                                                                                 c.FeatureName,
+                                                                                                 c.OptOut,
+                                                                                                 c.Side,
+                                                                                                 c.Model,
+                                                                                                 c.LocalOnly ) )
+                                                           .ToList(),
+                                               d.Components.SelectMany( c => c.Abstractions ).Where( d.IsMultipleAbstraction ).ToHashSet() );
     }
 
     // The setup runs in the agent loop (its own monitor): the logs are collected from the GrandOutput,
@@ -252,13 +279,8 @@ public class AuthCenterFeatureTests
             c["Remotes:Center:AuthCenterRemote"] = "true";
             c["Remotes:Center:KeyManagement"] = "false";
         }, remote: true );
-        // The link says how the AuthCenter is used: its model (AuthCenterRemoteConfiguration) is read, "Anchored" selects
-        // the anchored mode (here without the key directory of CK.AppIdentity.Cris), any other key is unknown.
-        await StartMustFailAsync( "'D/$Center/#Dev' is the anchored AuthCenter of 'Application: D/$Front/#Dev' (\"AuthCenterRemote:Anchored\"): the AnchoredKeyDirectory and the PartyRoutedCommandSender of CK.AppIdentity.Cris are required.", c =>
-        {
-            c["FullName"] = "D/$Front";
-            c["Remotes:Center:AuthCenterRemote:Anchored"] = "true";
-        }, remote: true );
+        // The link says how the AuthCenter is used: its model (AuthCenterRemoteConfiguration) is read, any other key than
+        // "Anchored" is unknown.
         await StartMustFailAsync( "Remotes:Center:AuthCenterRemote:Party", c =>
         {
             c["FullName"] = "D/$Front";
